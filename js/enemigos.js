@@ -5,7 +5,10 @@
 const OLLAZOS = [2.4, 4, 5.6]; // Segundos en que vacía la olla.
 const GRITOS_TOMBOS = ["¡PARE, GONORREA!", "¡Quieto ahí!", "¡PARE, GONORREA!", "¡Oríllese!"];
 const GRITOS_LADRON = ["¡Esa nave es mía!", "¡Una vueltica!", "¡Soltala pues!", "¡Qué rica nave!"];
-const TURNOS = ["helicoptero", "patrulla", "ladron"];
+const GRITOS_BOTELLA = ["¡Dejen dormir!", "¡Qué bulla, home!", "¡Tomá pa' que llevés!", "¡Bájenle al mofle!"];
+const GRITOS_DOMI = ["¡Quite, chamo!", "¡Mamahuevo!", "¡Épale, voy tarde!", "¡Qué ladilla, chamo!", "¡Se enfría la arepa!", "¡Muévete, mi pana!"];
+const TURNOS = ["helicoptero", "patrulla", "ladron", "botellas"];
+const BOTELLAZOS = [2.6, 4.3, 6, 7.7], VUELO = .8, EMPUJA = .3; // Segundos en que tira cada botella, lo que se demora en llegar y lo que dura el golpe.
 const JALA = .5, AMAGA = .8, CADA_JALON = 3; // Segundos: lo que dura el jalón, el aviso antes, y cada cuánto.
 const suave = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
 const LEJOS = 3.6, ATRAPA = 1.75; // Metros entre la patrulla y la moto: persiguiendo, y cuando la alcanza.
@@ -14,7 +17,10 @@ class Enemigos {
   constructor(ajustes) { this.a = ajustes; this.reiniciar(); }
 
   reiniciar() {
-    this.tipo = null; this.t = 0; this.turno = 0;
+    this.tipo = null; this.t = 0; this.turno = Math.round(this.a.enemigoInicial || 1) - 1;
+    this.fan = null;                                     // La copiloto. x: dónde espera. sube: segundos desde que se montó (0 = esperando).
+    this.enAire = []; this.trancazo = 0;                 // Botellas volando y lo que falta del golpe.
+    this.domi = null; this.faltaDomi = this.proximoDomi(.6);
     this.falta = this.a.primerEnemigo;
     this.distancia = 12; this.detenido = false; this.volados = 0;
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
@@ -34,6 +40,38 @@ class Enemigos {
     if (this.t > 8.3) this.irse();
   }
 
+  /* ---------- Premio: la fan que se monta de copiloto y ya no se baja ---------- */
+  pasoFan(dt, sim) {
+    if (this.fan.sube) { this.fan.sube += dt; return; }
+    if (sim.caido || sim.chasis.getPosition().x < this.fan.x - .9) return;
+    this.fan.sube = .001;
+  }
+
+  /* ---------- El domiciliario: pasa cuando menos piensa, sin hacer daño ---------- */
+  proximoDomi(parte = 1) { return this.a.domiCada ? this.a.domiCada * parte * (.5 + Math.random()) : Infinity; }
+  pasoDomi(dt, sim) {
+    if (this.domi) { this.domi.t += dt; this.domi.x = -8 + 6.2 * this.domi.t; if (this.domi.x > 17) { this.domi = null; this.faltaDomi = this.proximoDomi(); } return; }
+    if (this.tipo || this.fan?.sube === 0 || sim.caido || sim.velocidad < 6 || (this.faltaDomi -= dt) > 0) return;
+    let frase; do frase = Math.floor(Math.random() * GRITOS_DOMI.length); while (frase === this.ultimaFrase);
+    this.ultimaFrase = frase; this.domi = { t: 0, x: -8, frase };
+  }
+
+  /* ---------- Don Botella: va adelante en su carreta y tira botellas que bajan la rueda ---------- */
+  get carreta() { return 13 - 8.2 * suave(this.t / 1.8) + 11 * suave((this.t - 10) / 1.6); } // Metros adelante de la moto.
+  get brazoBotella() { return Math.max(0, ...BOTELLAZOS.map(b => { const f = this.t - b; return f < -.35 || f > .35 ? 0 : f < 0 ? (f + .35) / .35 : 1 - f / .35; })); }
+  pasoBotellas(dt, sim) {
+    if (this.tiradas < BOTELLAZOS.length && this.t > BOTELLAZOS[this.tiradas] && !sim.caido) { this.tiradas++; this.enAire.push({ f: 0 }); }
+    if (this.t > 11.6) { this.irse(); return sim.caido ? "" : "¡Aguantaste los botellazos!"; }
+  }
+  // El vuelo y el golpe van aparte, para que terminen aunque él ya se haya ido.
+  volarBotellas(dt, sim) {
+    for (const b of this.enAire) { const antes = b.f; b.f += dt / (b.f < 1 ? VUELO : .9); if (antes < 1 && b.f >= 1 && !sim.caido) this.trancazo = EMPUJA; }
+    if (this.enAire.length) this.enAire = this.enAire.filter(b => b.f < 2);
+    if (this.trancazo <= 0) return;
+    this.trancazo -= dt;
+    if (!sim.caido && sim.tiempoRueda > 0) sim.chasis.applyTorque(-this.a.botellaGolpe * (sim.m.peso + this.a.pesoPiloto) * Math.sin(Math.PI * Math.max(0, this.trancazo) / EMPUJA), true);
+  }
+
   get ladron() { return this.tipo === "ladron"; }
   // Cuando roba la moto: el piloto queda sentado y la moto se va amarrada, a "robo" metros.
   get robada() { return this.detenido && this.ladron && this.t > .9; }
@@ -49,6 +87,9 @@ class Enemigos {
     if (this.tipo === "helicoptero" && this.t < 6.4) return "¡Ojo, viene aguapanela!";
     if (this.ladron && !this.seVa) return this.t < 2.4 ? "¡El ladrón! Levantala o te la roba" : this.lazo ? "¡Te jala! Tocá FRENO" : "¡No bajés la rueda!";
     if (this.tipo === "patrulla" && !this.seVa) return this.t < 2.4 ? "¡Vienen los tombos! Levantala ya" : "¡No bajés la rueda!";
+    if (this.tipo === "botellas" && this.t < 10) return this.t < 2.6 ? "¡Ojo, vienen botellazos!" : "Si te baja la rueda, tocá GAS";
+    if (this.fan && !this.fan.sube) return "¡Una fan! Pasá a recogerla";
+    if (this.fan && this.fan.sube < 2.8) return "¡Se te montó la fan! 💃";
     if (this.letrero > 0) return "¡Se prendió Medallo Neón! 🌃";
     return "";
   }
@@ -57,8 +98,12 @@ class Enemigos {
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }
     if (!this.noche && !sim.caido && sim.tiempoRueda >= this.a.premioNoche) { this.noche = true; this.letrero = 3; }
     this.letrero -= dt;
+    this.pasoDomi(dt, sim); this.volarBotellas(dt, sim);
+    if (this.fan) this.pasoFan(dt, sim);
     if (!this.tipo) {
       if (!this.vinoElla && !sim.caido && sim.tiempoRueda >= this.a.premioBeso) { this.vinoElla = true; this.tipo = "beso"; this.t = 0; return; }
+      if (!this.fan && !sim.caido && sim.tiempoRueda >= this.a.premioFan) { this.fan = { x: sim.chasis.getPosition().x + 18, sube: 0 }; return; }
+      if (this.domi || this.fan?.sube === 0) return; // De a un invitado a la vez.
       // Solo corre el reloj cuando la moto va andando.
       if (!this.a.enemigos || sim.caido || sim.velocidad < 6) return;
       if ((this.falta -= dt) > 0) return;
@@ -68,6 +113,7 @@ class Enemigos {
     }
     this.t += dt;
     if (this.tipo === "beso") return this.pasoBeso();
+    if (this.tipo === "botellas") return this.pasoBotellas(dt, sim);
     return this.tipo === "helicoptero" ? this.pasoHelicoptero(dt, sim) : this.pasoPatrulla(dt, sim);
   }
 
@@ -119,12 +165,17 @@ class Enemigos {
      d: el Dibujo, en metros con la "y" hacia arriba. x: dónde va la moto. */
   dibujarAtras(d, sim, x) {
     for (const q of sim.charcos) if (Math.abs(q.x - x) < 25) this.charco(d, q.x, sim.loma(q.x));
+    if (this.domi) Gente.domiciliario(d, this, sim, x);
+    if (this.fan?.sube === 0) Gente.esperando(d, this, sim);
     if (this.ladron) this.unas(d, x, sim);
     if (this.tipo === "patrulla") { const p = x - this.distancia; this.patrulla(d, p, sim); }
   }
   dibujarAdelante(d, sim, x) {
     this.chapuzon(d, sim);
     if (this.tipo === "beso") Premios.admiradora(d, this, sim, x);
+    if (this.tipo === "botellas") Gente.donBotella(d, this, sim, x);
+    if (this.enAire.length) Gente.botellas(d, this, sim, x);
+    const s = this.fan?.sube; if (s > .6 && s < 2.8 && !sim.caido && !this.robada) this.globo(d, x - .5, sim.loma(x) + 2.75, "¡Dale, que yo me agarro!", 25);
     if (this.tipo !== "helicoptero") return;
     const h = this.helicoptero, y = sim.loma(x);
     for (const g of this.gotas) {

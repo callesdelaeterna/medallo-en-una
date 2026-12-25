@@ -26,12 +26,16 @@ const AJUSTES = {
   ladronDura: 10,         // Segundos que te persigue el ladrón.
   ladronPaciencia: 1,     // Segundos con la rueda abajo antes de que te robe la moto.
   ladronJalon: 5,         // Fuerza del jalón con el lazo. Más alto = más duro, 0 = no jala.
+  botellaGolpe: 3,        // Cuánto baja la rueda un botellazo de Don Botella. Más alto = más duro.
+  enemigoInicial: 1,      // Cuál enemigo sale primero: 1 helicóptero, 2 tombos, 3 El Uñas, 4 Don Botella.
+  domiCada: 25,           // Segundos, más o menos, entre domiciliarios. Nunca se sabe exactamente. 0 = no pasa.
   resbalon: 4.5,          // Cuánto bambolea la moto la aguapanela. Más alto = más duro.
   agarreCharco: 0.65,     // Agarre que queda en la aguapanela. 1 = normal, más bajo = patina más.
   resbalonDura: 1.3,      // Segundos que dura el resbalón.
 
   // --- PREMIOS ---
-  premioBeso: 50,         // Segundos seguidos en una rueda para que salga la admiradora de la moto roja.
+  premioBeso: 20,         // Segundos seguidos en una rueda para que salga la admiradora de la moto roja.
+  premioFan: 30,          // Segundos seguidos en una rueda para que salga la fan que se monta de copiloto.
   premioNoche: 60,        // Segundos seguidos en una rueda para que se prenda Medallo Neón.
 
   // --- PEDALES ---

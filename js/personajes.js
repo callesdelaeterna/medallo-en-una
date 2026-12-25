@@ -114,21 +114,17 @@ const PERSONAJES = [
   },
   {
     id: "lina", nombre: "Lina", rol: "La crossera", fondo: "#635346", letra: "#fff",
-    torso: "#9CC634", brillo: "#789a28", brazo: "#9CC634", antebrazo: "#9CC634", guante: "#1b1e23", puno: "#0093B5", franjas: ["#ffffff", "#0093B5"], numero: "27", cinturon: "#1b1e23",
+    torso: "#9CC634", brillo: "#789a28", brazo: "#9CC634", antebrazo: "#9CC634", guante: "#1b1e23", puno: "#0093B5", franjas: ["#ffffff", "#0093B5"], numero: "27", cinturon: "#1b1e23", busto: "#9CC634",
     muslo: "#1b1e23", pierna: "#ffffff", bota: true, rayasPierna: ["#0093B5", "#0093B5", "#0093B5"], tenis: "#ffffff", suela: "#1b1e23", cordones: "#0093B5",
     cabeza(d, viento, t) {
-      // Trenza larga: más velocidad, más horizontal
-      let x = 150, y = 262, a = 1.75 + viento * 1.15;
-      for (let i = 0; i < 7; i++) {
-        const g = a + Math.sin(t * 9 - i * .8) * (.08 + .16 * viento), c = d.c;
-        c.save(); c.translate(x, y); c.rotate(g); d.curva("M-8 -24 Q28 -34 46 0 Q28 34 -8 24 Q8 0 -8 -24 Z", i === 6 ? "#0093B5" : "#5a2f1c"); if (i < 6) d.trazoLinea("M4 -12 L24 0 L4 12", "#7d4a2b", 6); c.restore();
-        x += Math.cos(g) * 36; y += Math.sin(g) * 36;
-      }
-      d.circulo(x, y, 14, "#5a2f1c");
-      caraBase(d, { piel: "#dfa983", sombra: "#c08760", oreja: "#c98f68", iris: "#4d7a35", ceja: "#4a2413", sonrie: true });
-      d.curva("M150 286 Q86 230 92 160 Q112 62 212 58 Q292 66 296 128 Q256 128 232 168 Q222 214 198 226 Q190 270 150 286 Z", "#5a2f1c");
-      d.trazoLinea("M118 150 Q140 98 204 86", "#7d4a2b", 10); d.linea([[262, 166], [252, 160]], "#1b0f0a", 7);
-      for (const [px, py] of [[290, 206], [303, 212], [313, 202]]) d.circulo(px, py, 3.5, "#b9764d");                     // Pecas
+      // Pelo castaño claro, largo y suelto: más velocidad, más horizontal
+      const o = Math.sin(t * 10) * (7 + 16 * viento), x = 100 - 90 * viento, y = 424 - 190 * viento;
+      d.curva(`M206 58 Q100 60 92 166 Q${72 - 40 * viento} ${270 - 60 * viento + o} ${x - 18} ${y - 40 + o} Q${x - 34} ${y + 8 - o} ${x} ${y + 24 + o} Q${x + 56} ${y + 12} ${x + 84} ${y - 42 + o} Q194 330 206 230 Z`, "#b07a45");
+      d.trazoLinea(`M128 150 Q${104 - 30 * viento} ${270 - 60 * viento} ${x + 14} ${y - 14 + o} M160 180 Q${146 - 20 * viento} ${290 - 50 * viento} ${x + 52} ${y - 18 + o}`, "#d6a468", 9);
+      caraBase(d, { piel: "#ecb893", sombra: "#cc946c", oreja: "#dba47d", iris: "#4d8a3f", ceja: "#8a5a2c", sonrie: true });
+      d.curva("M190 262 Q144 250 130 176 Q124 78 218 56 Q296 54 304 124 Q262 118 238 156 Q226 204 208 222 Q206 246 190 262 Z", "#b07a45"); d.trazoLinea("M154 142 Q172 96 222 82", "#d6a468", 10);
+      d.linea([[262, 166], [250, 158]], "#1b0f0a", 8); d.trazoLinea("M306 254 Q328 265 349 238", "#d9536b", 6); d.circulo(214, 268, 8, "#e8c05a");
+      d.c.fillStyle = "rgba(235,100,95,.32)"; d.c.beginPath(); d.c.ellipse(286, 218, 17, 11, 0, 0, 7); d.c.fill();
     },
   },
 ];

@@ -178,6 +178,14 @@ class Sonido {
     if (e.detenido && !v.detenido) { if (e.ladron) this.trombon(); else this.silbato(); }
     if (e.noche && !v.noche) { this.campanas([262, 392, 523, 659, 784, 1047], .1); for (let i = 0; i < 9; i++) { this.soplo(.12, .4, 700, 2600, 3, i * .55); this.nota(.4, .3, 130, 45, "sine", .5 + i * .55); this.soplo(.3, .5, 1900, 350, .6, .5 + i * .55); } } // Pólvora
     v.noche = e.noche;
+    if (e.domi && !v.domi) { this.soplo(.35, 2.6, 260, 620, 1.2); for (const c of [.7, .95, 1.5]) for (const f of [660, 830]) this.nota(.16, .17, f, f, "square", c, 2600); } // Pasa pitando
+    v.domi = !!e.domi;
+    const monto = !!e.fan?.sube; if (e.fan && !v.fan) this.campanas([523, 659, 784], .11); if (monto && !v.monto) this.campanas([659, 784, 988, 1319], .08);
+    v.fan = !!e.fan; v.monto = monto;
+    if (e.enAire.length > (v.volando || 0)) this.soplo(.3, .5, 900, 2400, 3);                                                     // Botella volando
+    v.volando = e.enAire.length;
+    if (e.trancazo > (v.trancazo || 0)) { this.porrazo(.5); for (const [f, c] of [[2900, 0], [3700, .03], [4500, .06], [3300, .1]]) this.nota(.12, .14, f, f * .9, "triangle", c); this.soplo(.35, .16, 4200, 2600, .8); } // ¡Tas!
+    v.trancazo = e.trancazo;
     if (ella && v.tipo !== "beso") this.campanas([392, 494, 587, 740], .14);
     if (e.vuelo > 0 && !(v.vuelo > 0)) { this.soplo(.5, .05, 1800, 3200, 2); this.nota(.4, .09, 620, 1500, "sine", .03); } // ¡Mua!
     if (e.besado && !v.besado) this.campanas([784, 988, 1175, 1568, 1976], .07);
