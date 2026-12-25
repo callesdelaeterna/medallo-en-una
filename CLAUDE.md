@@ -44,3 +44,5 @@ Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están 
 - Pedales más pequeños y semitransparentes (lo pidió la persona). La zona que se toca es más grande que el botón que se ve (`.pedal::before`).
 - Edificio Coltejer al fondo, de vez en cuando y sin letreros: `coltejer()` en `escenario.js`; `cada` dice qué tan seguido sale.
 - El Coltejer está calcado de fotos reales (Wikimedia): punta con dos curvas, ojo arriba a la izquierda, franja central de ventanitas y costado de columnas.
+- La persona pidió agregar una DT175 y una NMax. Por la regla de no usar marcas reales van con nombres propios y sin logos: La 175 (`la175`) y La Automática (`laAutomatica`), reconocibles por la forma. Valores escogidos en simulación; velocidades máximas 22 m/s (79 km/h) y 20 (72). El rin de aspas de la scooter es `ruedaDeAspas()`.
+- Reductores de velocidad (los pidió la persona): `reductoresDelTramo` en `fisica.js` dice dónde van; `reductorAlto` (0.08) y `reductorLargo` en `ajustes.js`. `altura()` incluye el reductor y `loma()` no (la usan la cámara y las tiendas). Señal 24 m antes y aviso "¡Ojo, reductor!". Sacuden 10 a 16 grados sin tumbar por sí solos.

@@ -6,6 +6,8 @@ const TIRA_CASAS = 2400, TIRA_TIENDAS = 3000;
 // Por dónde se puede partir la tira de tiendas, para que cada una suba y baje con la loma.
 const CORTES = [0, 313, 509, 765, 970, 1179, 1254, 1687, 1943, 2159, 2386, 2463, 2703, 2939, 3000];
 
+const AVISO = 24; // Metros antes del reductor donde va la señal.
+
 class Escenario {
   constructor() {
     this.logo = new Image(); this.logo.onload = () => this.rehacer(); this.logo.src = "marca/logo.png";
@@ -44,7 +46,7 @@ class Escenario {
 
   // c ya está en pixeles de pantalla. x: metros recorridos por el borde izquierdo. e: pixeles por metro.
   // altura(x): altura de la calle en metros. camara: altura a la que mira la cámara.
-  fondo(c, x, e, piso, tiempo, altura, camara) {
+  fondo(c, x, e, piso, tiempo, altura, camara, sim) {
     const { ancho, alto, u } = this, corrido = x * e;
     const cielo = c.createLinearGradient(0, 0, 0, alto * .42);
     cielo.addColorStop(0, "#0093B5"); cielo.addColorStop(1, "#4db5d0");
@@ -82,6 +84,18 @@ class Escenario {
       const q = p + 76 * u, a = piso + 22 * u + baja(p), b = piso + 22 * u + baja(q);
       c.beginPath(); c.moveTo(p, a); c.lineTo(q, b); c.lineTo(q, b + 8 * u); c.lineTo(p, a + 8 * u); c.fill();
     }
+    const donde = m => (m - x) * e, suelo = m => piso + (camara - sim.altura(m)) * e;
+    for (const r of sim.reductores(x - 3, x + ancho / e + AVISO + 1)) {
+      this.senal(c, donde(r - AVISO), base + 14 * u + baja(donde(r - AVISO)));
+      // Franjas amarillas y negras que cruzan la calle, abombadas.
+      const medio = sim.a.reductorLargo / 2;
+      for (let k = 0; k < 6; k++) {
+        c.fillStyle = k % 2 ? "#23272c" : "#f5b91f"; c.beginPath();
+        for (let i = 0; i <= 12; i++) { const m = r - medio + i * medio / 6; c.lineTo(donde(m), suelo(m) + (-30 + k * 17) * u); }
+        for (let i = 12; i >= 0; i--) { const m = r - medio + i * medio / 6; c.lineTo(donde(m), suelo(m) + (-30 + k * 17 + 17.5) * u); }
+        c.fill();
+      }
+    }
   }
 
   nubes(c, x) {
@@ -92,6 +106,19 @@ class Escenario {
       c.beginPath(); c.arc(-34, 8, 37, 0, 7); c.arc(0, -4, 43, 0, 7); c.arc(38, 10, 33, 0, 7); c.fill();
       c.beginPath(); c.roundRect(-71, 6, 142, 36, 14); c.fill(); c.restore();
     }
+  }
+
+  // Señal amarilla de reductor, en la acera.
+  senal(c, x, y) {
+    if (x < -80 * this.u || x > this.ancho + 80 * this.u) return;
+    c.save(); c.translate(x, y); c.scale(this.u, this.u);
+    c.fillStyle = "#6b757b"; c.fillRect(-4, -210, 8, 210);
+    c.translate(0, -238); c.rotate(Math.PI / 4);
+    c.fillStyle = "#1b1e23"; c.beginPath(); c.roundRect(-45, -45, 90, 90, 9); c.fill();
+    c.fillStyle = "#f5b91f"; c.beginPath(); c.roundRect(-40, -40, 80, 80, 6); c.fill();
+    c.rotate(-Math.PI / 4); c.fillStyle = "#1b1e23";
+    c.beginPath(); c.moveTo(-36, 14); c.lineTo(-30, 14); c.quadraticCurveTo(-16, -22, -2, 8); c.lineTo(2, 8); c.quadraticCurveTo(16, -22, 30, 14); c.lineTo(36, 14); c.lineTo(36, 20); c.lineTo(-36, 20); c.fill();
+    c.restore();
   }
 
   // El edificio Coltejer, la "aguja" del centro, visto de tres cuartos como en las fotos:

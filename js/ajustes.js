@@ -13,6 +13,10 @@ const AJUSTES = {
   lomasDesde: 80,         // Metros planos antes de la primera loma.
   lomaAlta: 2.6,          // Altura de las lomas más grandes, en metros. 0 = todo plano.
 
+  // --- REDUCTORES DE VELOCIDAD ---
+  reductorAlto: 0.08,     // Altura en metros. Más alto = desestabiliza más. 0 = sin reductores.
+  reductorLargo: 2.4,     // Metros de largo. Más corto = golpe más seco.
+
   // --- PEDALES ---
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
 
@@ -122,6 +126,70 @@ const MOTOS = {
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 18,  // Metros por segundo (18 = 65 km/h).
     equilibrio: 38,       // Grados donde actúa la ayuda.
+    zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+
+  la175: {
+    nombre: "La 175",
+    descripcion: "Enduro clásica: liviana y brincona",
+    barras: { velocidad: 70, fuerza: 68, peso: 27, dificultad: 50 }, // Solo para la pantalla de selección (de 0 a 100).
+    peso: 105,            // Kilos, sin piloto.
+    entreEjes: 1.36,     // Distancia entre los centros de las llantas.
+    radioLlanta: 0.32,
+    pesoAdelante: 0.63,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.84,       // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.7, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 405,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.76,        // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 200,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 225,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 720,   // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 45,       // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 540,  // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 22,  // Metros por segundo (22 = 79 km/h).
+    equilibrio: 37,       // Grados donde actúa la ayuda.
+    zonaAyuda: 22,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+
+  laAutomatica: {
+    nombre: "La Automática",
+    descripcion: "Scooter: suave, le cuesta levantar",
+    barras: { velocidad: 63, fuerza: 45, peso: 42, dificultad: 75 }, // Solo para la pantalla de selección (de 0 a 100).
+    peso: 128,            // Kilos, sin piloto.
+    entreEjes: 1.34,     // Distancia entre los centros de las llantas.
+    radioLlanta: 0.26,
+    pesoAdelante: 0.6,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.74,       // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.75, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 335,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.9,        // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 220,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 225,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 740,   // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 40,       // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 560,  // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 20,  // Metros por segundo (20 = 72 km/h).
+    equilibrio: 39,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
 };

@@ -42,6 +42,7 @@ const lista = m => [
   [AJUSTES, "suspensionDureza", "Suspensión: dureza", 2, 8, .1],
   [AJUSTES, "suspensionFreno", "Suspensión: calma rebote", .1, 1, .05],
   [AJUSTES, "agarre", "Agarre", .4, 2, .05],
+  [AJUSTES, "reductorAlto", "Altura de los reductores", 0, .2, .01],
   [m, "velocidadMaxima", "Velocidad máxima", 10, 40, 1],
 ];
 // Se recuerda lo movido en cada moto. Si luego cambia ajustes.js, manda ajustes.js.
@@ -231,6 +232,9 @@ const hecho = { wheelie: false, stoppie: false };
 function pista() {
   if (sim.tiempoRueda > 1) hecho.wheelie = true;
   if (sim.tiempoStoppie > .4) hecho.stoppie = true;
+  // Aviso del reductor, un segundo y medio antes de llegar.
+  const x = sim.chasis.getPosition().x;
+  if (!sim.caido && sim.reductores(x + sim.m.entreEjes, x + sim.m.entreEjes + 4 + Math.max(0, sim.velocidad) * 1.5).length) return "¡Ojo, reductor!";
   if (!sim.delanteraEnPiso || !sim.traseraEnPiso || sim.caido) return "";
   if (!hecho.wheelie) return sim.velocidad < 6 ? "Mantén GAS para coger velocidad" : "Suelta y pisa GAS rápido para levantar";
   if (!hecho.stoppie) return sim.velocidad < 10 ? "Coge velocidad para el stoppie" : "Mantén FRENO para el stoppie y suelta para bajar";

@@ -51,11 +51,11 @@ class Dibujo {
     this.tiempo += dt;
     this.ancla += (this.meta - this.ancla) * Math.min(1, dt * 7);
     // La cámara sube y baja con la loma, mirando un poquito adelante.
-    const altura = x => sim.altura(x), camara = (altura(ch.x) + altura(ch.x + 3)) / 2;
+    const altura = x => sim.loma(x), camara = (altura(ch.x) + altura(ch.x + 3)) / 2;
     const piso = this.alto * .735, izquierda = ch.x - this.ancho * this.ancla / e;
 
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.escenario.fondo(c, izquierda, e, piso, this.tiempo, altura, camara);
+    this.escenario.fondo(c, izquierda, e, piso, this.tiempo, altura, camara, sim);
 
     // Desde aquí: metros, con la "y" hacia arriba.
     c.setTransform(this.dpr * e, 0, 0, -this.dpr * e, -izquierda * e * this.dpr, (piso + camara * e) * this.dpr);
@@ -97,6 +97,7 @@ class Dibujo {
     if (this.ruedas[clave]) return this.ruedas[clave];
     const lado = Math.ceil(.72 * Math.max(this.escala, 60) * this.dpr * 1.5), l = document.createElement("canvas"); l.width = l.height = lado;
     const antes = this.c, c = this.c = l.getContext("2d"); c.translate(lado / 2, lado / 2); c.scale(lado / 440, lado / 440);
+    if (est.aspas) { this.ruedaDeAspas(c); this.c = antes; return this.ruedas[clave] = l; }
     c.fillStyle = "#14171a";
     if (est.tacos) for (let i = 0; i < 34; i++) { c.save(); c.rotate(i * Math.PI / 17); c.fillRect(-12, -214, 24, 22); c.restore(); }
     const aro = (r, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); };
@@ -108,6 +109,15 @@ class Dibujo {
     if (tipo === "trasera" && est.tacos) aro(77, COLOR.oscuro, 10);
     this.c = antes;
     return this.ruedas[clave] = l;
+  }
+  // Rin de aspas, como el de las scooters: llanta gorda, cinco aspas dobles y disco.
+  ruedaDeAspas(c) {
+    this.circulo(0, 0, 201, "#14171a"); this.circulo(0, 0, 134, "#5d656b"); this.circulo(0, 0, 122, "#8fa3ab");
+    const aro = (r, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); };
+    aro(182, "#2b3036", 5);
+    for (let i = 0; i < 5; i++) for (const s of [-.17, .17]) { const a = i * Math.PI * .4; this.linea([[Math.cos(a + s * 2) * 28, Math.sin(a + s * 2) * 28], [Math.cos(a + s) * 126, Math.sin(a + s) * 126]], "#2b3036", 15); }
+    aro(66, COLOR.metal, 26); for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; this.circulo(Math.cos(a) * 66, Math.sin(a) * 66, 4.5, COLOR.oscuro); }
+    this.circulo(0, 0, 34, "#2b3036");
   }
   llanta(p, r, tipo, est) {
     const c = this.c, R = r * 220 / (est.tacos ? 209 : 201); // Los tacos se hunden un poquito en la calle.

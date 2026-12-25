@@ -8,12 +8,28 @@ const MASA_TRASERA = 12, MASA_DELANTERA = 10; // Incluidas en el peso de la moto
    Cada tramo trae una subida y una bajada suaves (o al revés, una hondonada),
    que van creciendo hasta "lomaAlta". Empieza y termina siempre a la misma altura. */
 const TRAMO = 180, RAMPA = 50, CIMA = 16, ANTES = 30; // Metros.
-function alturaPiso(x, a) {
+function alturaLoma(x, a) {
   if (x <= a.lomasDesde) return 0;
   const n = Math.floor((x - a.lomasDesde) / TRAMO), p = x - a.lomasDesde - n * TRAMO - ANTES;
   const alto = a.lomaAlta * Math.min(1, .5 + n * .125) * (n % 3 === 2 ? -.8 : 1); // Uno de cada tres es hondonada.
   const f = p < RAMPA ? p / RAMPA : 1 - (p - RAMPA - CIMA) / RAMPA;
   return alto * (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, f)))) / 2;
+}
+
+// REDUCTORES: dónde queda el centro de cada uno en un tramo (metros desde que empieza).
+// El primer tramo trae uno; después también hay en la cima, y del cuarto en adelante, tres.
+const reductoresDelTramo = n => n < 1 ? [15] : n < 3 ? [15, 88] : [15, 88, 163];
+function reductoresEntre(desde, hasta, a) {
+  const lista = [];
+  if (a.reductorAlto > 0) for (let n = Math.max(0, Math.floor((desde - a.lomasDesde) / TRAMO)); a.lomasDesde + n * TRAMO < hasta; n++)
+    for (const d of reductoresDelTramo(n)) { const x = a.lomasDesde + n * TRAMO + d; if (x >= desde && x <= hasta) lista.push(x); }
+  return lista;
+}
+// La calle completa: la loma más el reductor, si hay uno en ese punto.
+function alturaPiso(x, a) {
+  let y = alturaLoma(x, a);
+  for (const r of reductoresEntre(x - a.reductorLargo / 2, x + a.reductorLargo / 2, a)) y += a.reductorAlto * (1 + Math.cos(Math.PI * 2 * (x - r) / a.reductorLargo)) / 2;
+  return y;
 }
 
 class Simulacion {
@@ -94,17 +110,23 @@ class Simulacion {
     const x = this.chasis.getPosition().x, { a, pl } = this;
     while (a.lomasDesde + this.siguienteTramo * TRAMO < x + 150) {
       const desde = a.lomasDesde + this.siguienteTramo++ * TRAMO, puntos = [];
-      for (let i = 0; i <= TRAMO * 2; i++) puntos.push(new pl.Vec2(desde + i / 2, alturaPiso(desde + i / 2, a)));
+      // Un punto cada medio metro, y más juntos en los reductores para que queden redondos.
+      const cerca = reductoresEntre(desde, desde + TRAMO, a), medio = a.reductorLargo / 2, xs = [];
+      for (let i = 0; i <= TRAMO * 2; i++) if (!cerca.some(r => Math.abs(desde + i / 2 - r) < medio + .1)) xs.push(desde + i / 2);
+      for (const r of cerca) for (let i = 0; i <= 24; i++) xs.push(r - medio + i * medio / 12);
+      for (const x of xs.sort((p, q) => p - q)) puntos.push(new pl.Vec2(x, alturaPiso(x, a)));
       this.tramos.push(this.piso.createFixture({ shape: new pl.Chain(puntos, false), friction: 1 }));
     }
     if (this.tramos.length > 3) this.piso.destroyFixture(this.tramos.shift());
   }
 
   altura(x) { return alturaPiso(x, this.a); }
+  loma(x) { return alturaLoma(x, this.a); } // Sin reductores.
+  reductores(desde, hasta) { return reductoresEntre(desde, hasta, this.a); }
   // Grados de la calle debajo de la moto.
   get pendiente() {
     const x = this.chasis.getPosition().x, L = this.m.entreEjes;
-    return Math.atan2(this.altura(x + L) - this.altura(x), L) * 180 / Math.PI;
+    return Math.atan2(this.loma(x + L) - this.loma(x), L) * 180 / Math.PI;
   }
   // Ángulo de la moto respecto a la calle. En dos llantas es casi 0, aun en una loma.
   get inclinacion() { return this.angulo - this.pendiente; }
@@ -187,12 +209,13 @@ class Simulacion {
   // Devuelve la fuerza extra del golpe.
   revisarClutchazo(pisa) {
     const { m } = this;
-    if (pisa && !this.pisabaGas && this.desdeSoltarGas < m.tiempoClutchazo && (this.delanteraEnPiso || (!this.levantando && this.traseraEnPiso && this.inclinacion < 5))) {
+    if (pisa && !this.pisabaGas && this.desdeSoltarGas < m.tiempoClutchazo && (this.delanteraEnPiso || (!this.levantando && this.inclinacion < 8))) {
       this.levantando = true; this.desdeGolpe = 0;
     }
     this.desdeSoltarGas = pisa ? 0 : this.desdeSoltarGas + PASO;
     this.pisabaGas = pisa;
-    this.desdeGolpe += PASO;
+    // Si va brincando por un reductor, el golpe espera a que la llanta de atrás toque el piso.
+    if (this.traseraEnPiso) this.desdeGolpe += PASO;
     // Cuando la rueda vuelve al piso, el gas vuelve a ser el normal.
     if (this.delanteraEnPiso && this.desdeGolpe > .5) this.levantando = false;
     return this.desdeGolpe < .2 ? m.golpe : 0;

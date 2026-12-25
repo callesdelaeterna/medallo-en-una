@@ -1,4 +1,5 @@
-/* MOTOS: los dibujos de La Gigante y La Cien, calcados de referencias/juego-5-motos.png.
+/* MOTOS: los dibujos de La Gigante y La Cien, calcados de referencias/juego-5-motos.png,
+   y los de La 175 y La Automática, hechos mirando fotos. Todas sin marcas ni logos.
    (La 450 está en dibujo.js.) ESTILO_MOTOS dice dónde quedan los ejes del dibujo,
    cómo son las llantas y dónde se sienta y se agarra el piloto (en metros desde el eje trasero). */
 
@@ -6,6 +7,8 @@ const ESTILO_MOTOS = {
   "La 450":     { eje: [300, 664], px: 904 / 1.475, tacos: true,  aro: "#d2d9dc", cadera: [.30, .87], mano: [.88, 1.0], pie: [.60, .13] },
   "La Gigante": { eje: [297, 804], px: 966 / 1.575, tacos: true,  aro: "#c79a3a", cadera: [.38, .74], mano: [.88, 1.03], pie: [.55, .10] },
   "La Cien":    { eje: [299, 753], px: 865 / 1.235, tacos: false, aro: "#d2d9dc", cadera: [.24, .74], mano: [.75, .82], pie: [.50, .07] },
+  "La 175":     { eje: [300, 664], px: 900 / 1.36,  tacos: true,  aro: "#d2d9dc", cadera: [.30, .72], mano: [.70, .76], pie: [.50, .02] },
+  "La Automática": { eje: [300, 700], px: 900 / 1.34, tacos: false, aspas: true, aro: "#2b3036", cadera: [.24, .62], mano: [.80, .78], pie: [.68, .03] },
 };
 
 // d: el Dibujo. (tx,ty) y (dx,dy): centros de las llantas en las medidas de la imagen.
@@ -90,5 +93,73 @@ const DIBUJO_MOTOS = {
     d.linea([[937, 235], [912, 180], [885, 180]], M, 17); d.linea([[905, 175], [928, 90]], M, 10); d.circulo(930, 60, 37, N); d.circulo(926, 60, 25, "#c9eef6"); d.linea([[797, 193], [867, 179]], N, 31);
     d.curva("M1045 237 Q1108 240 1108 295 Q1105 350 1036 353 Z", M); d.curva("M1055 250 Q1092 255 1092 295 Q1088 335 1048 340 Z", "#fff3cc");
     d.curva("M918 235 Q980 195 1045 237 L1036 368 Q985 380 937 345 Z", K); d.curva("M937 345 Q985 372 1037 354 L1036 368 Q985 380 937 345 Z", KO); d.linea([[937, 235], [925, 208]], M, 17); d.circulo(985, 389, 21, "#ffb13d");
+  },
+
+  // Enduro clásica de dos tiempos: tanque anguloso rojo, asiento largo, guardabarros blancos altos y mofle arriba.
+  "La 175"(d, tx, ty, dx, dy) {
+    const { negro: N, metal: M, gris: G, oscuro: O, metalSombra: MS } = COLOR, R = "#d8322b", RO = "#a8231f", c = d.c;
+    // Guardabarro de atrás, stop y mofle alto
+    d.curva("M280 322 Q160 340 58 392 L84 436 Q170 408 262 404 Z", "#fff"); d.curva("M72 414 L84 436 Q170 408 262 404 L262 388 Q160 392 72 414 Z", COLOR.sombraBlanco);
+    d.figura([[18, 318], [62, 316], [66, 392], [24, 396]], "#e6372e"); d.linea([[66, 356], [120, 362]], N, 18); d.circulo(236, 420, 17, "#ffb13d");
+    // Brazo, amortiguador, chasis
+    d.figura([[tx - 6, ty - 24], [600, 612], [616, 664], [tx + 6, ty + 22]], M); d.figura([[tx, ty + 6], [614, 648], [616, 664], [tx + 6, ty + 22]], MS);
+    c.setLineDash([12, 14]); d.linea([[tx, ty - 70], [610, 604]], "#757f85", 8); d.linea([[tx, ty + 72], [610, 676]], "#757f85", 8); c.setLineDash([]);
+    d.circulo(tx, ty, 26, O); d.circulo(tx, ty, 13, M);
+    d.linea([[470, 520], [tx + 96, ty - 6]], G, 24); d.linea([[600, 520], [650, 690]], N, 24); d.linea([[985, 372], [868, 640], [650, 694]], N, 24);
+    // Cilindro con aletas, motor y tubo del exhosto
+    d.figura([[742, 452], [888, 470], [866, 586], [728, 570]], "#23272c"); for (let i = 0; i < 5; i++) d.linea([[736 - i * 2, 474 + i * 22], [886 - i * 4, 490 + i * 22]], O, 10);
+    d.trazoLinea("M872 520 Q940 560 860 610 Q740 560 640 540 Q520 500 420 488", N, 30);
+    d.curva("M640 600 Q650 566 730 562 L812 568 Q850 590 846 640 Q830 696 730 696 Q640 690 640 600 Z", "#30353a"); d.circulo(770, 632, 45, O); d.circulo(770, 632, 28, "#30353a"); d.circulo(682, 634, 26, O);
+    d.linea([[430, 480], [106, 484]], N, 50); d.linea([[420, 470], [120, 474]], COLOR.brillo, 8); d.circulo(92, 484, 13, O);
+    d.linea([[620, 706], [676, 706]], M, 20);
+    // Tapa lateral
+    d.figura([[696, 452], [418, 456], [440, 508], [646, 532]], R); d.figura([[440, 508], [646, 532], [660, 512], [434, 490]], RO);
+    d.figura([[678, 456], [650, 456], [612, 520], [636, 524]], "#fff"); d.numero(536, 484, 38, "175", "#fff");
+    // Asiento
+    d.curva("M676 318 Q500 318 340 276 Q264 270 256 322 Q250 384 296 412 Q400 450 664 446 Z", N); d.trazoLinea("M664 336 Q500 334 344 294", COLOR.brillo, 8);
+    // Tanque
+    d.curva("M676 314 Q820 282 938 266 Q990 300 994 356 L890 440 L664 446 Q656 370 676 314 Z", R); d.curva("M994 356 L890 440 L664 446 L662 420 L880 410 L986 326 Z", RO);
+    d.figura([[916, 322], [876, 326], [786, 424], [830, 426]], "#fff"); d.figura([[862, 328], [840, 330], [752, 426], [776, 426]], "#fff"); d.linea([[868, 262], [900, 258]], N, 20);
+    // Guardabarro de adelante, con su faldón
+    d.curva("M1046 330 Q1180 270 1330 334 Q1200 330 1100 366 Z", "#fff"); d.curva("M1070 354 Q1200 312 1330 334 Q1200 330 1100 366 Z", COLOR.sombraBlanco);
+    d.curva("M1050 336 L1096 362 Q1020 440 1002 600 L950 596 Q960 440 1012 356 Z", "#fff"); for (let y = 500; y < 590; y += 22) d.linea([[966, y], [1000, y + 3]], COLOR.sombraBlanco, 7);
+    // Horquilla con fuelles
+    d.linea([[1010, 196], [1086, 376]], O, 30); d.linea([[1150, 520], [dx, dy]], M, 32); d.linea([[1084, 366], [1156, 536]], N, 44);
+    for (let i = 0; i < 6; i++) { const x = 1090 + i * 12, y = 382 + i * 28; d.linea([[x - 19, y + 8], [x + 19, y - 8]], COLOR.brillo, 6); }
+    d.circulo(dx, dy, 30, O); d.circulo(dx, dy, 14, M);
+    // Farola, relojes, manubrio y espejo
+    d.curva("M1040 166 L1104 160 Q1140 206 1112 262 L1050 256 Z", N); d.curva("M1104 170 Q1130 208 1110 252 Q1096 210 1104 170 Z", "#fff3cc"); d.circulo(1040, 280, 15, "#ffb13d");
+    d.circulo(1006, 150, 27, N); d.circulo(1004, 146, 17, "#e8e8e6");
+    d.linea([[1010, 200], [930, 176], [800, 172]], N, 13); d.linea([[1030, 160], [1056, 84]], N, 8); d.circulo(1062, 48, 36, N); d.circulo(1059, 48, 25, "#c9eef6"); d.linea([[734, 172], [806, 172]], N, 29);
+  },
+
+  // Scooter moderna: cuerpo blanco y gris, vidrio oscuro, asiento de dos niveles y llantas pequeñas de aspas.
+  "La Automática"(d, tx, ty, dx, dy) {
+    const { negro: N, metal: M, oscuro: O } = COLOR, B = "#fbfbf9", BS = "#cfd3d6", GR = "#74797d", GO = "#5a5f63", c = d.c;
+    // Portaplaca, motor, amortiguador y mofle
+    d.figura([[130, 440], [300, 470], [200, 560], [96, 672], [50, 662]], "#2b3036"); d.figura([[44, 600], [84, 600], [80, 630], [40, 630]], "#e6372e");
+    d.curva("M380 560 L640 560 L660 720 Q560 770 430 742 L" + tx + " " + (ty + 36) + " L" + (tx - 10) + " " + (ty - 36) + " Z", O); for (let i = 0; i < 4; i++) d.linea([[500 + i * 26, 610], [512 + i * 26, 690]], "#2b3036", 10);
+    d.linea([[262, 470], [tx + 24, ty - 50]], N, 30); d.linea([[260, 470], [266, 530]], "#d9a92f", 26);
+    d.circulo(tx, ty, 30, O); d.circulo(tx, ty, 14, M);
+    d.curva("M70 556 Q60 520 112 520 L190 546 L500 690 Q530 730 480 748 Q420 760 330 730 L130 640 Q82 610 70 556 Z", "#1b1e23"); d.curva("M112 542 L196 568 L440 684 L380 690 L150 610 Z", COLOR.brillo); d.circulo(100, 556, 15, O);
+    // Piso y túnel central
+    d.curva("M500 560 Q640 640 780 676 Q880 670 930 540 L1030 590 L950 770 L640 780 Q520 700 500 560 Z", N);
+    d.curva("M440 490 L620 456 Q720 500 800 474 Q880 440 900 380 L990 470 L920 640 Q850 700 770 680 Q600 640 500 580 Z", GR); d.curva("M500 580 L470 530 Q640 610 780 624 Q880 610 950 560 L920 640 Q850 700 770 680 Q600 640 500 580 Z", GO);
+    d.curva("M700 776 Q860 760 985 610 L1046 640 L962 800 L740 806 Z", B); d.curva("M740 806 L730 790 Q880 780 1000 660 L1046 640 L962 800 Z", BS);
+    // Asiento, cola y stop
+    d.curva("M130 356 Q250 312 390 346 Q440 396 530 398 Q610 402 650 452 L600 480 L240 420 Z", N); d.trazoLinea("M170 356 Q270 332 384 360 Q440 412 530 414", COLOR.brillo, 7);
+    d.trazoLinea("M96 366 Q110 330 180 326 L270 330", M, 20);
+    d.curva("M56 372 Q90 350 170 362 Q400 398 610 474 L470 512 L160 492 Q70 460 56 372 Z", B); d.curva("M70 424 Q300 470 540 494 L470 512 L160 492 Q96 474 70 424 Z", BS);
+    d.figura([[56, 374], [196, 396], [150, 436], [72, 424]], "#e6372e"); d.figura([[440, 432], [606, 474], [490, 484]], "#2b3036"); d.linea([[300, 440], [410, 460]], COLOR.azul, 9);
+    // Horquilla y guardabarro: siguen a la llanta
+    d.linea([[1090, 520], [dx, dy]], N, 34); d.circulo(dx, dy, 26, O);
+    c.save(); c.translate(dx - 1200, dy - 700); d.curva("M1046 600 Q1090 500 1200 500 Q1340 520 1392 640 Q1300 570 1220 556 L1206 660 L1172 660 L1160 560 Q1100 560 1046 600 Z", B); d.curva("M1206 660 L1220 556 Q1300 570 1392 640 Q1300 548 1200 540 L1190 660 Z", BS); c.restore();
+    // Frente: escudo por dentro, carenado, farola y vidrio
+    d.curva("M870 262 L960 226 L1060 520 L1010 640 L930 640 L950 470 Z", N);
+    d.curva("M940 236 L1060 214 Q1190 330 1252 478 L1214 562 L1120 584 L1024 560 Q960 400 940 236 Z", B); d.curva("M1024 560 Q1000 500 984 440 Q1090 540 1240 500 L1214 562 L1120 584 Z", BS);
+    d.figura([[1120, 420], [1236, 452], [1240, 500], [1160, 492]], N); d.figura([[1142, 436], [1226, 460], [1228, 474], [1160, 460]], "#fff3cc"); d.linea([[1010, 476], [1050, 530]], COLOR.azul, 9); d.figura([[1046, 540], [1084, 560], [1066, 596]], "#ffb13d");
+    d.curva("M1016 226 Q1030 130 1096 88 Q1166 190 1206 344 Q1130 270 1016 226 Z", "rgba(35,42,50,.88)"); d.trazoLinea("M1096 104 Q1146 184 1178 280", "rgba(255,255,255,.35)", 7);
+    // Manubrio y espejo
+    d.curva("M876 160 Q940 160 1030 214 L1000 250 L896 236 Z", "#2b3036"); d.linea([[930, 170], [956, 70]], N, 9); d.curva("M926 66 Q930 14 966 0 Q996 20 978 78 Z", N); d.linea([[806, 170], [884, 180]], N, 30);
   },
 };
