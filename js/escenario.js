@@ -3,6 +3,8 @@
    en una tira larga que se repite, para que corra fluido en el celular. */
 
 const TIRA_CASAS = 2400, TIRA_TIENDAS = 3000;
+// Por dónde se puede partir la tira de tiendas, para que cada una suba y baje con la loma.
+const CORTES = [0, 313, 509, 765, 970, 1179, 1254, 1687, 1943, 2159, 2386, 2463, 2703, 2939, 3000];
 
 class Escenario {
   constructor() {
@@ -26,8 +28,23 @@ class Escenario {
     for (let p = -(((x % w) + w) % w); p < this.ancho; p += w) c.drawImage(tira.lienzo, p, y - h, w + .5, h);
   }
 
+  // Las tiendas siguen la calle, escalonadas como en una loma de verdad.
+  // baja(p): cuántos pixeles baja (o sube, si es negativo) la calle en el punto p de la pantalla.
+  tiendasEnLoma(c, x, y, baja) {
+    const { lienzo, ancho, alto } = this.tiendas, u = this.u, w = ancho * u, h = alto * u, z = lienzo.width / ancho;
+    for (let p = -(((x % w) + w) % w); p < this.ancho; p += w) {
+      if ([0, .25, .5, .75, 1].every(f => Math.abs(baja(p + w * f)) < .01)) { c.drawImage(lienzo, p, y - h, w + .5, h); continue; }
+      for (let i = 1; i < CORTES.length; i++) {
+        const a = p + CORTES[i - 1] * u, b = p + CORTES[i] * u;
+        if (b < 0 || a > this.ancho) continue;
+        c.drawImage(lienzo, CORTES[i - 1] * z, 0, (CORTES[i] - CORTES[i - 1]) * z, lienzo.height, a, y - h + Math.max(baja(a), baja(b)), b - a + .5, h);
+      }
+    }
+  }
+
   // c ya está en pixeles de pantalla. x: metros recorridos por el borde izquierdo. e: pixeles por metro.
-  fondo(c, x, e, piso, tiempo) {
+  // altura(x): altura de la calle en metros. camara: altura a la que mira la cámara.
+  fondo(c, x, e, piso, tiempo, altura, camara) {
     const { ancho, alto, u } = this, corrido = x * e;
     const cielo = c.createLinearGradient(0, 0, 0, alto * .42);
     cielo.addColorStop(0, "#0093B5"); cielo.addColorStop(1, "#4db5d0");
@@ -41,18 +58,29 @@ class Escenario {
     this.metrocable(c, corrido * .12, tiempo);
 
     const base = piso - 58 * u; // Donde la acera toca las tiendas.
-    this.repetir(c, this.casas, corrido * .2, base + 6 * u);
-    this.repetir(c, this.tiendas, corrido, base + 1);
+    const baja = p => (camara - altura(x + p / e)) * e, lejos = camara * e * .15; // Lo lejano se mueve menos.
+    c.fillStyle = "#4c8b3c"; c.fillRect(0, base - 40 * u, ancho, alto - base + 40 * u);
+    this.repetir(c, this.casas, corrido * .2, base + 6 * u + lejos);
+    this.tiendasEnLoma(c, corrido, base + 1, baja);
 
     // Acera, calle y tierra
-    const franja = (color, desde, hasta) => { c.fillStyle = color; c.fillRect(0, desde, ancho, hasta - desde); };
+    const calle = []; for (let p = 0; p < ancho + 12; p += 12) calle.push([p, baja(p)]);
+    const franja = (color, desde, hasta) => {
+      c.fillStyle = color; c.beginPath();
+      for (const [p, y] of calle) c.lineTo(p, desde + y);
+      if (hasta === alto) { c.lineTo(ancho + 12, alto); c.lineTo(0, alto); } else for (let i = calle.length - 1; i >= 0; i--) c.lineTo(calle[i][0], hasta + calle[i][1]);
+      c.fill();
+    };
     franja("#b9b3a8", base, base + 27 * u);
     franja("#3d4246", base + 26 * u, piso + 72 * u);
     franja("#4b3a33", piso + 72 * u, piso + 92 * u);
     franja("#635346", piso + 91 * u, alto);
     c.fillStyle = "#e6e6e4";
     const paso = 145 * u;
-    for (let p = -(((corrido % paso) + paso) % paso); p < ancho; p += paso) c.fillRect(p, piso + 22 * u, 76 * u, 8 * u);
+    for (let p = -(((corrido % paso) + paso) % paso); p < ancho; p += paso) {
+      const q = p + 76 * u, a = piso + 22 * u + baja(p), b = piso + 22 * u + baja(q);
+      c.beginPath(); c.moveTo(p, a); c.lineTo(q, b); c.lineTo(q, b + 8 * u); c.lineTo(p, a + 8 * u); c.fill();
+    }
   }
 
   nubes(c, x) {

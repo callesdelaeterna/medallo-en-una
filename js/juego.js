@@ -10,7 +10,7 @@ const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(
 // Lo último que se eligió. m es siempre la moto que se está usando.
 const IDS = Object.keys(MOTOS);
 let MOTO = IDS.includes(leer("moto", "")) ? leer("moto", "") : "la450";
-let quien = PERSONAJES.find(p => p.id === leer("personaje", "")) || PERSONAJES[0];
+let quien = PERSONAJES.find(p => p.id === ({ vale: "lina", mara: "marina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
 let m = MOTOS[MOTO];
 const lista = m => [
   [m, "gas", "Fuerza del gas", 200, 1100, 1],
@@ -246,7 +246,7 @@ function barra(stoppie) {
   const desde = pct(eq - 12), hasta = pct(eq + 12);
   $("zona").style.left = desde + "%"; $("zona").style.width = hasta - desde + "%";
   $("rojo").style.left = hasta + "%";
-  $("marca").style.left = pct(stoppie ? -sim.angulo : sim.angulo) + "%";
+  $("marca").style.left = pct(stoppie ? -sim.angulo : sim.delanteraEnPiso && sim.traseraEnPiso ? 0 : sim.angulo) + "%";
 }
 function rayas(id, valor) {
   [...$(id).firstElementChild.children].forEach((r, i) => r.classList.toggle("lleno", valor > i / 4 + .01));
@@ -274,7 +274,7 @@ function ciclo(ahora) {
   }
   dibujo.cuadro(sim, sobrante / PASO, dt);
   if (pantalla === "jugando") {
-    const stoppie = sim.angulo < -4 && !sim.caido;
+    const stoppie = sim.inclinacion < -4 && !sim.caido;
     barra(stoppie);
     $("queHace").textContent = stoppie ? "Stoppie" : "En una rueda";
     $("segundos").textContent = uno(stoppie ? sim.tiempoStoppie : sim.tiempoRueda);

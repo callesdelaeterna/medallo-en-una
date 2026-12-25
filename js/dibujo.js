@@ -10,6 +10,7 @@ class Dibujo {
   constructor(lienzo) {
     this.lienzo = lienzo; this.c = lienzo.getContext("2d");
     this.escenario = new Escenario();
+    this.jalon = 0;             // Cuánto está jalando el manubrio: -1 = se agacha a coger impulso, 1 = jala a fondo.
     this.inclinacion = 0;       // Cuánto se echa atrás el piloto: 0 = adelante, 1 = atrás.
     this.ancla = this.meta = .3; // Dónde va la moto a lo ancho: 0 = izquierda, 1 = derecha.
     this.tiempo = 0; this.humo = []; this.viento = 0;
@@ -49,15 +50,17 @@ class Dibujo {
     });
     this.tiempo += dt;
     this.ancla += (this.meta - this.ancla) * Math.min(1, dt * 7);
+    // La cámara sube y baja con la loma, mirando un poquito adelante.
+    const altura = x => sim.altura(x), camara = (altura(ch.x) + altura(ch.x + 3)) / 2;
     const piso = this.alto * .735, izquierda = ch.x - this.ancho * this.ancla / e;
 
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.escenario.fondo(c, izquierda, e, piso, this.tiempo);
+    this.escenario.fondo(c, izquierda, e, piso, this.tiempo, altura, camara);
 
     // Desde aquí: metros, con la "y" hacia arriba.
-    c.setTransform(this.dpr * e, 0, 0, -this.dpr * e, -izquierda * e * this.dpr, piso * this.dpr);
+    c.setTransform(this.dpr * e, 0, 0, -this.dpr * e, -izquierda * e * this.dpr, (piso + camara * e) * this.dpr);
     const desde = Math.min(tr.x, de.x), hasta = Math.max(tr.x, de.x);
-    c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, -.03, (hasta - desde) / 2 + .32, .075, 0, 0, 7); c.fill();
+    c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, altura((desde + hasta) / 2) - .03, (hasta - desde) / 2 + .32, .075, Math.atan2(altura(hasta + .1) - altura(desde), hasta + .1 - desde), 0, 7); c.fill();
     this.polvo(sim, tr, dt);
     this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
     this.moto(ch, tr, de, sim.m);
@@ -67,7 +70,7 @@ class Dibujo {
   // Bolitas de polvo detrás de la llanta cuando sale con toda la fuerza.
   polvo(sim, tr, dt) {
     if (sim.levantando && sim.gas > .5 && sim.traseraEnPiso && !sim.caido && this.tiempo - (this.ultimoHumo || 0) > .07) {
-      this.ultimoHumo = this.tiempo; this.humo.push({ x: tr.x - .3, y: .05, r: .05 + Math.random() * .07, vida: 0, v: sim.velocidad * .55 });
+      this.ultimoHumo = this.tiempo; this.humo.push({ x: tr.x - .3, y: sim.altura(tr.x) + .05, r: .05 + Math.random() * .07, vida: 0, v: sim.velocidad * .55 });
     }
     this.humo = this.humo.filter(h => (h.vida += dt) < .55 && h.x < tr.x + 1);
     for (const h of this.humo) { h.x += h.v * dt; h.y += .5 * dt; this.circulo(h.x, h.y, h.r * (1 + h.vida * 2), `rgba(230,222,212,${.75 * (1 - h.vida / .55)})`); }
@@ -75,17 +78,17 @@ class Dibujo {
 
   // Dibujo quieto de la moto en un ángulo, para "Cómo se juega" y la selección (sola: sin piloto).
   miniatura(lienzo, grados, moto, sola) {
-    const guardado = [this.c, this.inclinacion, this.viento], dpr = Math.min(devicePixelRatio || 1, 2);
+    const guardado = [this.c, this.inclinacion, this.viento, this.jalon], dpr = Math.min(devicePixelRatio || 1, 2);
     const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = sola ? Math.min(ancho / 2.5, alto / 1.8) : Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr; this.c = c;
     c.fillStyle = "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height);
     c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8) * dpr);
     if (!sola) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
-    this.viento = 0;
+    this.viento = this.jalon = 0;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
     const x = ancho / e / 2 - (a > .1 ? .35 : dx / 2), tr = { x, y: r + Math.max(0, -dy), a: .3 }, de = { x: x + dx, y: tr.y + dy, a: .9 }, ch = { x, y: tr.y, a };
     this.moto(ch, tr, de, moto); if (!sola) this.piloto(ch, { m: moto }, 1);
-    [this.c, this.inclinacion, this.viento] = guardado;
+    [this.c, this.inclinacion, this.viento, this.jalon] = guardado;
   }
 
   /* ---------- Llantas: se dibujan una vez y después solo giran ---------- */
@@ -192,11 +195,20 @@ class Dibujo {
     // En el stoppie también se echa atrás, para hacer contrapeso.
     const meta = g < -3 ? Math.min(1, -g / 25) : g < eq ? Math.max(0, g / eq) : Math.max(0, 1 - (g - eq) / 30);
     this.inclinacion += (meta - this.inclinacion) * Math.min(1, dt * 9);
-    const i = this.inclinacion, c = this.c;
+    // El jalón: al soltar el gas se agacha a coger impulso; con el clutchazo se echa atrás
+    // con los brazos estirados, y ya en una rueda queda un poco colgado del manubrio.
+    const arriba = sim.levantando && !sim.caido && g < eq + 12;
+    const metaJalon = arriba ? (sim.desdeGolpe < .55 ? 1 : .4) : sim.delanteraEnPiso && sim.desdeSoltarGas > 0 && sim.desdeSoltarGas < sim.m.tiempoClutchazo && sim.velocidad > 2 ? -1 : 0;
+    this.jalon += (metaJalon - this.jalon) * Math.min(1, dt * (arriba && sim.desdeGolpe < .55 ? 16 : 7));
+    const i = this.inclinacion, j = Math.max(0, this.jalon), k = Math.max(0, -this.jalon), c = this.c;
     c.save(); c.translate(ch.x, ch.y); c.rotate(ch.a);
     // La cabeza mira al frente: gira menos que la moto.
     const { cadera: [x, y], pie, mano } = ESTILO_MOTOS[sim.m.nombre];
-    this.cuerpo([x - .14 * i, y + .05 * i], [x + .3 - .15 * i, y + .51 + .05 * i], pie, mano, -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4)), 0);
+    const cadera = [x - .14 * i - .13 * j, y + .05 * i + .03 * j], hombro = [x + .3 - .15 * i - .25 * j + .08 * k, y + .51 + .05 * i - .03 * j - .1 * k];
+    // Los brazos no se estiran más de lo que miden.
+    const lx = hombro[0] - mano[0], ly = hombro[1] - mano[1], largo = Math.hypot(lx, ly);
+    if (largo > .67) { hombro[0] = mano[0] + lx * .67 / largo; hombro[1] = mano[1] + ly * .67 / largo; }
+    this.cuerpo(cadera, hombro, pie, mano, -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4)), 0);
     c.restore();
   }
 
@@ -251,7 +263,7 @@ class Dibujo {
     if (sim.haciaAdelante) sim.sentadoX = Math.max(sim.sentadoX ?? 0, ch.x + 1.3);
     // Resbala junto a la moto para que nunca se salga de la pantalla.
     sim.sentadoX = Math.max(sim.sentadoX ?? ch.x - .9, ch.x - 1.9);
-    const c = this.c; c.save(); c.translate(sim.sentadoX, 0);
+    const c = this.c; c.save(); c.translate(sim.sentadoX, sim.altura(sim.sentadoX));
     this.cuerpo([0, .16], [-.06, .7], [.78, .06], [.28, .34], -.25 + .12 * Math.sin(this.tiempo * 14), .5);
     c.restore();
   }

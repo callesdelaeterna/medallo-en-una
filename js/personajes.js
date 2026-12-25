@@ -51,7 +51,7 @@ const PERSONAJES = [
     },
   },
   {
-    id: "vale", nombre: "Vale", rol: "La crossera", fondo: "#635346", letra: "#fff",
+    id: "lina", nombre: "Lina", rol: "La crossera", fondo: "#635346", letra: "#fff",
     torso: "#9CC634", brillo: "#789a28", brazo: "#9CC634", antebrazo: "#9CC634", guante: "#1b1e23", puno: "#0093B5", franjas: ["#ffffff", "#0093B5"], numero: "27", cinturon: "#1b1e23",
     muslo: "#1b1e23", pierna: "#ffffff", bota: true, rayasPierna: ["#0093B5", "#0093B5", "#0093B5"], tenis: "#ffffff", suela: "#1b1e23", cordones: "#0093B5",
     cabeza(d, viento, t) {
@@ -70,7 +70,7 @@ const PERSONAJES = [
     },
   },
   {
-    id: "mara", nombre: "Mara", rol: "La streetwear", fondo: "#9cc634", letra: "#1b1e23",
+    id: "marina", nombre: "Marina", rol: "La streetwear", fondo: "#9cc634", letra: "#1b1e23",
     torso: "#635346", brillo: "#4b3f36", brazo: "#635346", antebrazo: "#635346", guante: "#1b1e23", puno: "#9CC634", cinturon: "#40372f", broche: "#e8c05a", suelta: "#635346",
     muslo: "#3b4248", pierna: "#3b4248", bolsillo: "#4d565e", tenis: "#ffffff", suela: "#cfd3d6", cordones: "#9CC634",
     cabeza(d, viento, t) {

@@ -4,6 +4,18 @@
 const PASO = 1 / 120; // Siempre igual, sin importar si la pantalla es de 60 o 120 Hz.
 const MASA_TRASERA = 12, MASA_DELANTERA = 10; // Incluidas en el peso de la moto.
 
+/* LA PISTA: empieza plana y después viene por tramos iguales de largo.
+   Cada tramo trae una subida y una bajada suaves (o al revés, una hondonada),
+   que van creciendo hasta "lomaAlta". Empieza y termina siempre a la misma altura. */
+const TRAMO = 180, RAMPA = 50, CIMA = 16, ANTES = 30; // Metros.
+function alturaPiso(x, a) {
+  if (x <= a.lomasDesde) return 0;
+  const n = Math.floor((x - a.lomasDesde) / TRAMO), p = x - a.lomasDesde - n * TRAMO - ANTES;
+  const alto = a.lomaAlta * Math.min(1, .5 + n * .125) * (n % 3 === 2 ? -.8 : 1); // Uno de cada tres es hondonada.
+  const f = p < RAMPA ? p / RAMPA : 1 - (p - RAMPA - CIMA) / RAMPA;
+  return alto * (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, f)))) / 2;
+}
+
 class Simulacion {
   constructor(pl, ajustes, moto) {
     this.pl = pl; this.a = ajustes; this.m = moto;
@@ -14,7 +26,9 @@ class Simulacion {
     const { pl, m } = this, V = (x, y) => new pl.Vec2(x, y), r = m.radioLlanta;
     this.mundo = new pl.World({ gravity: V(0, -this.a.gravedad), allowSleep: false });
     this.piso = this.mundo.createBody();
-    this.piso.createFixture({ shape: new pl.Edge(V(-1000, 0), V(200000, 0)), friction: 1 });
+    this.piso.createFixture({ shape: new pl.Edge(V(-1000, 0), V(this.a.lomasDesde, 0)), friction: 1 });
+    this.tramos = [];        // Los pedazos de pista que existen ahora: solo los de cerca.
+    this.siguienteTramo = 0;
 
     // El punto (0,0) del chasis es el eje trasero.
     this.chasis = this.mundo.createBody({ type: "dynamic", position: V(0, r) });
@@ -75,6 +89,26 @@ class Simulacion {
     for (let c = this.mundo.getContactList(); c; c = c.getNext()) c.resetFriction();
   }
 
+  // Va poniendo pista adelante y quitando la que ya quedó atrás.
+  ponerPista() {
+    const x = this.chasis.getPosition().x, { a, pl } = this;
+    while (a.lomasDesde + this.siguienteTramo * TRAMO < x + 150) {
+      const desde = a.lomasDesde + this.siguienteTramo++ * TRAMO, puntos = [];
+      for (let i = 0; i <= TRAMO * 2; i++) puntos.push(new pl.Vec2(desde + i / 2, alturaPiso(desde + i / 2, a)));
+      this.tramos.push(this.piso.createFixture({ shape: new pl.Chain(puntos, false), friction: 1 }));
+    }
+    if (this.tramos.length > 3) this.piso.destroyFixture(this.tramos.shift());
+  }
+
+  altura(x) { return alturaPiso(x, this.a); }
+  // Grados de la calle debajo de la moto.
+  get pendiente() {
+    const x = this.chasis.getPosition().x, L = this.m.entreEjes;
+    return Math.atan2(this.altura(x + L) - this.altura(x), L) * 180 / Math.PI;
+  }
+  // Ángulo de la moto respecto a la calle. En dos llantas es casi 0, aun en una loma.
+  get inclinacion() { return this.angulo - this.pendiente; }
+
   get angulo() { return this.chasis.getAngle() * 180 / Math.PI; }
   get velocidad() { return this.chasis.getLinearVelocity().x; }
 
@@ -86,7 +120,7 @@ class Simulacion {
 
   // En el stoppie la llanta delantera da brinquitos de milésimas al dosificar el freno.
   // Esos no cuentan como despegar: el stoppie sigue.
-  get delanteraApoyada() { return this.delanteraEnPiso || (this.angulo < -2 && this.delanteraAire < .1); }
+  get delanteraApoyada() { return this.delanteraEnPiso || (this.inclinacion < -2 && this.delanteraAire < .1); }
 
   guardarAnterior() {
     this.anterior = [this.chasis, this.trasera, this.delantera].map(c =>
@@ -96,7 +130,7 @@ class Simulacion {
   // Avanza 1/120 de segundo. pideGas y pideFreno: true si el pedal está pisado.
   paso(pideGas, pideFreno) {
     const { a, m } = this;
-    this.guardarAnterior();
+    this.guardarAnterior(); this.ponerPista();
     const cambio = PASO / Math.max(a.tiempoPedal, PASO);
     const mover = (v, on, veces) => Math.min(1, Math.max(0, v + (on ? cambio : -cambio) * veces));
     // Pasado el equilibrio, pisar el freno responde más rápido: ahí cada instante cuenta.
@@ -130,7 +164,9 @@ class Simulacion {
     const ayudaStoppie = this.frenarAdelante(pideFreno && !this.caido);
     this.chasis.setAngularDamping(Math.max(a.ayudaFreno * c, corte, ayudaStoppie));
     // En dos llantas el gas acelera sin levantar. Con el clutchazo sale toda la fuerza.
-    const fuerzaGas = this.levantando ? m.gas + golpe : m.gas * m.gasEnDos;
+    // En una subida la moto se quiere levantar sola: sin clutchazo el gas afloja para que no pase.
+    const seLevanta = Math.min(1, Math.max(0, 1 - (this.inclinacion - 2) / 3)) * (1 - .05 * Math.max(0, this.pendiente));
+    const fuerzaGas = this.levantando ? m.gas + golpe : m.gas * m.gasEnDos * seLevanta;
     const neto = this.gas * fuerzaGas * quedaFuerza * pedales - this.freno * freno * (pedales + (1 - pedales) * Math.min(1, pasado * 3)) - retiene;
     this.ejeT.setMotorSpeed(neto > 0 ? -1000 : 0);
     this.ejeT.setMaxMotorTorque(Math.abs(neto));
@@ -138,10 +174,12 @@ class Simulacion {
     this.mundo.step(PASO, 10, 8);
     this.revisarContactos();
     this.delanteraAire = this.delanteraEnPiso ? 0 : this.delanteraAire + PASO;
-    if (!this.caido) this.tiempoRueda = this.traseraEnPiso && !this.delanteraEnPiso ? this.tiempoRueda + PASO
+    // Si la llanta apenas flota en una loma, sin levantar la moto de verdad, no cuenta.
+    const enUna = this.traseraEnPiso && !this.delanteraEnPiso && (this.levantando || this.inclinacion > 5);
+    if (!this.caido) this.tiempoRueda = enUna ? this.tiempoRueda + PASO
       : this.delanteraEnPiso ? 0 : this.tiempoRueda;
     // Stoppie: cola arriba más de 4 grados, para no contar brincos.
-    if (!this.caido) this.tiempoStoppie = this.delanteraApoyada && !this.traseraEnPiso && this.angulo < -4 ? this.tiempoStoppie + PASO : 0;
+    if (!this.caido) this.tiempoStoppie = this.delanteraApoyada && !this.traseraEnPiso && this.inclinacion < -4 ? this.tiempoStoppie + PASO : 0;
     this.metrosStoppie = this.tiempoStoppie > 0 ? this.metrosStoppie + this.delantera.getLinearVelocity().x * PASO : 0;
   }
 
@@ -149,7 +187,7 @@ class Simulacion {
   // Devuelve la fuerza extra del golpe.
   revisarClutchazo(pisa) {
     const { m } = this;
-    if (pisa && !this.pisabaGas && this.desdeSoltarGas < m.tiempoClutchazo && this.delanteraEnPiso) {
+    if (pisa && !this.pisabaGas && this.desdeSoltarGas < m.tiempoClutchazo && (this.delanteraEnPiso || (!this.levantando && this.traseraEnPiso && this.inclinacion < 5))) {
       this.levantando = true; this.desdeGolpe = 0;
     }
     this.desdeSoltarGas = pisa ? 0 : this.desdeSoltarGas + PASO;
@@ -207,4 +245,4 @@ class Simulacion {
   }
 }
 
-if (typeof module !== "undefined") module.exports = { Simulacion, PASO };
+if (typeof module !== "undefined") module.exports = { Simulacion, PASO, alturaPiso };

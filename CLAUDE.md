@@ -37,3 +37,7 @@ Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están 
 - `js/motos.js`: dibujos de La Gigante y La Cien, y dónde se sienta el piloto en cada moto. `js/personajes.js`: colores y cabeza de cada piloto.
 - `arte/*.png`: los personajes de cuerpo entero, recortados tal cual de juego-6-personajes-detalle.png.
 - La Gigante y La Cien parten de los valores del PROMPT, con cambios probados en simulación (por ejemplo La Cien: gas 290 y golpe 320, para que se pueda sostener).
+- Nombres de los pilotos: Mateo, Santi, Lina y Marina (la persona cambió Vale y Mara; las imágenes de referencia y el PROMPT dicen los viejos).
+- Lomas (pedidas por la persona): `alturaPiso()` en `fisica.js`, con `lomasDesde` y `lomaAlta` en `ajustes.js`. Rampas de 50 m: más cortas hacían volar y voltear la moto a fondo. `inclinacion` es el ángulo respecto a la calle; `angulo`, respecto al horizonte. Sin clutchazo el gas afloja en subida para no levantarse sola.
+- Velocidades máximas distintas: La Cien 18 m/s (65 km/h), La 450 24 (86) y La Gigante 30 (108; el PROMPT decía 24).
+- El jalón del piloto en el clutchazo (`jalon` en `dibujo.js`) es solo dibujo, no cambia la física.

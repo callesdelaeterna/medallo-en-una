@@ -9,6 +9,10 @@ const AJUSTES = {
   gravedad: 7.8,          // Más alto = todo cae más rápido y pesa más. (La real es 9.8)
   agarre: 1.3,            // Agarre de las llantas. Más bajo = patina.
 
+  // --- LOMAS ---
+  lomasDesde: 80,         // Metros planos antes de la primera loma.
+  lomaAlta: 2.6,          // Altura de las lomas más grandes, en metros. 0 = todo plano.
+
   // --- PEDALES ---
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
 
@@ -28,7 +32,7 @@ const MOTOS = {
   la450: {
     nombre: "La 450",
     descripcion: "Motocross: explosiva, se voltea fácil",
-    barras: { fuerza: 95, peso: 30, dificultad: 60 }, // Solo para la pantalla de selección (de 0 a 100).
+    barras: { velocidad: 76, fuerza: 95, peso: 30, dificultad: 60 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 110,            // Kilos, sin piloto.
     entreEjes: 1.475,     // Distancia entre los centros de las llantas.
     radioLlanta: 0.335,
@@ -60,7 +64,7 @@ const MOTOS = {
   laGigante: {
     nombre: "La Gigante",
     descripcion: "Doble propósito: pesada, sube lento",
-    barras: { fuerza: 80, peso: 95, dificultad: 70 }, // Solo para la pantalla de selección (de 0 a 100).
+    barras: { velocidad: 95, fuerza: 80, peso: 95, dificultad: 70 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 231,            // Kilos, sin piloto.
     entreEjes: 1.575,     // Distancia entre los centros de las llantas.
     radioLlanta: 0.335,
@@ -84,7 +88,7 @@ const MOTOS = {
     equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
-    velocidadMaxima: 24,  // Metros por segundo (24 = 86 km/h).
+    velocidadMaxima: 30,  // Metros por segundo (30 = 108 km/h).
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 30,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -92,7 +96,7 @@ const MOTOS = {
   laCien: {
     nombre: "La Cien",
     descripcion: "Urbana: solo levanta con clutchazo",
-    barras: { fuerza: 35, peso: 28, dificultad: 90 }, // Solo para la pantalla de selección (de 0 a 100).
+    barras: { velocidad: 57, fuerza: 35, peso: 28, dificultad: 90 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 109,            // Kilos, sin piloto.
     entreEjes: 1.235,     // Distancia entre los centros de las llantas.
     radioLlanta: 0.285,
@@ -116,7 +120,7 @@ const MOTOS = {
     equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
-    velocidadMaxima: 18,  // Metros por segundo (24 = 86 km/h).
+    velocidadMaxima: 18,  // Metros por segundo (18 = 65 km/h).
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
