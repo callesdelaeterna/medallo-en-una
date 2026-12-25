@@ -1,0 +1,19 @@
+{
+  "name": "Medallo en una rueda",
+  "short_name": "Medallo",
+  "description": "Puro Bike Life. Un juego de Calles de la Eterna.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#ffffff",
+  "theme_color": "#0093B5",
+  "icons": [
+    { "src": "marca/torre-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "marca/torre-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "marca/torre-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

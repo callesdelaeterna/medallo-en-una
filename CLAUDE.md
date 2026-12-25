@@ -18,7 +18,7 @@ Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están 
 - Interfaz hecha y publicada: https://callesdelaeterna.github.io/medallo-en-una/ (GitHub Pages, rama main).
 - Hechos: La Gigante, La Cien, los 4 personajes y la pantalla de selección (adelantados de la etapa 5 con su aprobación). Falta que la persona los pruebe.
 - Siguiente: sonidos con botón (lo que falta de la etapa 3) y luego etapa 4 (Recorrido). Celebraciones, mejoras y app: etapa 5.
-- Logo real en `marca/logo.png` (copia exacta de `referencias/logo.png`). Falta un archivo con solo la torre para el ícono de la app: pedirlo, no recortarlo ni inventarlo.
+- Logo real en `marca/logo.png` (no tocarlo; respaldo idéntico en `marca/logo-original.png`). El ícono de la app es `marca/torre-*.png`: la persona autorizó sacarlo del logo; son las mismas líneas del Coltejer, con lo tapado por las letras completado y las curvas finas un poco más gruesas.
 
 ## Decisiones
 - La dureza de suspensión se corrige en `fisica.js`: Planck la calcula solo con el peso de la llanta y la moto se hundía 10 cm.
@@ -49,3 +49,4 @@ Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están 
 - Lenguaje del juego: paisa, con voseo y expresiones como "chimba", "parce", "¡Hágale!" y "Bike Life" (lo pidió la persona). A los reductores se les dice "policía acostado". Las instrucciones deben seguir siendo claras. Los gritos están en `GRITOS` y `comoTeFue`, en `juego.js`.
 - Enemigos (los pidió la persona, cómicos y por poco tiempo): `js/enemigos.js` tiene la lógica (`paso`) y los dibujos. Se turnan: helicóptero que riega aguapanela (charco en `sim.charcos`, la moto patina) y patrulla de dos tombos con atrapamariposas: con la rueda abajo se acercan y detienen. Colores inventados y letrero "TOMBOS", sin escudos reales. Tiempos y dificultad en `ajustes.js`. La persona pidió la aguapanela más agresiva (tres ollazos, chapuzón y temblor de pantalla) y que los tombos griten "¡PARE, GONORREA!" (`GRITOS_TOMBOS`).
 - El Uñas, ladrón de motos (tercer enemigo, el más difícil; lo pidió la persona): mismo archivo `js/enemigos.js`. Turnos: helicóptero, patrulla, ladrón. Persigue más tiempo y da menos chance que la patrulla, el stoppie no salva y jala con un lazo (`jalar`, `ladronJalon`). Si roba, `robo` corre el dibujo de la moto (la física no) y el piloto queda sentado en la calle.
+- App instalable: `manifest.webmanifest`, `sw.js` (guarda el juego para usarlo sin internet; con internet busca primero lo nuevo) y `js/instalar.js` (botón en el menú después de 3 partidas y pasos según el celular). Si se agrega un archivo al juego, sumarlo a `ARCHIVOS` en `sw.js`.

@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0093B5">
 <title>Medallo en una rueda</title>
-<link rel="icon" href="data:,">
+<meta name="description" content="Puro Bike Life. Un juego de Calles de la Eterna.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Medallo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="marca/torre-192.png">
+<link rel="apple-touch-icon" href="marca/torre-180.png">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body data-pantalla="menu">
@@ -47,6 +54,14 @@
   <button id="btnJugar" class="grande">A rodar</button>
   <button class="abreAyuda">Cómo se juega</button>
   <p id="recordsMenu"></p>
+  <button id="btnInstalar" hidden>Instalar</button>
+</section>
+
+<section id="instalar" class="pantalla centro">
+  <h2>Llevate el juego</h2>
+  <img src="marca/torre-180.png" alt="">
+  <ol id="pasos"></ol>
+  <button id="btnYa" class="grande">¡Listo, parce!</button>
 </section>
 
 <!-- ELEGIR PILOTO Y MOTO -->
@@ -110,5 +125,6 @@
 <script src="js/dibujo.js"></script>
 <script src="js/enemigos.js"></script>
 <script src="js/juego.js"></script>
+<script src="js/instalar.js"></script>
 </body>
 </html>

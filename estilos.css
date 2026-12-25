@@ -17,7 +17,7 @@ svg { display:block; width:100%; fill:none; stroke:currentColor; stroke-width:2.
 
 /* Qué se ve en cada momento */
 .pantalla { display:none; position:fixed; inset:0; z-index:5; padding:var(--arr) var(--der) var(--aba) var(--izq); }
-[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda { display:flex; }
+[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar { display:flex; }
 body:not([data-pantalla=jugando]) #partida { display:none; }
 .centro { flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:#fff; background:rgba(27,30,35,.74); }
 .centro button:not(.grande) { background:rgba(255,255,255,.16); }
@@ -73,6 +73,12 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #lema { font-size:clamp(11px, 3.4vh, 16px); font-weight:800; background:var(--verde); padding:3px 12px; border-radius:8px; transform:rotate(-2deg); }
 #recordsMenu { font-size:13px; font-weight:600; color:var(--cafe); }
 #menu button { width:100%; max-width:280px; }
+
+#menu #btnInstalar { position:fixed; right:var(--der); bottom:var(--aba); width:auto; background:#fff; color:var(--negro); }
+#instalar { background:var(--negro); gap:clamp(8px, 3vh, 16px); }
+#instalar img { width:clamp(56px, 20vh, 96px); border-radius:22%; }
+#pasos { margin:0; padding-left:1.4em; max-width:560px; font-size:16px; line-height:1.35; text-align:left; }
+#pasos li { margin-bottom:6px; padding-left:4px; }
 
 /* Elegir piloto y moto */
 #elegir { flex-direction:column; padding:0; background:var(--negro); }
