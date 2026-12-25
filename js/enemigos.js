@@ -33,7 +33,7 @@ class Enemigos {
     this.vendedor = null; this.latas = 0; this.turbo = 0; this.turbos = 0; this.sinRueda = 9; this.faltaEnergia = 8; this.regalos ??= 0; // energia.js. regalos: latas que se dan sin tener que ir en una rueda.
     this.monedas = []; this.ganadas = 0; this.faltaMonedas = 5; // monedas.js
     this.vieja = null; this.viejitas = 0; this.atropello = false; // La viejita que cruza (viejita.js).
-    this.distancia = 12; this.detenido = false; this.volados = 0;
+    this.distancia = 12; this.detenido = false; this.volados = 0; this.botados = 0; this.contados = 0; // contados: escapes que ya se sumaron al total (juego.js).
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
     this.noche = false; this.letrero = 0; this.besado = false; this.vinoElla = false; // Premio: una vez por partida.
     this.vinieron = false; this.libera = 0;               // Los parceros (una vez por partida) y el confeti de la moto secreta.
@@ -177,7 +177,7 @@ class Enemigos {
       this.seVa = .01; this.lazo = 0; if (this.ladron) { this.salvadas++; return "¡Salvaste la nave, qué chimba!"; }
       this.volados++; return;
     }
-    this.rebasa = .001; this.gotas = []; this.enAire = []; this.trancazo = 0;
+    this.rebasa = .001; this.botados++; this.gotas = []; this.enAire = []; this.trancazo = 0;
     for (const q of sim.charcos) q.pisado = true; // Por los charcos que quedaron pasa volando.
     return "¡Lo dejaste botado!";
   }

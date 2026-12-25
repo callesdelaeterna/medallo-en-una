@@ -73,9 +73,11 @@ class Dibujo {
     c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, altura((desde + hasta) / 2) - .03, (hasta - desde) / 2 + .32, .075, Math.atan2(altura(hasta + .1) - altura(desde), hasta + .1 - desde), 0, 7); c.fill();
     if (noche) Noche.debajo(this, sim, noche, tr, de);
     enemigos?.dibujarAtras(this, sim, enX);
-    this.polvo(sim, tr, dt);
+    this.polvo(sim, tr, dt, enemigos?.turbo > 0);
     this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
+    const neon = Lujos.de("neon"); if (neon) Lujos.debajo(this, neon, tr, de, altura, Math.max(0, (tr.y + de.y) / 2 - sim.m.radioLlanta - altura((tr.x + de.x) / 2)));
     this.moto(ch, tr, de, sim.m);
+    if (neon) Lujos.tubo(this, neon, ch, tr, de, sim.m);
     if (noche) Noche.moto(this, sim, noche, ch, tr, de);
     this.beso = enemigos?.besado; // La marca de los labios queda en el cachete hasta que se acabe la partida.
     this.copiloto = enemigos?.fan?.sube || 0; this.foto = enemigos?.foto || 0;
@@ -89,7 +91,8 @@ class Dibujo {
   }
 
   // Bolitas de polvo detrás de la llanta cuando sale con toda la fuerza.
-  polvo(sim, tr, dt) {
+  polvo(sim, tr, dt, turbo) {
+    const color = Lujos.de("humo"); if (color) return this.humareda(sim, tr, dt, turbo, color.colores);
     if (sim.levantando && sim.gas > .5 && sim.traseraEnPiso && !sim.caido && this.tiempo - (this.ultimoHumo || 0) > .07) {
       this.ultimoHumo = this.tiempo; this.humo.push({ x: tr.x - .3, y: sim.altura(tr.x) + .05, r: .05 + Math.random() * .07, vida: 0, v: sim.velocidad * .55 });
     }
@@ -97,19 +100,35 @@ class Dibujo {
     for (const h of this.humo) { h.x += h.v * dt; h.y += .5 * dt; this.circulo(h.x, h.y, h.r * (1 + h.vida * 2), `rgba(230,222,212,${.75 * (1 - h.vida / .55)})`); }
   }
 
+  // El humo de color que se compra en Tunear: sale más y dura más. Con la rueda arriba, en el turbo y al arrancar.
+  humareda(sim, tr, dt, turbo, colores) {
+    const sale = (sim.levantando || turbo || sim.velocidad < 6) && (sim.gas > .5 || turbo) && sim.traseraEnPiso && !sim.caido;
+    // Se reparten por el camino recorrido, para que a toda velocidad no queden huecos.
+    const x = tr.x - .22, desde = sale && this.humoX != null && x - this.humoX < 3 ? this.humoX : x, paso = .2, reloj = this.tiempo - (this.ultimoHumo || 0) > .05;
+    let p = desde + paso; const nace = donde => { this.bocanadas = (this.bocanadas || 0) + 1; this.humo.push({ x: donde, y: sim.altura(donde) + .08 + Math.random() * .06, r: .13 + Math.random() * .08, vida: Math.random() * .06, v: sim.velocidad * (.3 + Math.random() * .1), sube: .3 + Math.random() * .6, color: colores[Math.floor(this.bocanadas / 5) % colores.length] }); };
+    if (!sale) this.humoX = null; else if (p > x && !reloj && desde !== x) { /* Todavía no le toca a la siguiente. */ }
+    else { this.ultimoHumo = this.tiempo; if (p > x) nace(x); else for (; p <= x; p += paso) nace(p); this.humoX = x; }
+    this.humo = this.humo.filter(h => (h.vida += dt) < 1.1).slice(-110);
+    for (const h of this.humo) { const f = h.vida / 1.1; h.x += h.v * dt; h.v *= 1 - 1.3 * dt; h.y += (h.sube || .5) * dt; Lujos.bocanada(this, h.x, h.y, h.r * (1 + f * 2.7), f, h.color || colores[0]); }
+  }
+
   // Dibujo quieto de la moto en un ángulo, para "Cómo se juega" y la selección (sola: sin piloto).
-  miniatura(lienzo, grados, moto, sola, oculta) {
+  miniatura(lienzo, grados, moto, sola, oculta, garaje) {
     const guardado = [this.c, this.inclinacion, this.viento, this.jalon], dpr = Math.min(devicePixelRatio || 1, 2);
     const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = sola ? Math.min(ancho / 2.5, alto / 1.8) : Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr; this.c = c;
     const fondo = () => { c.fillStyle = oculta ? "#434c54" : "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height); };
-    if (!oculta) fondo();
+    if (garaje) { c.setTransform(dpr, 0, 0, dpr, 0, 0); Lujos.garaje(c, ancho, alto, alto - 8 - .04 * e); c.setTransform(1, 0, 0, 1, 0, 0); } else if (!oculta) fondo();
     c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8) * dpr);
     if (!sola) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
     this.viento = this.jalon = 0;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
     const x = ancho / e / 2 - (a > .1 ? .35 : dx / 2), tr = { x, y: r + Math.max(0, -dy), a: .3 }, de = { x: x + dx, y: tr.y + dy, a: .9 }, ch = { x, y: tr.y, a };
-    this.moto(ch, tr, de, moto); if (!sola) this.piloto(ch, { m: moto }, 1);
+    const neon = garaje && Lujos.de("neon"), humo = garaje && Lujos.de("humo"), t = performance.now() / 1000;
+    if (garaje) { c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(x + dx / 2, 0, dx / 2 + .34, .05, 0, 0, 7); c.fill(); }
+    if (humo) for (let i = 0; i < 22; i++) { const f = (t * .55 + i / 22) % 1; Lujos.bocanada(this, tr.x - .2 - f * .95, .08 + f * (.3 + .25 * (i * 7 % 5) / 5), .09 + .2 * f, f, humo.colores[Math.floor(i * humo.colores.length / 22)]); }
+    if (neon) Lujos.debajo(this, neon, tr, de, () => 0);
+    this.moto(ch, tr, de, moto); if (neon) Lujos.tubo(this, neon, ch, tr, de, moto); if (!sola) this.piloto(ch, { m: moto }, 1);
     if (oculta) { // La moto secreta: solo se ve la sombra.
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = "#14171a"; c.fillRect(0, 0, lienzo.width, lienzo.height);
       c.globalCompositeOperation = "destination-over"; fondo();
@@ -181,7 +200,7 @@ class Dibujo {
     this.llanta(tr, m.radioLlanta, "trasera", est); this.llanta(de, m.radioLlanta, "delantera", est);
     c.save(); c.translate(ch.x, ch.y); c.rotate(ch.a); c.scale(1 / est.px, -1 / est.px); c.translate(-est.eje[0], -est.eje[1]);
     const propio = DIBUJO_MOTOS[m.nombre];
-    this.tinta = original ? null : Pintura.de(m.nombre);
+    this.tinta = original ? null : Pintura.de(m.nombre, c, ch.a);
     if (propio) propio(this, tx, ty, dx, dy); else this.la450(tx, ty, dx, dy);
     this.tinta = null;
     c.restore();

@@ -35,10 +35,12 @@ const Pintura = {
   probando: {},  // Lo que se está mirando en El Taller sin comprar.
   mapas: {},
   // Devuelve qué color cambia por cuál, o null si va original.
-  de(nombre) {
+  // c y giro: para los exclusivos, que son degradados y cambian al moverse (lujos.js).
+  de(nombre, c, giro) {
     const id = Object.keys(MOTOS).find(k => MOTOS[k].nombre === nombre), color = this.probando[id] ?? this.puestas[id], p = PINTURAS[color];
+    const x = EXCLUSIVAS[color], cambia = (a, b, como) => { const { colores, rayas = [], numero = {} } = ORIGINAL[id], n = numero[como]; return { [colores[0]]: a, [colores[1]]: b, ...(rayas.length && { [rayas[0]]: "#fff", [rayas[1]]: "#d8dadb" }), ...(n && { ["n" + n[0]]: n[1] }) }; };
+    if (x) return cambia(...Lujos.pintura(c, color, giro), x.como);
     if (!p) return null;
-    const { colores: [a, b], rayas = [], numero = {} } = ORIGINAL[id], n = numero[color];
-    return this.mapas[id + color] ??= { [a]: p[1], [b]: p[2], ...(rayas.length && { [rayas[0]]: "#fff", [rayas[1]]: "#d8dadb" }), ...(n && { ["n" + n[0]]: n[1] }) };
+    return this.mapas[id + color] ??= cambia(p[1], p[2], color);
   }
 };

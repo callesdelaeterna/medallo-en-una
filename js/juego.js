@@ -227,7 +227,14 @@ const comoTeFue = s => s < 2 ? "¡Uy, pa'l piso!" : s < 6 ? "Ahí vas cogiendo, 
 // Los gritos cuando vas aguantando en una rueda: [segundos, frase]. Cada uno, una vez por partida.
 const GRITOS = [[10, "¡Puro Bike Life!"], [30, "¡Sos una leyenda!"], [60, "¡El Bike Life sos vos!"]];
 let ultimoGrito = 0, antesX = 0;
+// Lo que se gana jugando: escaparse 10 veces da la pintura Marrano, y 60 s en una rueda, la Oro puro.
+function contarEscapes() {
+  const e = enemigos, van = e.volados + e.salvadas + e.botados; if (van <= e.contados) return;
+  const antes = leer("escapes", 0), total = antes + van - e.contados; e.contados = van; guardar("escapes", total);
+  if (antes < EXCLUSIVAS.marrano.meta && total >= EXCLUSIVAS.marrano.meta) mensajeUnaVez("¡Te ganaste la pintura Marrano! 🐷");
+}
 function animar() {
+  contarEscapes(); if (sim.tiempoRueda >= EXCLUSIVAS.oro.meta) mensajeUnaVez("¡Te ganaste la pintura Oro puro!");
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
   const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || enemigos.vieja || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }

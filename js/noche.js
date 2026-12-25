@@ -75,13 +75,14 @@ const Noche = {
   /* ---------- La moto: metros, con la "y" hacia arriba ---------- */
   color(t, corre = 0) { return h => `hsla(${(t * 55 + corre) % 360},100%,60%,${h})`; },
   debajo(d, sim, n, tr, de) {
+    const neon = Lujos.de("neon"); if (neon) return; // Si lleva neón propio, alumbra ese (lujos.js).
     const c = d.c, luz = this.color(d.tiempo), x = (tr.x + de.x) / 2, giro = Math.atan2(sim.loma(x + .5) - sim.loma(x - .5), 1);
     c.save(); c.globalCompositeOperation = "lighter"; c.translate(x, sim.loma(x) - .03); c.rotate(giro); c.scale(1, .17);
     const g = c.createRadialGradient(0, 0, .1, 0, 0, 1.75); g.addColorStop(0, luz(.95 * n)); g.addColorStop(.5, luz(.5 * n)); g.addColorStop(1, luz(0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1.75, 0, 7); c.fill(); c.restore();
   },
   moto(d, sim, n, ch, tr, de) {
     const c = d.c, r = sim.m.radioLlanta; c.save(); c.globalCompositeOperation = "lighter";
-    for (const [p, corre] of [[tr, 0], [de, 70]]) { const luz = this.color(d.tiempo, corre); for (const [g, a] of [[.13, .28], [.045, 1]]) { c.strokeStyle = luz(a * n); c.lineWidth = g; c.beginPath(); c.arc(p.x, p.y, r * .7, 0, 7); c.stroke(); } }
+    if (!Lujos.de("neon")) for (const [p, corre] of [[tr, 0], [de, 70]]) { const luz = this.color(d.tiempo, corre); for (const [g, a] of [[.13, .28], [.045, 1]]) { c.strokeStyle = luz(a * n); c.lineWidth = g; c.beginPath(); c.arc(p.x, p.y, r * .7, 0, 7); c.stroke(); } }
     // Farola
     if (!sim.caido) {
       c.translate(de.x, de.y); c.rotate(ch.a); c.translate(-.13, .56);
