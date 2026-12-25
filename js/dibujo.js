@@ -257,6 +257,7 @@ class Dibujo {
     }
     this.linea([cadera, hombro], p.torso, .33);
     this.linea([k(.2, -.075), k(.78, -.075)], p.brillo, .045);
+    if (p.pecho) this.linea([k(.02, .1), k(.98, .1)], p.pecho, .11); // Camiseta debajo de la chaqueta abierta.
     (p.franjas || []).forEach((color, i) => cruza(hombro, cadera, .34 + i * .13, .165, color, i ? .045 : .085));
     if (p.cinturon) cruza(hombro, cadera, 1.08, .16, p.cinturon, .06);
     if (p.numero) { const [x, y] = k(.74, -.02); c.save(); c.translate(x, y); c.rotate(Math.atan2(ty, tx) + Math.PI / 2); c.scale(.01, -.01); this.numero(0, 0, 17, p.numero); c.restore(); }

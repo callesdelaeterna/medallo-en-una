@@ -10,7 +10,7 @@ const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(
 // Lo último que se eligió. m es siempre la moto que se está usando.
 const IDS = Object.keys(MOTOS);
 let MOTO = IDS.includes(leer("moto", "")) ? leer("moto", "") : "la450";
-let quien = PERSONAJES.find(p => p.id === ({ vale: "lina", mara: "marina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
+let quien = PERSONAJES.find(p => p.id === ({ vale: "lina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
 let m = MOTOS[MOTO];
 const lista = m => [
   [m, "gas", "Fuerza del gas", 200, 1100, 1],
