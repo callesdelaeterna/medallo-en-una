@@ -18,6 +18,8 @@ if (!compradas) {
   compradas = Object.fromEntries(IDS.filter(id => MOTOS[id].precio && ya(id)).map(id => [id, true])); guardar("compradas", compradas);
 }
 const cerrada = id => MOTOS[id].secreta ? !liberada : !!MOTOS[id].precio && !compradas[id];
+// Las mejoras de cada moto (mejoras.js y tunear.js).
+const mejoras = leer("mejoras", {}), tuneada = id => Object.values(mejoras[id] || {}).some(n => n > 0);
 const motoGuardada = () => { const id = leer("moto", ""); return IDS.includes(id) && !cerrada(id) ? id : "la450"; };
 let MOTO = motoGuardada();
 let quien = PERSONAJES.find(p => p.id === ({ vale: "lina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
@@ -211,12 +213,12 @@ function anotarStoppie({ s, m: metros }) {
   if (s < .4) return;
   if (metros > record.stoppie) mensaje(`¡Qué stoppie! ${uno(s)} s, ${Math.round(metros)} m`);
   if (metros > partida.stoppie) partida.stoppie = metros;
-  if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); }
+  if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); guardar("registro", { ...leer("registro", {}), [MOTO]: { ...leer("registro", {})[MOTO], stoppieTuneado: tuneada(MOTO) } }); }
 }
 // El monedero: las monedas que quedan por gastar.
 let monedero = leer("monedero", 0);
 function guardarMonedas() { const nuevas = enemigos.ganadas - (partida?.cobradas || 0); if (!partida || nuevas <= 0) return; partida.cobradas = enemigos.ganadas; monedero += nuevas; guardar("monedero", monedero); }
-function guardarRueda() { guardarMonedas(); if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { piloto: quien.id, fecha: Date.now() } }); } }
+function guardarRueda() { guardarMonedas(); if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { ...leer("registro", {})[MOTO], piloto: quien.id, fecha: Date.now(), tuneada: tuneada(MOTO) } }); } }
 // Aguantó los segundos de la moto secreta: queda guardada de una vez.
 function liberarMoto() { liberada = true; guardar("liberada", true); partida.libero = true; enemigos.libera = 4; }
 
@@ -271,7 +273,7 @@ for (const p of PERSONAJES) {
 }
 // Pone en el juego la moto elegida, con sus récords y sus sliders.
 function ponerMoto() {
-  m = MOTOS[MOTO]; sim.m = m;
+  m = MOTOS[MOTO]; [sim.m, sim.a] = Mejoras.poner(m, AJUSTES, mejoras[MOTO]);
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
   claveRecord = "record-" + MOTO; claveStoppie = "record-stoppie-" + MOTO;
   record.rueda = ruedaGuardada = leer(claveRecord, 0); record.stoppie = leer(claveStoppie, 0);
@@ -282,6 +284,8 @@ function cambiarMoto(salto) {
   if (!cerrada(MOTO)) guardar("moto", MOTO);
   ponerMoto(); verEleccion();
 }
+// Las mejoras también se notan en las barras.
+function barraDe(k) { const { motor = 0, suspension = 0 } = mejoras[MOTO] || {}; return Math.max(5, Math.min(100, m.barras[k] + (k === "velocidad" ? 5 * motor : k === "fuerza" ? 3 * motor : k === "dificultad" ? -6 * suspension : 0))); }
 function verEleccion() {
   dibujo.personaje = quien;
   document.querySelectorAll(".tarjeta").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === quien.id));
@@ -290,7 +294,7 @@ function verEleccion() {
   $("btnArrancar").innerHTML = seVende ? (falta > 0 ? conMoneda(m.precio) : textoCompra(MOTO)) : "¡Hágale!";
   $("btnArrancar").classList.toggle("compra", seVende);
   $("motoRecord").textContent = seVende ? (falta > 0 ? `Te faltan ${falta} monedas` : "¡Ya te alcanza!") : oculta ? `Aguantá ${AJUSTES.premioMoto} s y es tuya` : record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
-  for (const k in m.barras) $("barra-" + k).style.width = (oculta ? 0 : m.barras[k]) + "%";
+  for (const k in m.barras) $("barra-" + k).style.width = (oculta ? 0 : barraDe(k)) + "%";
   if (pantalla === "elegir") dibujo.miniatura($("motoDibujo"), 0, m, true, oculta);
 }
 function elegir() { guardarRueda(); mostrar("elegir"); verEleccion(); }

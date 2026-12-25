@@ -185,8 +185,19 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #pintarSaldo { margin-left:.5em; font-size:var(--texto); font-weight:700; }
 #pintarVista { display:grid; grid-template-columns:48px auto 48px; align-items:center; gap:6px; }
 #pintarVista .flecha { width:48px; min-height:64px; padding:9px; background:none; }
-#pintarDibujo { width:min(52vw, 520px); height:clamp(104px, 36vh, 280px); border-radius:14px; }
-#pintarMoto { font-size:var(--texto); font-weight:700; }
+#pintarDibujo { width:min(52vw, 520px); height:clamp(88px, 28vh, 260px); border-radius:14px; }
+#pestanas { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; border-radius:22px; background:rgba(255,255,255,.1); }
+#pestanas button { position:relative; min-height:32px; padding:0 20px; border-radius:18px; background:none; font-size:var(--texto); }
+#pestanas button::before { content:""; position:absolute; inset:-6px 0; }
+#pestanas button[aria-pressed=true] { background:#fff; color:var(--negro); }
+#pintar[data-pestana=mejoras] #pinturas, #pintar:not([data-pestana=mejoras]) #mejoras { display:none; }
+#mejoras { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; width:min(560px, 86vw); }
+.centro #mejoras .mejora { display:grid; justify-items:center; gap:3px; min-height:0; padding:7px 6px; border-radius:14px; background:rgba(255,255,255,.12); font-size:var(--texto); line-height:1.15; }
+.mejora small { font-size:var(--chico); font-weight:500; white-space:nowrap; }
+.mejora > span { display:flex; gap:5px; } .mejora > span i { width:18px; height:6px; border-radius:3px; background:rgba(255,255,255,.25); } .mejora > span i.lleno { background:var(--verde); }
+.centro #mejoras .mejora:disabled { opacity:.7; }
+.centro #mejoras .mejora.confirmar { background:var(--verde); color:var(--negro); } .mejora.confirmar > span i.lleno { background:var(--negro); }
+#notaRecords { font-size:var(--chico); font-weight:500; }
 #pinturas { display:flex; justify-content:center; gap:clamp(2px, 1vw, 12px); }
 #pinturas .pintura { width:clamp(52px, 8.6vw, 74px); min-height:0; padding:5px 0; display:grid; justify-items:center; gap:3px; background:none; border-radius:12px; }
 .pintura > i { width:clamp(28px, 9vh, 42px); aspect-ratio:1; border-radius:50%; border:2px solid rgba(255,255,255,.35); }

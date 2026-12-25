@@ -54,9 +54,10 @@ function abrirRecords() {
     if (cerrada(id) && MOTOS[id].precio) return `<article class="cerrada"><h3>${MOTOS[id].nombre}</h3><b><i class="moneda"></i>${MOTOS[id].precio}</b><small>en el Taller</small></article>`;
     if (cerrada(id)) return `<article class="cerrada"><h3>???</h3><b>${AJUSTES.premioMoto} s</b><small>pa' liberarla</small></article>`;
     const s = leer("record-" + id, 0), st = leer("record-stoppie-" + id, 0), r = registro[id], p = r && PERSONAJES.find(p => p.id === r.piloto);
-    return `<article><h3>${MOTOS[id].nombre}</h3><b>${s ? uno(s) + " s" : "–"}</b>${[s && p && `${p.nombre}, ${fecha(r.fecha)}`, st && `Stoppie ${Math.round(st)} m`].filter(Boolean).map(t => `<small>${t}</small>`).join("") || "<small>Sin récord</small>"}</article>`;
+    return `<article><h3>${MOTOS[id].nombre}</h3><b>${s ? uno(s) + " s" : "–"}</b>${[s && p && `${r.tuneada ? "★ " : ""}${p.nombre}, ${fecha(r.fecha)}`, st && `${r?.stoppieTuneado ? "★ " : ""}Stoppie ${Math.round(st)} m`].filter(Boolean).map(t => `<small>${t}</small>`).join("") || "<small>Sin récord</small>"}</article>`;
   }).join("");
   $("monedero").innerHTML = monedero ? `<i class="moneda"></i>${monedero}` : "";
+  $("notaRecords").hidden = !Object.values(registro).some(r => r?.tuneada || r?.stoppieTuneado);
   mostrar("records");
 }
 $("btnGuardadas").onclick = abrirGuardadas;

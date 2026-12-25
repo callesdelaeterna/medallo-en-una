@@ -23,7 +23,7 @@ const AJUSTES = {
   primerEnemigo: 10,      // Segundos andando antes del primer evento.
 
   // --- MONEDAS ---
-  monedas: 10,            // Cuántas salen en cada grupo. 0 = no salen. En una rueda valen doble.
+  monedas: 14,            // Cuántas salen en cada grupo. 0 = no salen. En una rueda valen doble.
 
   // --- ENERGIZANTES Y TURBO ---
   energiaMin: 20,         // Segundos entre un vendedor y otro: lo mínimo...

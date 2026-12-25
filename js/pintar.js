@@ -7,7 +7,7 @@ let mirando = "original";
 
 function abrirPintar() {
   guardarMonedas(); if (cerrada(MOTO)) cambiarMotoPintar(1);
-  mostrar("pintar"); mirar(Pintura.puestas[MOTO] || "original");
+  mostrar("pintar"); mirar(Pintura.puestas[MOTO] || "original"); verPestana("colores");
 }
 // Se ve en la moto de una vez. Si ya es suya, queda puesta.
 function mirar(color) {
@@ -25,9 +25,11 @@ function verPintar() {
   }));
   $("btnComprar").disabled = !mia && falta > 0;
   $("btnComprar").innerHTML = mia ? "¡Listo!" : falta > 0 ? `Te faltan ${falta}` : `Comprar <i class="moneda"></i>${precio}`;
+  if ($("pintar").dataset.pestana === "mejoras") { $("btnComprar").disabled = false; $("btnComprar").innerHTML = "¡Listo!"; verMejoras(); }
   dibujo.miniatura($("pintarDibujo"), 0, m, true);
 }
 function comprar() {
+  if ($("pintar").dataset.pestana === "mejoras") return salirPintar();
   if (esMia(MOTO, mirando)) return salirPintar();
   const precio = PINTURAS[mirando][3]; if (monedero < precio) return;
   monedero -= precio; guardar("monedero", monedero);
