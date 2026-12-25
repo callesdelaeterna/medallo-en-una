@@ -148,6 +148,12 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => { if (TECLAS[e.key]) dedos[TECLAS[e.key]].delete("tecla"); });
 addEventListener("contextmenu", e => e.preventDefault());
 
+/* ---------- SIN ZOOM: el iPhone agranda la pantalla con el doble toque o con dos dedos ---------- */
+// Los botones, los sliders y los menús quedan por fuera, para que sigan respondiendo normal.
+const TOQUE_LIBRE = "button, a, input, #panel, .pantalla";
+for (const ev of ["touchstart", "touchmove", "touchend"]) document.addEventListener(ev, e => { if (e.cancelable && !e.target.closest?.(TOQUE_LIBRE)) e.preventDefault(); }, { passive: false });
+for (const ev of ["gesturestart", "gesturechange", "dblclick"]) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+
 /* ---------- PARTIDA ---------- */
 const uno = n => n.toFixed(1).replace(".", ","); // En español, los decimales van con coma.
 let claveRecord, claveStoppie, ruedaGuardada;

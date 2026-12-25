@@ -16,6 +16,10 @@ button.grande { font-size:20px; font-weight:800; min-height:52px; padding:0 32px
 button.redondo { width:48px; min-height:48px; padding:11px; border-radius:50%; background:rgba(27,30,35,.78); }
 svg { display:block; width:100%; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
 
+/* Sin zoom por accidente. En la partida, los dedos solo manejan; en los menús se puede tocar y desplazar, pero no agrandar. */
+canvas, .pedal, .pedal * { touch-action:none; }
+.pantalla, .pantalla :not(canvas) { touch-action:pan-x pan-y; }
+
 /* Qué se ve en cada momento */
 .pantalla { display:none; position:fixed; inset:0; z-index:5; padding:var(--arr) var(--der) var(--aba) var(--izq); }
 [data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas { display:flex; }
