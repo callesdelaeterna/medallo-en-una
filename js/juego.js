@@ -42,7 +42,9 @@ const lista = m => [
   [AJUSTES, "suspensionDureza", "Suspensión: dureza", 2, 8, .1],
   [AJUSTES, "suspensionFreno", "Suspensión: calma rebote", .1, 1, .05],
   [AJUSTES, "agarre", "Agarre", .4, 2, .05],
-  [AJUSTES, "enemigos", "Tombos: 1 = salen, 0 = no", 0, 1, 1],
+  [AJUSTES, "enemigos", "Enemigos: 1 = salen, 0 = no", 0, 1, 1],
+  [AJUSTES, "ladronPaciencia", "Ladrón: paciencia", .5, 4, .1],
+  [AJUSTES, "ladronJalon", "Ladrón: fuerza del jalón", 0, 8, .5],
   [AJUSTES, "patrullaPaciencia", "Patrulla: paciencia", .8, 4, .1],
   [AJUSTES, "resbalon", "Aguapanela: qué tanto bambolea", 0, 8, .5],
   [AJUSTES, "reductorAlto", "Altura de los policías acostados", 0, .2, .01],
@@ -165,10 +167,11 @@ const GRITOS = [[3, "¡Eso, parce!"], [6, "¡Qué chimba!"], [10, "¡Puro Bike L
 let ultimoGrito = 0, antesX = 0;
 function animar() {
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
+  const callado = enemigos.tipo === "patrulla" || enemigos.ladron; // Ahí los que gritan son ellos.
   if (s < ultimoGrito) ultimoGrito = 0;
-  for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; mensaje(frase); }
+  for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
   // Pasó un policía acostado sin bajar la rueda.
-  if (s > 1 && x > antesX && sim.reductores(antesX - 3, x - 3).length) mensaje("¡Pasaste el policía en una!");
+  if (!callado && s > 1 && x > antesX && sim.reductores(antesX - 3, x - 3).length) mensaje("¡Pasaste el policía en una!");
   antesX = x;
 }
 
@@ -176,11 +179,11 @@ function terminar() {
   guardarRueda();
   const nuevo = partida.nuevoRueda || partida.nuevoStoppie;
   $("finTitulo").textContent = partida.nuevoRueda ? "¡Qué chimba! Nuevo récord" : partida.nuevoStoppie ? "¡Qué chimba de stoppie! Nuevo récord" : comoTeFue(partida.rueda);
-  if (enemigos.detenido) $("finTitulo").textContent = nuevo ? "¡Te agarraron, pero hay récord!" : "¡Te agarraron los tombos!";
+  if (enemigos.detenido) $("finTitulo").textContent = enemigos.ladron ? (nuevo ? "¡Te robaron, pero hay récord!" : "¡Te robaron la nave!") : nuevo ? "¡Te agarraron, pero hay récord!" : "¡Te agarraron los tombos!";
   $("finTitulo").className = nuevo ? "nuevo" : "";
   $("finNumero").textContent = uno(partida.rueda) + " s";
   $("finTexto").textContent = `en una rueda. Récord: ${uno(record.rueda)} s` + (partida.stoppie ? `. Mejor stoppie: ${Math.round(partida.stoppie)} m` : "")
-    + (enemigos.volados ? `. Te les volaste ${enemigos.volados === 1 ? "una vez" : enemigos.volados + " veces"} a los tombos` : "");
+    + (enemigos.volados + enemigos.salvadas ? ". Escapes: " + [enemigos.volados && enemigos.volados + " de los tombos", enemigos.salvadas && enemigos.salvadas + " del ladrón"].filter(Boolean).join(" y ") : "");
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
 }
@@ -302,11 +305,14 @@ function ciclo(ahora) {
     }
     if (sim.delanteraEnPiso) guardarRueda();
     // Se deja ver la caída un instante antes del resultado.
-    if (sim.caido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.detenido ? 1.7 : .45)) terminar();
-    else if (enemigos.detenido && pantalla === "jugando" && (partida.caida += dt) > 1.9) terminar();
+    if (sim.caido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.ladron && enemigos.detenido ? 2.6 : enemigos.detenido ? 1.7 : .45)) terminar();
+    else if (enemigos.detenido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.ladron ? 2.6 : 1.9)) terminar();
   }
-  // Cuando viene la patrulla, la cámara deja ver más atrás.
-  if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" ? .47 : .3;
+  // Cuando viene la patrulla o el ladrón, la cámara deja ver más atrás.
+  if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" || enemigos.ladron ? .47 : .3;
+  // La pantalla tiembla al pisar la aguapanela.
+  const tiembla = pantalla === "jugando" && sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : 0;
+  $("lienzo").style.transform = tiembla ? `translate(${Math.sin(ahora * .071) * tiembla}px, ${Math.sin(ahora * .093) * tiembla}px) scale(1.04)` : "";
   dibujo.cuadro(sim, sobrante / PASO, dt, pantalla === "menu" ? null : enemigos);
   if (pantalla === "jugando") {
     const stoppie = sim.inclinacion < -4 && !sim.caido;

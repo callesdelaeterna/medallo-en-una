@@ -57,16 +57,22 @@ class Dibujo {
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.escenario.fondo(c, izquierda, e, piso, this.tiempo, altura, camara, sim);
 
+    // Si el ladrón se la roba, la moto se dibuja más adelante y el piloto queda botado.
+    const enX = ch.x, robo = enemigos?.robo || 0;
+    if (enemigos?.robada) sim.sentadoX ??= ch.x - .2;
+    const botado = { x: ch.x, y: ch.y, a: ch.a };
+    if (robo) for (const q of [ch, tr, de]) { q.y += sim.altura(q.x + robo) - sim.altura(q.x); q.x += robo; if (q !== ch) q.a -= robo / sim.m.radioLlanta; }
+
     // Desde aquí: metros, con la "y" hacia arriba.
     c.setTransform(this.dpr * e, 0, 0, -this.dpr * e, -izquierda * e * this.dpr, (piso + camara * e) * this.dpr);
     const desde = Math.min(tr.x, de.x), hasta = Math.max(tr.x, de.x);
     c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, altura((desde + hasta) / 2) - .03, (hasta - desde) / 2 + .32, .075, Math.atan2(altura(hasta + .1) - altura(desde), hasta + .1 - desde), 0, 7); c.fill();
-    enemigos?.dibujarAtras(this, sim, ch.x);
+    enemigos?.dibujarAtras(this, sim, enX);
     this.polvo(sim, tr, dt);
     this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
     this.moto(ch, tr, de, sim.m);
-    if (sim.caido) this.pilotoCaido(ch, sim); else this.piloto(ch, sim, dt);
-    enemigos?.dibujarAdelante(this, sim, ch.x);
+    if (sim.caido || enemigos?.robada) this.pilotoCaido(botado, sim); else this.piloto(ch, sim, dt);
+    enemigos?.dibujarAdelante(this, sim, enX);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     enemigos?.pantalla(c, this.ancho, this.alto, sim, this.tiempo);
   }

@@ -1,7 +1,13 @@
-/* ENEMIGOS: el helicóptero de la aguapanela y la patrulla de los tombos. Son de caricatura.
+/* ENEMIGOS: el helicóptero de la aguapanela, la patrulla de los tombos y El Uñas, el ladrón de motos. Son de caricatura.
    Se turnan, salen por poquito tiempo y nunca al mismo tiempo.
    paso() es la lógica (no dibuja nada) y devuelve una frase cuando pasa algo. */
 
+const OLLAZOS = [2.4, 4, 5.6]; // Segundos en que vacía la olla.
+const GRITOS_TOMBOS = ["¡PARE, GONORREA!", "¡Quieto ahí!", "¡PARE, GONORREA!", "¡Oríllese!"];
+const GRITOS_LADRON = ["¡Esa nave es mía!", "¡Una vueltica!", "¡Soltala pues!", "¡Qué rica nave!"];
+const TURNOS = ["helicoptero", "patrulla", "ladron"];
+const JALA = .5, AMAGA = .8, CADA_JALON = 3; // Segundos: lo que dura el jalón, el aviso antes, y cada cuánto.
+const suave = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
 const LEJOS = 3.6, ATRAPA = 1.75; // Metros entre la patrulla y la moto: persiguiendo, y cuando la alcanza.
 
 class Enemigos {
@@ -12,14 +18,21 @@ class Enemigos {
     this.falta = this.a.primerEnemigo;
     this.distancia = 12; this.detenido = false; this.volados = 0;
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
+    this.salvadas = 0; this.lazo = 0; // lazo: segundos desde que empezó a tirarlo (0 = no lo está tirando).
   }
 
+  get ladron() { return this.tipo === "ladron"; }
+  // Cuando roba la moto: el piloto queda sentado y la moto se va amarrada, a "robo" metros.
+  get robada() { return this.detenido && this.ladron && this.t > .9; }
+  get robo() { const u = this.t - 1.15; return this.robada && u > 0 ? Math.min(60, 7 * u * u) : 0; }
+
   // La patrulla está persiguiendo de verdad (ya pasó el aviso y todavía no se rinde).
-  get persigue() { return this.tipo === "patrulla" && this.t > 2.4 && !this.seVa; }
+  get persigue() { return (this.tipo === "patrulla" || this.ladron) && this.t > 2.4 && !this.seVa; }
 
   get aviso() {
     if (this.detenido) return "";
-    if (this.tipo === "helicoptero" && this.t < 5.2) return "¡Ojo, viene aguapanela!";
+    if (this.tipo === "helicoptero" && this.t < 6.4) return "¡Ojo, viene aguapanela!";
+    if (this.ladron && !this.seVa) return this.t < 2.4 ? "¡El ladrón! Levantala o te la roba" : this.lazo ? "¡Te jala! Tocá FRENO" : "¡No bajés la rueda!";
     if (this.tipo === "patrulla" && !this.seVa) return this.t < 2.4 ? "¡Vienen los tombos! Levantala ya" : "¡No bajés la rueda!";
     return "";
   }
@@ -30,7 +43,7 @@ class Enemigos {
       // Solo corre el reloj cuando la moto va andando.
       if (!this.a.enemigos || sim.caido || sim.velocidad < 6) return;
       if ((this.falta -= dt) > 0) return;
-      this.tipo = this.turno++ % 2 ? "patrulla" : "helicoptero";
+      this.tipo = TURNOS[this.turno++ % TURNOS.length]; this.lazo = 0; this.faltaJalon = CADA_JALON * .7;
       this.t = 0; this.tiradas = 0; this.seVa = 0; this.distancia = 12;
       return;
     }
@@ -43,37 +56,54 @@ class Enemigos {
   /* ---------- Helicóptero: entra, vacía la olla dos veces y se va ---------- */
   // Dónde va, en metros respecto a la moto.
   get helicoptero() {
-    const t = this.t, suave = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
-    return { x: -9 + 14.3 * suave(t / 1.8) + 12 * suave((t - 5.6) / 1.6), y: 2.95 + .12 * Math.sin(t * 3.1) + 2.5 * suave((t - 5.8) / 1.6), olla: Math.max(this.volteo(2.6), this.volteo(4.4)) };
+    const t = this.t;
+    return { x: -9 + 14.3 * suave(t / 1.8) + 12 * suave((t - 6.8) / 1.6), y: 2.95 + .12 * Math.sin(t * 3.1) + 2.5 * suave((t - 7) / 1.6), olla: Math.max(...OLLAZOS.map(c => this.volteo(c))) };
   }
   // 0 = olla derecha, 1 = volteada. Empieza a voltearse antes de regar, para que se alcance a ver.
   volteo(cuando) { const f = this.t - cuando; return f < -.7 || f > .7 ? 0 : f < 0 ? (f + .7) / .7 : f < .4 ? 1 : (.7 - f) / .3; }
 
   pasoHelicoptero(dt, sim) {
     const x = sim.chasis.getPosition().x;
-    if (this.tiradas < 2 && this.t > [2.6, 4.4][this.tiradas] && !sim.caido) { this.tiradas++; this.gotas.push({ f: 0, dx: this.helicoptero.x + .95 }); }
-    for (const g of this.gotas) if (g.f < 1 && (g.f += dt / .55) >= 1) sim.charcos.push({ x: x + g.dx, medio: 1.1, pisado: false });
+    if (this.tiradas < OLLAZOS.length && this.t > OLLAZOS[this.tiradas] && !sim.caido) { this.tiradas++; this.gotas.push({ f: 0, dx: this.helicoptero.x + .95 }); }
+    for (const g of this.gotas) if (g.f < 1 && (g.f += dt / .55) >= 1) sim.charcos.push({ x: x + g.dx, medio: 1.4, pisado: false });
     this.gotas = this.gotas.filter(g => g.f < 1);
-    if (this.t > 7.4) { this.irse(); return sim.caido ? "" : "¡Se les acabó la aguapanela!"; }
+    if (this.t > 8.6) { this.irse(); return sim.caido ? "" : "¡Se les acabó la aguapanela!"; }
   }
 
-  /* ---------- Patrulla: si bajas la rueda se acerca; en una rueda no te alcanza ---------- */
+  /* ---------- Patrulla y ladrón: si bajas la rueda se acercan; en una rueda no te alcanzan ---------- */
   pasoPatrulla(dt, sim) {
     if (this.seVa) { this.seVa += dt; this.distancia += dt * 7 * this.seVa; if (this.seVa > 1.8) this.irse(); return; }
     if (this.t < 2.4) { this.distancia = 12 - (12 - LEJOS) * Math.max(0, (this.t - .8) / 1.6); return; }
-    const enUna = sim.tiempoRueda > 0 || sim.tiempoStoppie > 0;
-    this.distancia = enUna ? Math.min(LEJOS, this.distancia + dt * .9) : this.distancia - dt * (LEJOS - ATRAPA) / this.a.patrullaPaciencia;
-    if (sim.caido || this.distancia <= ATRAPA) { this.detenido = true; this.t = 0; return sim.caido ? "" : "¡Quieto ahí, papeles!"; }
-    if (this.t > 2.4 + this.a.patrullaDura) { this.seVa = .01; this.volados++; return "¡Los dejaste viendo un chispero!"; }
+    // Al ladrón no lo engañas con un stoppie: solo sirve en una rueda.
+    const L = this.ladron, enUna = sim.tiempoRueda > 0 || (!L && sim.tiempoStoppie > 0);
+    this.distancia = enUna ? Math.min(LEJOS, this.distancia + dt * (L ? .6 : .9)) : this.distancia - dt * (LEJOS - ATRAPA) / (L ? this.a.ladronPaciencia : this.a.patrullaPaciencia);
+    if (L) this.jalar(dt, sim);
+    if (sim.caido || this.distancia <= ATRAPA) { this.detenido = true; this.t = 0; this.lazo = 0; return L ? "¡Te robaron la nave!" : sim.caido ? "" : "¡Quieto ahí, papeles!"; }
+    if (this.t > 2.4 + (L ? this.a.ladronDura : this.a.patrullaDura)) {
+      this.seVa = .01; this.lazo = 0;
+      if (L) { this.salvadas++; return "¡Salvaste la nave, qué chimba!"; }
+      this.volados++; return "¡Los dejaste viendo un chispero!";
+    }
+  }
+
+  // El Uñas tira el lazo (se ve venir) y jala la moto hacia atrás: hay que tocar el freno.
+  jalar(dt, sim) {
+    if (!this.lazo) { if (sim.tiempoRueda > .8 && (this.faltaJalon -= dt) <= 0) this.lazo = .001; return; }
+    this.lazo += dt;
+    const f = (this.lazo - AMAGA) / JALA;
+    if (f > 1 || sim.tiempoRueda <= 0) { this.lazo = 0; this.faltaJalon = CADA_JALON - AMAGA - JALA; return; }
+    if (f > 0) sim.chasis.applyTorque(this.a.ladronJalon * (sim.m.peso + this.a.pesoPiloto) * Math.sin(Math.PI * f), true);
   }
 
   /* ======================= DIBUJO =======================
      d: el Dibujo, en metros con la "y" hacia arriba. x: dónde va la moto. */
   dibujarAtras(d, sim, x) {
     for (const q of sim.charcos) if (Math.abs(q.x - x) < 25) this.charco(d, q.x, sim.loma(q.x));
+    if (this.ladron) this.unas(d, x, sim);
     if (this.tipo === "patrulla") { const p = x - this.distancia; this.patrulla(d, p, sim); }
   }
   dibujarAdelante(d, sim, x) {
+    this.chapuzon(d, sim);
     if (this.tipo !== "helicoptero") return;
     const h = this.helicoptero, y = sim.loma(x);
     for (const g of this.gotas) {
@@ -83,13 +113,23 @@ class Enemigos {
     this.nave(d, x + h.x, y + h.y, h.olla);
   }
 
+  // El chapuzón: goterones que saltan de la llanta de atrás cuando pisa el charco.
+  chapuzon(d, sim) {
+    const f = 1 - sim.resbalo / this.a.resbalonDura; if (sim.resbalo <= 0 || f > .6) return;
+    const p = sim.trasera.getPosition(), t = f * this.a.resbalonDura;
+    for (let i = 0; i < 16; i++) {
+      const vx = -3.4 + (i * 37 % 16) * .36, vy = 2.6 + (i * 23 % 11) * .28, y = p.y - .25 + vy * t - 4.9 * t * t;
+      if (y > p.y - .35) d.circulo(p.x + vx * t, y, .05 + (i % 4) * .022, i % 3 ? "#b86f24" : "#e0a04e");
+    }
+  }
+
   // Trabaja en centímetros, con la "y" hacia abajo, como los otros dibujos.
   enCm(d, x, y, giro, dibujar) { const c = d.c; c.save(); c.translate(x, y); c.rotate(giro); c.scale(.01, -.01); dibujar(c); c.restore(); }
   texto(c, t, x, y, tam, color) { c.fillStyle = color; c.font = `900 ${tam}px Lexend, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, x, y); }
 
   charco(d, x, y) {
     const c = d.c, forma = (w, h, color, dx = 0, dy = 0) => { c.fillStyle = color; c.beginPath(); c.ellipse(x + dx, y - .13 + dy, w, h, 0, 0, 7); c.fill(); };
-    forma(1.15, .15, "#8a4b14"); forma(1.05, .12, "#b86f24"); forma(.3, .03, "rgba(255,235,190,.75)", -.4, .05);
+    forma(1.45, .16, "#8a4b14"); forma(1.34, .13, "#b86f24"); forma(.3, .03, "rgba(255,235,190,.75)", -.4, .05);
     forma(.12, .05, "#9CC634", .45, .02); forma(.08, .03, "#e4f2b8", .45, .02); // Con su rodaja de limón.
   }
 
@@ -162,14 +202,74 @@ class Enemigos {
       c.fillStyle = "#1b2f63"; c.beginPath(); c.ellipse(6, -72, 23, 6, .1, 0, 7); c.fill(); d.circulo(14, -74, 4, "#f5c928");
       this.cabeza(d, 12, -130, 1.15); d.linea([[2, -104], [22, -94], [32, -99]], "#3563c4", 11); d.circulo(33, -99, 6.5, "#d39a70");
     });
+    // Mientras persiguen, gritan cada rato.
+    const grito = this.t - 1.7, cual = Math.floor(grito / 1.9);
+    if (!this.detenido && !this.seVa && grito > 0 && grito % 1.9 < 1.5) this.globo(d, x + .3, y + 2.3, GRITOS_TOMBOS[cual % GRITOS_TOMBOS.length], cual % 2 ? 26 : 31);
     if (this.detenido) this.globo(d, x + .1, y + 2.15, this.t < .9 ? "¡PAPELES!" : "¡Pa' los patios!");
   }
 
-  globo(d, x, y, frase) {
+  /* ---------- El Uñas ---------- */
+  unas(d, x, sim) {
+    const c = d.c, t = d.tiempo, roba = this.detenido;
+    // Al robar: se adelanta, y arranca con la moto amarrada atrás.
+    const p = roba ? x - this.distancia + 4.6 * suave((this.t - .45) / .7) + this.robo : x - this.distancia + .7 * suave(this.lazo / AMAGA);
+    const y = sim.altura(p) + Math.abs(Math.sin(t * 15)) * .03, giro = Math.atan2(sim.loma(p + .5) - sim.loma(p - .5), 1);
+    c.fillStyle = "rgba(20,23,26,.45)"; c.beginPath(); c.ellipse(p, sim.loma(p) - .03, .95, .07, giro, 0, 7); c.fill();
+    if (this.seVa) for (let i = 0; i < 6; i++) d.circulo(p - .9 - i * .22, y + .35 + i * .1, .1 + i * .045, `rgba(70,74,78,${.6 - i * .09})`);
+    // El lazo: dando vueltas arriba, volando hacia la moto, o templado.
+    const cuerda = "#d9b26a", mano = [p - .3, y + 1.83], cola = [x + this.robo - .35, sim.altura(x + this.robo) + (sim.caido ? .35 : .85)];
+    const vuela = roba ? suave(this.t / .4) : this.lazo ? suave(this.lazo / AMAGA) : 0;
+    if (vuela) {
+      const punta = [mano[0] + (cola[0] - mano[0]) * vuela, mano[1] + (cola[1] - mano[1]) * vuela + .5 * Math.sin(Math.PI * vuela)];
+      const tiembla = this.lazo > AMAGA ? Math.sin(t * 60) * .03 : 0;
+      c.strokeStyle = cuerda; c.lineWidth = .05; c.beginPath(); c.moveTo(...mano); c.quadraticCurveTo((mano[0] + punta[0]) / 2, (mano[1] + punta[1]) / 2 - .35 * (1 - vuela) + tiembla, ...punta); c.stroke();
+      c.beginPath(); c.ellipse(punta[0], punta[1], .26, .13, .3, 0, 7); c.stroke();
+    } else {
+      const a = t * 9, gx = mano[0] + .14 * Math.cos(a), gy = mano[1] + .55;
+      c.strokeStyle = cuerda; c.lineWidth = .045; c.beginPath(); c.moveTo(...mano); c.lineTo(gx + .3 * Math.cos(a), gy + .07 * Math.sin(a)); c.stroke();
+      c.beginPath(); c.ellipse(gx, gy, .42, .1, Math.sin(a) * .12, 0, 7); c.stroke();
+    }
+    this.enCm(d, p, y, giro, () => {
+      const rueda = (q, r, color) => { d.circulo(q, -r, r, "#14171a"); d.circulo(q, -r, r * .62, color); for (let i = 0; i < 3; i++) { const a = t * -15 + i * 2.09; d.linea([[q, -r], [q + r * .58 * Math.cos(a), -r - r * .58 * Math.sin(a)]], "#2b3036", 3); } };
+      // Moto de retazos: cada parte de un color, una llanta grande y una chiquita.
+      rueda(-56, 30, "#f5c928"); rueda(60, 21, "#e6372e");
+      d.linea([[60, -21], [38, -92]], "#a3abaf", 6); d.linea([[-56, -30], [-6, -36]], "#4a5259", 9);
+      d.curva("M-78 -70 Q-50 -80 -18 -68 L-22 -34 L-56 -52 Z", "#0093b8"); d.curva("M-20 -68 L14 -68 L12 -30 L-22 -34 Z", "#e6372e"); d.curva("M12 -68 Q30 -86 46 -80 L38 -36 L10 -30 Z", "#9CC634");
+      d.linea([[-20, -66], [-22, -36]], "#fff", 2.5); d.linea([[13, -66], [11, -32]], "#fff", 2.5); // Remiendos
+      d.circulo(49, -80, 8, "#fff3cc"); d.linea([[38, -92], [27, -98]], "#1b1e23", 7);
+      // Costal con partes robadas
+      d.circulo(-88, -126, 17, "#14171a"); d.circulo(-88, -126, 9, "#a3abaf"); d.linea([[-66, -122], [-58, -152]], "#a3abaf", 4); d.circulo(-57, -156, 9, "#bfe6ef");
+      d.curva("M-98 -70 Q-112 -112 -80 -122 Q-52 -124 -48 -96 Q-46 -74 -56 -68 Z", "#a5825a"); this.texto(d.c, "$", -77, -94, 30, "#5b4228");
+      // Cuerpo flaco con camiseta de rayas
+      d.linea([[-20, -74], [14, -58], [10, -32]], "#2b3036", 14); d.linea([[10, -32], [22, -31]], "#fff", 8);
+      d.linea([[-18, -78], [-6, -122]], "#f4f4f0", 26); for (let i = 0; i < 4; i++) { const k = i / 3.4; d.linea([[-30 + 12 * k, -82 - 40 * k], [-5 + 12 * k, -88 - 40 * k]], "#1b1e23", 5.5); }
+      d.linea([[-6, -112], [16, -94], [32, -99]], "#f4f4f0", 9); d.circulo(33, -99, 6, "#1b1e23");
+      d.linea([[-10, -114], [-32, -136], [-30, -178]], "#f4f4f0", 9); d.circulo(-30, -181, 6.5, "#1b1e23"); // El brazo del lazo, detrás de la cabeza.
+      this.caraDeLadron(d, 0, -146);
+    });
+    const g = this.t - 2.1, cual = Math.floor(g / 2.1);
+    if (roba) { this.globo(d, p + .1, y + 2.35, this.t < 1 ? "¡Coronamos!" : "¡Chao, pues!", 27); if (this.robada) this.globo(d, x - .6, sim.altura(x) + 1.65, "¡Mi nave!", 25); }
+    else if (!this.seVa && g > 0 && g % 2.1 < 1.6) this.globo(d, p + .3, y + 2.75, GRITOS_LADRON[cual % GRITOS_LADRON.length], 27);
+    else if (this.seVa) this.globo(d, p, y + 2.4, "¡Ay, mi motico!", 25);
+  }
+
+  // Gorro de lana, antifaz, ojos vivos, barba de tres días y sonrisa con diente de oro.
+  caraDeLadron(d, x, y) {
+    const c = d.c, mira = Math.sin(d.tiempo * 3) * 1.2; c.save(); c.translate(x, y); c.scale(1.12, 1.12);
+    d.circulo(0, 0, 17, "#d8a47c"); c.fillStyle = "rgba(60,45,38,.35)"; c.beginPath(); c.ellipse(5, 9, 13, 7.5, 0, 0, 7); c.fill();
+    d.curva("M-18 -9 L20 -9 Q22 -1 15 1 L-6 1 L-18 -3 Z", "#1b1e23"); d.linea([[-16, -6], [-28, -12]], "#1b1e23", 4); d.linea([[-16, -5], [-28, -2]], "#1b1e23", 4);
+    d.circulo(5, -4, 4.8, "#fff"); d.circulo(15, -4, 4.3, "#fff"); d.circulo(6.5 + mira, -4, 2.2, "#1b1e23"); d.circulo(16 + mira, -4, 2.2, "#1b1e23");
+    d.curva("M17 -1 Q28 3 18 5 Z", "#c98f68");
+    d.curva("M2 7 Q11 10 18 6 Q15 15 8 14 Q3 13 2 7 Z", "#fff"); c.fillStyle = "#f5c928"; c.fillRect(9, 8.5, 3.6, 5);
+    d.curva("M-18 -7 Q-19 -27 1 -27 Q19 -26 19 -9 Z", "#6b3fa0"); d.curva("M-19 -12 L20 -12 L20 -6 L-19 -6 Z", "#533080"); d.circulo(0, -29, 5, "#9CC634");
+    c.restore();
+  }
+
+  globo(d, x, y, frase, tam = 24) {
     this.enCm(d, x, y, 0, c => {
-      c.font = "900 24px Lexend, sans-serif"; const w = c.measureText(frase).width / 2 + 14;
+      c.font = `900 ${tam}px Lexend, sans-serif`; const w = c.measureText(frase).width / 2 + 14;
       c.fillStyle = "#fff"; c.strokeStyle = "#1b1e23"; c.lineWidth = 4; c.beginPath(); c.roundRect(-w, -22, w * 2, 44, 14); c.stroke(); c.fill();
-      d.figura([[-8, 20], [12, 20], [4, 36]], "#fff"); this.texto(c, frase, 0, 1, 24, "#1b1e23");
+      d.figura([[-8, 20], [12, 20], [4, 36]], "#fff"); this.texto(c, frase, 0, 1, tam, "#1b1e23");
     });
   }
 
@@ -179,8 +279,13 @@ class Enemigos {
       const color = Math.floor(tiempo * 7) % 2 ? "230,55,46" : "0,120,255", g = c.createLinearGradient(0, 0, ancho * .16, 0);
       g.addColorStop(0, `rgba(${color},.5)`); g.addColorStop(1, `rgba(${color},0)`); c.fillStyle = g; c.fillRect(0, 0, ancho * .16, alto);
     }
+    // Con el ladrón cerca se oscurecen los bordes, y más cuando va a jalar.
+    if (this.ladron && !this.seVa && !this.detenido) {
+      const g = c.createRadialGradient(ancho / 2, alto / 2, alto * .5, ancho / 2, alto / 2, ancho * .62), f = Math.min(1, this.t / 1.5) * (this.lazo ? .8 : .5 + .1 * Math.sin(tiempo * 5));
+      g.addColorStop(0, "rgba(30,8,45,0)"); g.addColorStop(1, `rgba(30,8,45,${f})`); c.fillStyle = g; c.fillRect(0, 0, ancho, alto);
+    }
     if (sim.resbalo > 0) {
-      c.fillStyle = `rgba(168,95,28,${Math.min(.6, sim.resbalo)})`;
+      c.fillStyle = `rgba(168,95,28,${Math.min(.75, sim.resbalo)})`;
       for (const [x, y, r] of [[.07, .42, .05], [.13, .6, .025], [.93, .38, .06], [.86, .55, .028], [.72, .1, .03], [.24, .08, .035]]) { c.beginPath(); c.arc(ancho * x, alto * y, alto * r, 0, 7); c.fill(); c.fillRect(ancho * x - alto * r * .3, alto * y, alto * r * .6, alto * r * 2.2); }
     }
   }

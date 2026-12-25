@@ -23,9 +23,12 @@ const AJUSTES = {
   entreEnemigos: 13,      // Segundos de descanso entre uno y otro.
   patrullaDura: 8,        // Segundos que te persigue la patrulla.
   patrullaPaciencia: 1.8, // Segundos con la rueda abajo antes de que te agarren. Más bajo = más difícil.
-  resbalon: 3,            // Cuánto bambolea la moto la aguapanela. Más alto = más duro.
-  agarreCharco: 0.6,      // Agarre que queda en la aguapanela. 1 = normal, más bajo = patina más.
-  resbalonDura: 1.1,      // Segundos que dura el resbalón.
+  ladronDura: 10,         // Segundos que te persigue el ladrón.
+  ladronPaciencia: 1,     // Segundos con la rueda abajo antes de que te robe la moto.
+  ladronJalon: 5,         // Fuerza del jalón con el lazo. Más alto = más duro, 0 = no jala.
+  resbalon: 4.5,          // Cuánto bambolea la moto la aguapanela. Más alto = más duro.
+  agarreCharco: 0.65,     // Agarre que queda en la aguapanela. 1 = normal, más bajo = patina más.
+  resbalonDura: 1.3,      // Segundos que dura el resbalón.
 
   // --- PEDALES ---
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
