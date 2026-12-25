@@ -111,7 +111,7 @@ function mostrar(cual) {
   pantalla = document.body.dataset.pantalla = cual;
   soltar();
   document.activeElement?.blur();
-  dibujo.meta = cual === "menu" || (cual === "ayuda" && antesDeAyuda === "menu") ? .62 : .3; // Dónde queda la moto en la pantalla.
+  dibujo.meta = .3; // Dónde queda la moto a lo ancho. En el menú va en la mitad (ver ciclo).
 }
 
 /* ---------- PEDALES ---------- */
@@ -141,7 +141,7 @@ addEventListener("keyup", e => { if (TECLAS[e.key]) dedos[TECLAS[e.key]].delete(
 addEventListener("contextmenu", e => e.preventDefault());
 
 /* ---------- PARTIDA ---------- */
-const uno = n => n.toFixed(1);
+const uno = n => n.toFixed(1).replace(".", ","); // En español, los decimales van con coma.
 let claveRecord, claveStoppie, ruedaGuardada;
 const record = { rueda: 0, stoppie: 0 }; // Segundos y metros, de la moto que se está usando.
 let partida, sobrante = 0, listoDesde = 0;
@@ -191,9 +191,10 @@ function terminar() {
   $("finTitulo").textContent = partida.nuevoRueda ? "¡Qué chimba! Nuevo récord" : partida.nuevoStoppie ? "¡Qué chimba de stoppie! Nuevo récord" : comoTeFue(partida.rueda);
   if (enemigos.detenido) $("finTitulo").textContent = enemigos.ladron ? (nuevo ? "¡Te robaron, pero hay récord!" : "¡Te robaron la nave!") : nuevo ? "¡Te agarraron, pero hay récord!" : "¡Te agarraron los tombos!";
   $("finTitulo").className = nuevo ? "nuevo" : "";
-  $("finNumero").textContent = uno(partida.rueda) + " s";
-  $("finTexto").textContent = `en una rueda. Récord: ${uno(record.rueda)} s` + (partida.stoppie ? `. Mejor stoppie: ${Math.round(partida.stoppie)} m` : "")
-    + (enemigos.volados + enemigos.salvadas ? ". Escapes: " + [enemigos.volados && enemigos.volados + " de los tombos", enemigos.salvadas && enemigos.salvadas + " del ladrón"].filter(Boolean).join(" y ") : "") + (enemigos.besado ? ". Con beso 💋" : "") + (enemigos.fan?.sube ? ". Con copiloto 💃" : "") + (enemigos.noche ? ". Medallo Neón 🌃" : "");
+  $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
+  // Una sola línea: datos y premios.
+  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "");
+  $("finTexto").innerHTML = [`Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
 }
@@ -203,13 +204,13 @@ function alMenu() {
   verRecords(); mostrar("menu");
 }
 function verRecords() {
-  $("recordsMenu").textContent = record.rueda ? `Récord con ${m.nombre}: ${uno(record.rueda)} s en una rueda` + (record.stoppie ? ` y ${Math.round(record.stoppie)} m de stoppie` : "") : "";
+  $("recordsMenu").textContent = record.rueda ? `Récord ${uno(record.rueda)} s` : "Puro Bike Life";
 }
 
 /* ---------- ELEGIR PILOTO Y MOTO ---------- */
 for (const p of PERSONAJES) {
   const b = document.createElement("button"); b.className = "tarjeta"; b.dataset.id = p.id; b.style.background = p.fondo; b.style.color = p.letra;
-  b.innerHTML = `<strong>${p.nombre}</strong><small>${p.rol}</small><img src="arte/${p.id}.png" alt=""><em>Elegido</em>`;
+  b.innerHTML = `<strong>${p.nombre}</strong><small>${p.rol}</small><img src="arte/${p.id}.png" alt="">`;
   b.onclick = () => { quien = p; guardar("personaje", p.id); verEleccion(); };
   $("personajes").append(b);
 }
@@ -228,8 +229,8 @@ function cambiarMoto(salto) {
 function verEleccion() {
   dibujo.personaje = quien;
   document.querySelectorAll(".tarjeta").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === quien.id));
-  $("motoNombre").textContent = m.nombre; $("motoDescripcion").textContent = m.descripcion;
-  $("motoRecord").textContent = record.rueda ? `Récord: ${uno(record.rueda)} s` : "Todavía sin récord";
+  $("motoNombre").textContent = m.nombre;
+  $("motoRecord").textContent = record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
   for (const k in m.barras) $("barra-" + k).style.width = m.barras[k] + "%";
   if (pantalla === "elegir") dibujo.miniatura($("motoDibujo"), 0, m, true);
 }
@@ -251,7 +252,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) sonid
 
 /* ---------- BOTONES ---------- */
 $("btnJugar").onclick = $("btnCambiar").onclick = elegir;
-$("btnReiniciar").onclick = $("btnReiniciar2").onclick = reiniciar;
+$("btnReiniciar2").onclick = reiniciar;
 $("btnPausa").onclick = pausar;
 $("btnSeguir").onclick = () => mostrar("jugando");
 $("btnAjustes").onclick = () => { $("panel").hidden = false; mostrar("jugando"); };
@@ -276,13 +277,13 @@ function pista() {
   if (sim.tiempoStoppie > .4) hecho.stoppie = true;
   if (enemigos.detenido) return "";
   if (!sim.caido && enemigos.aviso) return enemigos.aviso;
-  if (!sim.caido && sim.gasCortado) return "Con los dos pisados manda el FRENO";
+  if (!sim.caido && sim.gasCortado) return "Con los dos, manda el FRENO";
   // Aviso del reductor, un segundo y medio antes de llegar.
   const x = sim.chasis.getPosition().x;
   if (!sim.caido && sim.reductores(x + sim.m.entreEjes, x + sim.m.entreEjes + 4 + Math.max(0, sim.velocidad) * 1.5).length) return "¡Ojo, policía acostado!";
   if (!sim.delanteraEnPiso || !sim.traseraEnPiso || sim.caido) return "";
-  if (!hecho.wheelie) return sim.velocidad < 6 ? "Mantené GAS pa' coger velocidad" : "Soltá y pisá GAS rapidito pa' levantarla";
-  if (!hecho.stoppie) return sim.velocidad < 10 ? "Cogé velocidad pa'l stoppie" : "Mantené FRENO pa'l stoppie y soltá pa' bajar";
+  if (!hecho.wheelie) return sim.velocidad < 6 ? "Mantené GAS pa' coger velocidad" : "Soltá y pisá GAS rapidito";
+  if (!hecho.stoppie) return sim.velocidad < 10 ? "Cogé velocidad pa'l stoppie" : "Mantené FRENO pa'l stoppie";
   return "";
 }
 let mensajeHasta = 0;
@@ -312,6 +313,7 @@ function ciclo(ahora) {
     while (sobrante >= PASO) {
       const preso = enemigos.detenido;
       sim.paso(!preso && dedos.gas.size > 0, !preso && dedos.freno.size > 0); sobrante -= PASO;
+      enemigos.fotografo = !!quien.bolso;
       const frase = enemigos.paso(PASO, sim); if (frase && pantalla === "jugando") mensaje(frase);
       if (preso) { // Los tombos le van parando la moto.
         for (const c of [sim.chasis, sim.trasera, sim.delantera]) { const v = c.getLinearVelocity(); c.setLinearVelocity(new planck.Vec2(v.x * .975, v.y)); }
@@ -328,6 +330,7 @@ function ciclo(ahora) {
     if (sim.caido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.ladron && enemigos.detenido ? 2.6 : enemigos.detenido ? 1.7 : .45)) terminar();
     else if (enemigos.detenido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.ladron ? 2.6 : 1.9)) terminar();
   }
+  if (pantalla === "menu" || (pantalla === "ayuda" && antesDeAyuda === "menu")) dibujo.meta = .5 - m.entreEjes / 2 * dibujo.escala / dibujo.ancho;
   // Cuando viene la patrulla o el ladrón, la cámara deja ver más atrás.
   if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" || enemigos.ladron ? .47 : .3;
   // La pantalla tiembla al pisar la aguapanela.
@@ -339,17 +342,16 @@ function ciclo(ahora) {
     barra(stoppie); if (!sim.caido) animar();
     $("queHace").textContent = stoppie ? "Stoppie" : "En una rueda";
     $("segundos").textContent = uno(stoppie ? sim.tiempoStoppie : sim.tiempoRueda);
-    $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h" + (stoppie ? `, ${Math.round(sim.metrosStoppie)} m` : `. Récord: ${uno(record.rueda)} s`);
+    $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h";
     $("pista").textContent = pista();
     $("mensaje").classList.toggle("ver", performance.now() < mensajeHasta);
     // Marco de cámara: alguien te está grabando.
-    const graba = sim.tiempoRueda > 2 && !stoppie && !sim.caido, s = Math.floor(sim.tiempoRueda);
+    const graba = sim.tiempoRueda > 2 && !stoppie && !sim.caido;
     $("visor").hidden = $("rec").hidden = !graba;
-    if (graba) $("recTiempo").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     rayas("gas", sim.gas); rayas("freno", sim.freno);
   }
   sonido.cuadro(dt, sim, enemigos, pantalla === "jugando" && !vertical.matches, MOTO, m);
   requestAnimationFrame(ciclo);
 }
-ponerMoto(); verEleccion(); verRecords(); mostrar("menu"); dibujo.ancla = dibujo.meta;
+ponerMoto(); verEleccion(); verRecords(); mostrar("menu"); dibujo.ancla = .5 - m.entreEjes / 2 * dibujo.escala / dibujo.ancho;
 requestAnimationFrame(ciclo);

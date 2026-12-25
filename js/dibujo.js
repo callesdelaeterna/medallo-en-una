@@ -77,10 +77,10 @@ class Dibujo {
     this.moto(ch, tr, de, sim.m);
     if (noche) Noche.moto(this, sim, noche, ch, tr, de);
     this.beso = enemigos?.besado; // La marca de los labios queda en el cachete hasta que se acabe la partida.
-    this.copiloto = enemigos?.fan?.sube || 0;
+    this.copiloto = enemigos?.fan?.sube || 0; this.foto = enemigos?.foto || 0;
     const cs = Math.cos(ch.a), sn = Math.sin(ch.a), gx = sim.m.entreEjes - .05, gy = .3; this.golpeEn = [ch.x + gx * cs - gy * sn, ch.y + gx * sn + gy * cs]; // Donde pegan las botellas: la llanta de adelante.
     if (sim.caido || enemigos?.robada) this.pilotoCaido(botado, sim); else this.piloto(ch, sim, dt);
-    this.copiloto = 0;
+    this.copiloto = this.foto = 0;
     this.beso = false;
     enemigos?.dibujarAdelante(this, sim, enX);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -264,6 +264,8 @@ class Dibujo {
     this.curva("M-.12 .16 L.09 .17 Q.17 .1 .26 .07 Q.3 .03 .28 -.03 L-.12 -.03 Z", p.tenis); this.curva("M-.12 -.01 L.29 -.01 L.28 -.045 L-.12 -.045 Z", p.suela);
     if (!p.bota) { this.linea([[.05, .1], [.1, .075]], p.cordones, .018); this.linea([[.1, .125], [.15, .095]], p.cordones, .018); }
     c.restore();
+    const foto = p.bolso && this.foto; // Mientras toma la foto, el otro brazo sigue en el manubrio.
+    if (foto) { const q = [hombro[0] + .05, hombro[1] - .03], m = [mano[0] + .02, mano[1]]; this.linea([q, this.doblez(q, m, .38, .3, -1), m], "#0f1114", .13); this.circulo(m[0], m[1], .08, "#b8815a"); }
     // Ropa de arriba. k: un punto del torso (f: de hombro a cadera; lado: positivo hacia el pecho)
     const tx = cadera[0] - hombro[0], ty = cadera[1] - hombro[1], l = Math.hypot(tx, ty), k = (f, lado) => [hombro[0] + tx * f - ty / l * lado, hombro[1] + ty * f + tx / l * lado];
     if (p.suelta) { // El borde de la camiseta o la chaqueta vuela con el viento.
@@ -282,15 +284,42 @@ class Dibujo {
       c.save(); c.translate(hombro[0], hombro[1]); c.rotate(Math.atan2(ty, tx) + Math.PI / 2 - .26);
       this.curva("M-.13 .15 Q-.24 .06 -.23 -.17 Q-.1 -.13 .09 .02 L-.01 .08 Z", p.capota); c.restore();
     }
+    const enBolso = k(.9, .06);
+    if (p.bolso) { // El bolsito de la cámara, cruzado.
+      this.linea([k(.0, -.1), k(.45, .02), k(.86, .1)], "#5b3a1f", .035);
+      c.save(); c.translate(...k(.98, .05)); c.rotate(Math.atan2(ty, tx) + Math.PI / 2 - .1); c.scale(.01, -.01);
+      c.fillStyle = p.bolso; c.beginPath(); c.roundRect(-14, -10, 28, 21, 4); c.fill(); c.fillStyle = "#6f4524"; c.beginPath(); c.roundRect(-14, -10, 28, foto > .2 && foto < 2.1 ? 3 : 10, 4); c.fill(); c.fillStyle = "#e8c05a"; c.fillRect(-2.5, -2, 5, 5); c.restore();
+    }
     // Las medidas de cada cabeza vienen de juego-3-partida.png. El punto (275,378) es la base del cuello.
     c.save(); c.translate(hombro[0], hombro[1]); c.rotate(giroCabeza); c.scale(1 / CABEZA_PX, -1 / CABEZA_PX); c.translate(-275, -378);
     p.cabeza(this, this.viento, this.tiempo); if (this.beso) Premios.labios(this, 262, 236, 1.5, -.35); c.restore();
     // Brazo, puño y guante
+    if (foto) { this.tomarFoto(foto, hombro, mano, enBolso, giroCabeza, p); return; }
     this.linea([hombro, codo, mano], p.antebrazo, p.antebrazo === p.brazo ? .14 : .11);
     if (p.antebrazo !== p.brazo) { this.linea([hombro, entre(hombro, codo, .8)], COLOR.sombraBlanco, .2); this.linea([hombro, entre(hombro, codo, .76)], p.brazo, .17); }
     else if (p.brazo === p.torso) this.linea([entre(hombro, codo, .15), codo], p.brillo, .025); // Para que el brazo no se pierda en el torso.
     cruza(codo, mano, .72, .075, p.puno, .045);
     this.circulo(mano[0], mano[1], .085, p.guante);
+  }
+
+  // Suelta una mano, saca la cámara del bolso, dispara y la guarda.
+  tomarFoto(t, hombro, manubrio, bolso, giro, p) {
+    const c = this.c, s = Math.sin(giro), k = Math.cos(giro), ojo = [hombro[0] + .27 * k - .43 * s, hombro[1] + .27 * s + .43 * k];
+    const ruta = [[0, manubrio], [FOTO.bolso, bolso], [FOTO.ojo, ojo], [FOTO.baja, ojo], [FOTO.guarda, bolso], [FOTO.fin, manubrio]];
+    const i = Math.min(ruta.length - 2, Math.max(0, ruta.findIndex(r => r[0] > t) - 1)), [t0, a] = ruta[i], [t1, b] = ruta[i + 1], f = suave((t - t0) / (t1 - t0));
+    const m = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], codo = this.doblez(hombro, m, .38, .3, -1);
+    if (t > FOTO.bolso && t < FOTO.guarda) {
+      c.save(); c.translate(m[0], m[1] + .03); c.rotate(giro); c.scale(.01, -.01);
+      c.fillStyle = "#2b3036"; c.beginPath(); c.roundRect(-13, -12, 23, 19, 3); c.fill(); c.fillStyle = "#4a5259"; c.fillRect(-9, -15, 9, 4); c.fillStyle = "#9CC634"; c.fillRect(-13, 1, 23, 2.5);
+      c.fillStyle = "#14171a"; c.fillRect(9, -9, 11, 13); c.fillStyle = "#7fb8c9"; c.fillRect(19, -8, 2.5, 11); this.circulo(-9, -8, 1.8, "#e6372e");
+      const l = (t - FOTO.clic) / .28;
+      if (l > 0 && l < 1) { // El flash
+        c.globalAlpha = 1 - l; const g = c.createRadialGradient(24, -8, 2, 24, -8, 95); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.beginPath(); c.arc(24, -8, 95, 0, 7); c.fill();
+        this.figura([...Array(16)].map((_, i) => { const a = i * Math.PI / 8, r = i % 2 ? 12 : 44; return [24 + Math.cos(a) * r, -8 + Math.sin(a) * r]; }), "#fff");
+      }
+      c.restore();
+    }
+    this.linea([hombro, codo, m], p.brazo, .14); this.linea([hombro, codo], p.brillo, .025); this.circulo(m[0], m[1], .075, p.guante);
   }
 
   // Queda sentado en el piso y sacude la cabeza, sin heridas.

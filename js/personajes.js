@@ -68,8 +68,8 @@ const PERSONAJES = [
     },
   },
   {
-    id: "calles", nombre: "Calles", rol: "Bike Life", fondo: "#efe6d8", letra: "#1b1e23",
-    torso: "#1b1e23", brillo: "#3a434b", brazo: "#1b1e23", antebrazo: "#1b1e23", guante: "#d8a47c", puno: "#2b3036", suelta: "#1b1e23", pecho: "#ffffff",
+    id: "calles", nombre: "Calles", rol: "Peña", fondo: "#efe6d8", letra: "#1b1e23",
+    torso: "#1b1e23", brillo: "#3a434b", brazo: "#1b1e23", antebrazo: "#1b1e23", guante: "#d8a47c", puno: "#2b3036", suelta: "#1b1e23", pecho: "#ffffff", bolso: "#8a5a32",
     muslo: "#3f5876", pierna: "#3f5876", rayasPierna: [], tenis: "#635346", suela: "#ffffff", cordones: "#ffffff",
     cabeza(d) {
       caraBase(d, { piel: "#d8a47c", sombra: "#b8815a", oreja: "#c48f68", ceja: "#3a2114", sonrie: true });

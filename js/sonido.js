@@ -186,6 +186,8 @@ class Sonido {
     v.volando = e.enAire.length;
     if (e.trancazo > (v.trancazo || 0)) { this.porrazo(.5); for (const [f, c] of [[2900, 0], [3700, .03], [4500, .06], [3300, .1]]) this.nota(.12, .14, f, f * .9, "triangle", c); this.soplo(.35, .16, 4200, 2600, .8); } // ¡Tas!
     v.trancazo = e.trancazo;
+    if (e.foto > FOTO.clic && !(v.foto > FOTO.clic)) { this.soplo(.45, .035, 5200, 3800, 1.5); this.soplo(.4, .05, 3600, 2400, 1.5, .09); this.nota(.1, .35, 2600, 4200, "sine", .12); } // ¡Clic!
+    v.foto = e.foto;
     if (ella && v.tipo !== "beso") this.campanas([392, 494, 587, 740], .14);
     if (e.vuelo > 0 && !(v.vuelo > 0)) { this.soplo(.5, .05, 1800, 3200, 2); this.nota(.4, .09, 620, 1500, "sine", .03); } // ¡Mua!
     if (e.besado && !v.besado) this.campanas([784, 988, 1175, 1568, 1976], .07);

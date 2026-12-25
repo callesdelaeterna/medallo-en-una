@@ -23,16 +23,13 @@
   <div id="visor" hidden><i></i><i></i><i></i><i></i></div>
   <div id="datos">
     <div id="queHace">En una rueda</div>
-    <div id="tiempo"><b id="segundos">0.0</b> s</div>
+    <div id="tiempo"><b id="segundos">0,0</b> s</div>
     <div id="detalle"></div>
   </div>
   <div id="barra" role="img" aria-label="Barra de equilibrio"><i id="zona"></i><i id="rojo"></i><b id="marca"></b></div>
-  <div id="rec" hidden>REC <span id="recTiempo">00:00</span></div>
+  <div id="rec" hidden>REC</div>
   <div id="mensaje" role="status"></div>
-  <div id="botones">
-    <button id="btnReiniciar" class="redondo" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/></svg></button>
-    <button id="btnPausa" class="redondo" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="4"/></svg></button>
-  </div>
+  <button id="btnPausa" class="redondo" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="4"/></svg></button>
   <div id="pista"></div>
   <div id="freno" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Freno</span></div>
   <div id="gas" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Gas</span></div>
@@ -48,13 +45,14 @@
 
 <!-- MENÚ DE INICIO -->
 <section id="menu" class="pantalla">
-  <img id="logo" src="marca/logo.png" alt="Calles de la Eterna">
-  <h1>Medallo en una rueda</h1>
-  <p id="lema">Puro Bike Life</p>
-  <button id="btnJugar" class="grande">A rodar</button>
-  <button class="abreAyuda">Cómo se juega</button>
-  <p id="recordsMenu"></p>
-  <button id="btnInstalar" hidden>Instalar</button>
+  <header>
+    <h1><span>Medallo en</span> <img id="logo" src="marca/logo.png" alt="Calles de la Eterna"> <span>una rueda</span></h1>
+    <button class="abreAyuda redondo" aria-label="Cómo se juega"><svg viewBox="0 0 24 24"><path d="M8.6 9a3.5 3.5 0 1 1 5 3.2c-1.1.6-1.6 1.2-1.6 2.3M12 18.6v.1" stroke-width="3"/></svg></button>
+  </header>
+  <footer>
+    <div class="par"><button id="btnJugar" class="grande">A rodar</button><button id="btnInstalar" hidden>Instalar</button></div>
+    <p id="recordsMenu"></p>
+  </footer>
 </section>
 
 <section id="instalar" class="pantalla centro">
@@ -68,12 +66,12 @@
 <section id="elegir" class="pantalla">
   <div id="personajes" role="group" aria-label="Elige piloto"></div>
   <div id="garaje">
-    <button id="motoAntes" class="flecha" aria-label="Moto anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="4"/></svg></button>
-    <canvas id="motoDibujo"></canvas>
-    <button id="motoDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="4"/></svg></button>
-    <div id="motoInfo" aria-live="polite">
-      <h2 id="motoNombre"></h2><p id="motoDescripcion"></p>
-      <dl><dt>Velocidad</dt><dd><i id="barra-velocidad"></i></dd><dt>Fuerza</dt><dd><i id="barra-fuerza"></i></dd><dt>Peso</dt><dd><i id="barra-peso"></i></dd><dt>Dificultad</dt><dd><i id="barra-dificultad"></i></dd></dl>
+    <dl><dt>Velocidad</dt><dd><i id="barra-velocidad"></i></dd><dt>Fuerza</dt><dd><i id="barra-fuerza"></i></dd><dt>Peso</dt><dd><i id="barra-peso"></i></dd><dt>Dificultad</dt><dd><i id="barra-dificultad"></i></dd></dl>
+    <div id="moto" aria-live="polite">
+      <h2 id="motoNombre"></h2>
+      <button id="motoAntes" class="flecha" aria-label="Moto anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="3"/></svg></button>
+      <canvas id="motoDibujo"></canvas>
+      <button id="motoDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
       <p id="motoRecord"></p>
     </div>
     <div id="acciones"><button id="btnArrancar" class="grande">¡Hágale!</button><button class="alMenu">Menú</button></div>
@@ -98,18 +96,17 @@
   <p id="finTitulo"></p>
   <div id="finNumero"></div>
   <p id="finTexto"></p>
-  <button id="btnOtra" class="grande">¡Hágale otra vez!</button>
-  <div class="fila"><button id="btnCambiar">Cambiar de nave</button><button class="alMenu">Menú</button></div>
+  <div class="trio"><button id="btnCambiar">Cambiar</button><button id="btnOtra" class="grande">¡Otra vez!</button><button class="alMenu">Menú</button></div>
 </section>
 
 <!-- CÓMO SE JUEGA -->
 <section id="ayuda" class="pantalla centro">
   <h2>¿Cómo es la vuelta?</h2>
   <div id="trucos">
-    <article><canvas data-angulo="0"></canvas><h3>Rodar</h3><p>Mantené <b>Gas</b> pa' coger velocidad.</p></article>
-    <article><canvas data-angulo="24"></canvas><h3>Levantar</h3><p>Soltá <b>Gas</b> y pisalo otra vez, rapidito.</p></article>
-    <article><canvas data-angulo="42"></canvas><h3>Sostener</h3><p>Toquecitos de <b>Gas</b> y <b>Freno</b>. Buscá el verde.</p></article>
-    <article><canvas data-angulo="-34"></canvas><h3>Stoppie</h3><p>Con velocidad, mantené <b>Freno</b>. Soltá pa' bajar.</p></article>
+    <article><canvas data-angulo="0"></canvas><h3>Rodar</h3><p>Mantené <b>Gas</b> pa' coger velocidad</p></article>
+    <article><canvas data-angulo="24"></canvas><h3>Levantar</h3><p>Soltá <b>Gas</b> y pisalo otra vez rapidito</p></article>
+    <article><canvas data-angulo="42"></canvas><h3>Sostener</h3><p>Toques de <b>Gas</b> y <b>Freno</b>, en lo verde</p></article>
+    <article><canvas data-angulo="-34"></canvas><h3>Stoppie</h3><p>Con velocidad, mantené <b>Freno</b></p></article>
   </div>
   <button id="btnEntendido" class="grande">¡Listo, parce!</button>
 </section>

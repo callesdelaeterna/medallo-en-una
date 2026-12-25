@@ -38,6 +38,9 @@ const AJUSTES = {
   premioFan: 30,          // Segundos seguidos en una rueda para que salga la fan que se monta de copiloto.
   premioNoche: 40,        // Segundos seguidos en una rueda para que se prenda Medallo Neón.
 
+  // --- FOTOS ---
+  fotoCada: 11,           // Segundos, más o menos, entre las fotos que toma Calles mientras maneja. 0 = no toma.
+
   // --- PEDALES ---
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
 
