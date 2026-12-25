@@ -32,7 +32,7 @@ function seguirPartida(g) {
     enemigos.reiniciar(); Object.assign(enemigos, g.enemigos);
     for (const k of ["faltaFoto"]) enemigos[k] ??= Infinity; // "Nunca" no se puede guardar como número.
     enemigos.regalos = leer("regalos", 2);
-    partida = g.partida; sobrante = 0; mensajeHasta = 0; ultimoGrito = sim.tiempoRueda; antesX = sim.chasis.getPosition().x;
+    partida = g.partida; $("casco").className = ""; sobrante = 0; mensajeHasta = 0; ultimoGrito = sim.tiempoRueda; antesX = sim.chasis.getPosition().x;
     sonido.nueva(); espera = 3; // Tres segundos para acomodar los dedos.
     mostrar("jugando");
   } catch { borrarPartida(g.id); alMenu(); }

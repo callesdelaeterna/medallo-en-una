@@ -26,6 +26,7 @@
     <div id="tiempo"><b id="segundos">0,0</b> s</div>
     <div id="detalle"></div>
     <div id="monedas" hidden><i class="moneda"></i><b id="cuantas">0</b></div>
+    <div id="casco" hidden><svg viewBox="0 0 24 24"><path d="M3 14a9 9 0 0 1 17.5-3L21 13h-9l-1 4H4.5A9 9 0 0 1 3 14z" fill="#9CC634" stroke="#1b1e23" stroke-width="1.6"/><path d="M12 13h9l-.8 4H11z" fill="#1b1e23" stroke="#1b1e23" stroke-width="1.6"/></svg></div>
   </div>
   <div id="barra" role="img" aria-label="Barra de equilibrio"><i id="zona"></i><i id="rojo"></i><b id="marca"></b></div>
   <div id="rec" hidden>REC</div>
@@ -55,7 +56,7 @@
   </header>
   <footer>
     <div class="par"><button id="btnJugar" class="grande">A rodar</button><button id="btnGuardadas" hidden>Seguir</button><button id="btnInstalar" hidden>Instalar</button></div>
-    <div class="pildoras"><button id="recordsMenu" class="pildora"></button><button id="btnTaller" class="pildora"></button></div>
+    <div class="pildoras"><button id="recordsMenu" class="pildora"></button><button id="btnMisiones" class="pildora">Misiones</button><button id="btnTaller" class="pildora"></button></div>
   </footer>
 </section>
 
@@ -77,6 +78,14 @@
 <section id="taller" class="pantalla centro">
   <h2>El Taller <span id="plata"></span></h2>
   <div id="vitrina"></div>
+  <button class="alMenu">Menú</button>
+</section>
+
+<!-- MISIONES DEL DÍA Y REGALO -->
+<section id="misiones" class="pantalla centro">
+  <h2>Regalo y misiones <span id="misionesSaldo"></span></h2>
+  <div id="regalos"></div>
+  <div id="listaMisiones"></div>
   <button class="alMenu">Menú</button>
 </section>
 
@@ -111,7 +120,7 @@
     <canvas id="pintarDibujo"></canvas>
     <button id="pintarDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
   </div>
-  <div id="pestanas" role="group" aria-label="Qué cambiar"><button data-ver="colores">Colores</button><button data-ver="exclusivos">Exclusivos</button><button data-ver="neon">Neón</button><button data-ver="humo">Humo</button><button data-ver="mejoras">Mejoras</button></div>
+  <div id="pestanas" role="group" aria-label="Qué cambiar"><button data-ver="colores">Colores</button><button data-ver="exclusivos">Exclusivos</button><button data-ver="neon">Neón</button><button data-ver="humo">Humo</button><button data-ver="pintas">Pintas</button><button data-ver="mejoras">Mejoras</button><button data-ver="equipo">Equipo</button></div>
   <div id="pinturas" role="group" aria-label="Pinturas"></div>
   <div id="mejoras" role="group" aria-label="Mejoras"></div>
   <div class="par"><button id="btnSalirPintar">Volver</button><button id="btnComprar" class="grande"></button></div>
@@ -168,6 +177,7 @@
 <script src="js/motos.js"></script>
 <script src="js/motos2.js"></script>
 <script src="js/personajes.js"></script>
+<script src="js/pintas.js"></script>
 <script src="js/dibujo.js"></script>
 <script src="js/premios.js"></script>
 <script src="js/gente.js"></script>
@@ -180,8 +190,10 @@
 <script src="js/voces.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/mejoras.js"></script>
+<script src="js/equipo.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/taller.js"></script>
+<script src="js/misiones.js"></script>
 <script src="js/guardar.js"></script>
 <script src="js/pintar.js"></script>
 <script src="js/tunear.js"></script>

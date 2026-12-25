@@ -22,7 +22,7 @@ canvas, .pedal, .pedal * { touch-action:none; }
 
 /* Qué se ve en cada momento */
 .pantalla { display:none; position:fixed; inset:0; z-index:5; padding:var(--arr) var(--der) var(--aba) var(--izq); }
-[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas, [data-pantalla=taller] #taller, [data-pantalla=pintar] #pintar { display:flex; }
+[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas, [data-pantalla=taller] #taller, [data-pantalla=misiones] #misiones, [data-pantalla=pintar] #pintar { display:flex; }
 body:not([data-pantalla=jugando]) #partida { display:none; }
 .centro { flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:#fff; background:rgba(27,30,35,.82); }
 .centro button:not(.grande) { background:rgba(255,255,255,.16); }
@@ -35,6 +35,9 @@ h2 { font-size:var(--titulo); font-weight:800; line-height:1.15; }
 .moneda { display:inline-block; width:1em; height:1em; margin-right:.3em; vertical-align:-.12em; border-radius:50%; background:#ffc72e; box-shadow:inset 0 0 0 .16em #e09a14; }
 #monedas { margin-top:3px; font-size:14px; font-variant-numeric:tabular-nums; }
 #monedas[hidden] { display:none; }
+#casco { width:22px; margin-top:3px; }
+#casco.salvo { animation:salvo 1.2s forwards; }
+@keyframes salvo { 25% { transform:translate(27vw, 4vh) scale(3); opacity:1; } 60% { transform:translate(27vw, 2vh) scale(3) rotate(-12deg); opacity:1; } 100% { transform:translate(27vw, -8vh) scale(3); opacity:0; } }
 #monedero { margin-left:.5em; font-size:var(--texto); font-weight:700; }
 #barra { position:fixed; top:calc(var(--arr) + 4px); left:50%; transform:translateX(-50%); width:min(38vw, 380px); height:26px; border-radius:13px; border:5px solid var(--negro); background:#fff; overflow:visible; pointer-events:none; }
 #zona, #rojo { position:absolute; top:0; bottom:0; }
@@ -109,12 +112,12 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #menu footer { display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:var(--aba); }
 .par { display:flex; gap:12px; }
 .par button { width:min(190px, 28vw); padding:0 8px; min-height:52px; }
-.pildoras { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pildoras { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
 .pildora { position:relative; min-height:0; padding:5px 16px; border-radius:20px; background:rgba(27,30,35,.55); font-size:var(--chico); line-height:1.3; white-space:nowrap; }
 .pildora::before { content:""; position:absolute; inset:-4px -6px -12px; } /* Se toca más grande de lo que se ve. */
 .pildora.alcanza { background:var(--verde); color:var(--negro); }
 
-#instalar, #records, #guardadas, #taller { background:var(--negro); }
+#instalar, #records, #guardadas, #taller, #misiones { background:var(--negro); }
 #records, #guardadas { gap:clamp(8px, 3vh, 18px); }
 #records .alMenu { min-height:46px; }
 #guardadas p { font-size:var(--chico); }
@@ -137,6 +140,21 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 .centro #vitrina button:disabled { background:rgba(255,255,255,.12); opacity:.75; }
 .centro #vitrina button.confirmar { background:var(--verde); color:var(--negro); }
 @media (max-height:560px) { #vitrina p { display:none; } } /* En el celular, ocho motos caben sin la descripción. */
+/* Misiones y regalo diario */
+#misiones { gap:clamp(8px, 3.4vh, 20px); }
+#misionesSaldo { margin-left:.5em; font-size:var(--texto); font-weight:700; }
+#regalos { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; width:100%; max-width:760px; }
+.centro .regalo { display:grid; justify-items:center; align-content:center; gap:3px; min-height:clamp(68px, 21vh, 110px); padding:4px 2px; border-radius:14px; background:rgba(255,255,255,.1); font-size:var(--texto); line-height:1.15; }
+.regalo small { font-size:var(--chico); font-weight:600; white-space:nowrap; }
+.regalo.cogido { opacity:.5; }
+.centro button.regalo { background:var(--verde); color:var(--negro); }
+#listaMisiones { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; width:100%; max-width:760px; }
+#listaMisiones article { display:flex; flex-direction:column; gap:8px; padding:10px; border-radius:14px; background:rgba(255,255,255,.1); }
+#listaMisiones p { flex:1; display:grid; place-items:center; font-size:var(--texto); font-weight:600; line-height:1.25; text-wrap:balance; }
+.avance { height:6px; border-radius:3px; background:#434c54; overflow:hidden; } .avance i { display:block; height:100%; background:var(--verde); }
+.centro #listaMisiones button { min-height:44px; padding:0 4px; font-size:var(--texto); }
+.centro #listaMisiones button:disabled { opacity:.8; background:none; }
+.centro #listaMisiones button.confirmar { background:var(--verde); color:var(--negro); }
 #btnArrancar.compra { font-size:var(--texto); line-height:1.15; }
 #cupos { display:flex; justify-content:center; gap:12px; width:100%; }
 #cupos .cupo { width:min(210px, 31%); padding:0 0 10px; overflow:hidden; display:grid; justify-items:center; gap:1px; line-height:1.25; }
@@ -156,7 +174,11 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 .tarjeta strong, .tarjeta small { white-space:nowrap; }
 .tarjeta strong { font-size:clamp(13px, 2.15vw, 29px); font-weight:800; line-height:1.1; }
 .tarjeta small { font-size:clamp(11px, 1.3vw, 15px); font-weight:500; line-height:1.3; }
-.tarjeta img { height:100%; min-height:0; max-width:100%; object-fit:contain; pointer-events:none; }
+.muneco { position:relative; width:100%; height:100%; min-height:0; pointer-events:none; }
+.muneco img, .muneco svg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; overflow:visible; stroke-linecap:butt; stroke:none; }
+.muneco.vestido { transform:scale(.93); transform-origin:50% 100%; } /* Para que el sombrero no tape el letrero. */
+.titila { animation:titila 1.6s infinite; }
+@keyframes titila { 50% { opacity:.35; } }
 /* El elegido queda a todo color; los demás, apagados. */
 .tarjeta::before { content:""; position:absolute; inset:0; z-index:1; background:var(--negro); opacity:0; transition:opacity .2s; }
 .tarjeta[aria-pressed=false]::before { opacity:.55; }
@@ -186,11 +208,11 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #pintarVista { display:grid; grid-template-columns:48px auto 48px; align-items:center; gap:6px; }
 #pintarVista .flecha { width:48px; min-height:64px; padding:9px; background:none; }
 #pintarDibujo { width:min(52vw, 520px); height:clamp(96px, 35vh, 320px); border-radius:14px; }
-#pestanas { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; padding:3px; border-radius:22px; background:rgba(255,255,255,.1); }
-#pestanas button { position:relative; min-height:32px; padding:0 clamp(8px, 1.8vw, 20px); border-radius:18px; background:none; font-size:var(--texto); }
+#pestanas { display:grid; grid-auto-flow:column; gap:2px; padding:3px; border-radius:22px; background:rgba(255,255,255,.1); }
+#pestanas button { position:relative; min-height:32px; padding:0 clamp(6px, 1.5vw, 20px); border-radius:18px; background:none; font-size:var(--texto); }
 #pestanas button::before { content:""; position:absolute; inset:-6px 0; }
 #pestanas button[aria-pressed=true] { background:#fff; color:var(--negro); }
-#pintar[data-pestana=mejoras] #pinturas, #pintar:not([data-pestana=mejoras]) #mejoras { display:none; }
+#pintar:is([data-pestana=mejoras], [data-pestana=equipo]) #pinturas, #pintar:not([data-pestana=mejoras], [data-pestana=equipo]) #mejoras { display:none; }
 #mejoras { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; width:min(560px, 86vw); }
 .centro #mejoras .mejora { display:grid; justify-items:center; gap:3px; min-height:0; padding:7px 6px; border-radius:14px; background:rgba(255,255,255,.12); font-size:var(--texto); line-height:1.15; }
 .mejora small { font-size:var(--chico); font-weight:500; white-space:nowrap; }
@@ -201,7 +223,7 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #notaRecords { font-size:var(--chico); font-weight:500; }
 #pinturas { display:flex; justify-content:center; gap:clamp(2px, 1vw, 12px); }
 #pinturas .pintura { width:clamp(52px, 8.6vw, 74px); min-height:0; padding:5px 0; display:grid; justify-items:center; gap:3px; background:none; border-radius:12px; }
-.pintura > i { width:clamp(28px, 9vh, 42px); aspect-ratio:1; border-radius:50%; border:2px solid rgba(255,255,255,.35); }
+.pintura > i { display:grid; place-items:center; font-style:normal; font-size:clamp(17px, 5.4vh, 25px); line-height:1; width:clamp(28px, 9vh, 42px); aspect-ratio:1; border-radius:50%; border:2px solid rgba(255,255,255,.35); }
 .pintura small { font-size:clamp(11px, 2.9vh, 13px); font-weight:600; white-space:nowrap; }
 #pinturas .pintura[aria-pressed=true] { background:rgba(255,255,255,.16); }
 .pintura[aria-pressed=true] > i { border-color:#fff; }

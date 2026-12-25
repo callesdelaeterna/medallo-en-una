@@ -40,7 +40,7 @@ const PERSONAJES = [
     cabeza(d) {
       const c = d.c;
       d.curva(CUELLO, "#1b1e23");
-      for (const [x, y, g] of [[118, 214, -1.9], [106, 158, -1.45], [130, 102, -.95], [182, 62, -.45], [242, 48, 0]]) { // Cresta
+      if (!this.sinGorra) for (const [x, y, g] of [[118, 214, -1.9], [106, 158, -1.45], [130, 102, -.95], [182, 62, -.45], [242, 48, 0]]) { // Cresta
         c.save(); c.translate(x, y); c.rotate(g); d.figura([[-28, 26], [0, -48], [28, 26]], "#f5a623"); d.figura([[4, 26], [0, -48], [28, 26]], "#d9861a"); c.restore();
       }
       d.curva("M104 210 Q88 60 234 52 Q332 56 350 146 L372 196 Q384 214 376 250 Q366 312 296 318 L176 314 Q112 296 104 210 Z", "#9CC634");
@@ -75,8 +75,11 @@ const PERSONAJES = [
       caraBase(d, { piel: "#d8a47c", sombra: "#b8815a", oreja: "#c48f68", ceja: "#3a2114", sonrie: true });
       d.curva("M190 250 L208 228 Q220 268 252 266 Q276 262 300 262 Q330 268 354 250 Q352 294 300 308 Q240 314 188 300 Z", "#7d5539"); d.trazoLinea("M298 222 Q322 208 350 210", "#4a2c1c", 10); // Barba y bigote
       d.curva("M184 176 L190 232 L210 214 L232 150 Z", "#4a2c1c");
+      if (this.sinGorra) d.curva("M170 214 Q136 66 236 56 Q314 60 312 140 Q250 134 226 170 Q212 206 170 214 Z", "#4a2c1c"); // Con otra cosa en la cabeza (pintas.js)
+      else {
       d.curva("M160 172 Q140 66 236 52 Q314 56 316 138 Q250 128 160 172 Z", "#9CC634"); d.curva("M160 172 Q250 128 316 138 L318 154 Q250 146 166 190 Z", "#7da428"); // Gorra hacia atrás
       d.curva("M170 148 Q118 160 92 208 Q124 212 176 188 Z", "#7da428"); d.trazoLinea("M236 54 Q206 92 208 148", "#7da428", 6); d.circulo(236, 52, 9, "#7da428");
+      }
       d.linea([[222, 172], [262, 164]], "#1b1e23", 10); d.curva("M256 154 L338 152 Q342 198 304 200 Q264 200 256 154 Z", "#1b1e23"); d.curva("M270 162 L292 161 L280 186 Q270 176 270 162 Z", "rgba(255,255,255,.3)");
     },
   },

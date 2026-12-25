@@ -115,13 +115,13 @@ class Dibujo {
   // Dibujo quieto de la moto en un ángulo, para "Cómo se juega" y la selección (sola: sin piloto).
   miniatura(lienzo, grados, moto, sola, oculta, garaje) {
     const guardado = [this.c, this.inclinacion, this.viento, this.jalon], dpr = Math.min(devicePixelRatio || 1, 2);
-    const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = sola ? Math.min(ancho / 2.5, alto / 1.8) : Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
+    const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = sola ? Math.min(ancho / 2.5, alto / 1.8) : garaje ? Math.min(ancho / 2.9, alto / 3) : Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr; this.c = c;
     const fondo = () => { c.fillStyle = oculta ? "#434c54" : "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height); };
     if (garaje) { c.setTransform(dpr, 0, 0, dpr, 0, 0); Lujos.garaje(c, ancho, alto, alto - 8 - .04 * e); c.setTransform(1, 0, 0, 1, 0, 0); } else if (!oculta) fondo();
     c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8) * dpr);
-    if (!sola) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
-    this.viento = this.jalon = 0;
+    if (!sola && !garaje) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
+    this.viento = garaje && !sola ? .3 : 0; this.jalon = 0;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
     const x = ancho / e / 2 - (a > .1 ? .35 : dx / 2), tr = { x, y: r + Math.max(0, -dy), a: .3 }, de = { x: x + dx, y: tr.y + dy, a: .9 }, ch = { x, y: tr.y, a };
     const neon = garaje && Lujos.de("neon"), humo = garaje && Lujos.de("humo"), t = performance.now() / 1000;
@@ -342,13 +342,16 @@ class Dibujo {
     // Las medidas de cada cabeza vienen de juego-3-partida.png. El punto (275,378) es la base del cuello.
     c.save(); c.translate(hombro[0], hombro[1]); c.rotate(giroCabeza); c.scale(1 / CABEZA_PX, -1 / CABEZA_PX); c.translate(-275, -378);
     p.cabeza(this, this.viento, this.tiempo); if (this.beso) Premios.labios(this, 262, 236, 1.5, -.35); c.restore();
+    // Lo que va encima de la pinta: ruana, bombillitos o cola (pintas.js)
+    const encima = () => p.encima?.(this, { k, entre, hombro, cadera, codo, mano, giro: Math.atan2(ty, tx) + Math.PI / 2 });
     // Brazo, puño y guante
-    if (foto) { this.tomarFoto(foto, hombro, mano, enBolso, giroCabeza, p); return; }
+    if (foto) { this.tomarFoto(foto, hombro, mano, enBolso, giroCabeza, p); encima(); return; }
     this.linea([hombro, codo, mano], p.antebrazo, p.antebrazo === p.brazo ? .14 : .11);
     if (p.antebrazo !== p.brazo) { this.linea([hombro, entre(hombro, codo, .8)], COLOR.sombraBlanco, .2); this.linea([hombro, entre(hombro, codo, .76)], p.brazo, .17); }
     else if (p.brazo === p.torso) this.linea([entre(hombro, codo, .15), codo], p.brillo, .025); // Para que el brazo no se pierda en el torso.
     cruza(codo, mano, .72, .075, p.puno, .045);
     this.circulo(mano[0], mano[1], .085, p.guante);
+    encima();
   }
 
   // Suelta una mano, saca la cámara del bolso, dispara y la guarda.
