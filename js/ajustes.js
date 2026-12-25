@@ -49,7 +49,7 @@ const AJUSTES = {
 
 const MOTOS = {
   la450: {
-    nombre: "La 450",
+    nombre: "YZenia",
     descripcion: "Motocross: una chimba, pero se voltea fácil",
     barras: { velocidad: 76, fuerza: 95, peso: 30, dificultad: 60 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 110,            // Kilos, sin piloto.
@@ -81,7 +81,7 @@ const MOTOS = {
   },
 
   laGigante: {
-    nombre: "La Gigante",
+    nombre: "La Mildo",
     descripcion: "Doble propósito: pesada, sube suavecito",
     barras: { velocidad: 95, fuerza: 80, peso: 95, dificultad: 70 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 231,            // Kilos, sin piloto.
@@ -145,7 +145,7 @@ const MOTOS = {
   },
 
   la175: {
-    nombre: "La 175",
+    nombre: "La Mocha",
     descripcion: "Enduro clásica: liviana y brincona",
     barras: { velocidad: 70, fuerza: 68, peso: 27, dificultad: 50 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 105,            // Kilos, sin piloto.
@@ -177,7 +177,7 @@ const MOTOS = {
   },
 
   laAutomatica: {
-    nombre: "La Automática",
+    nombre: "La del Pueblo",
     descripcion: "Scooter: relajada, le da pereza levantar",
     barras: { velocidad: 63, fuerza: 45, peso: 42, dificultad: 75 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 128,            // Kilos, sin piloto.

@@ -35,6 +35,13 @@ h2 { font-size:30px; font-weight:800; }
 #mensaje { position:fixed; top:calc(var(--arr) + 80px); left:50%; transform:translateX(-50%); background:#fff; border-radius:12px; padding:8px 16px; font-weight:800; font-size:16px; white-space:nowrap; opacity:0; transition:opacity .2s; pointer-events:none; }
 #mensaje.ver { opacity:1; }
 #botones { position:fixed; top:var(--arr); right:var(--der); display:flex; gap:10px; }
+/* Sonido: siempre en la esquina; en la partida, al lado de Reiniciar. */
+#btnSonido { position:fixed; top:var(--arr); right:var(--der); z-index:6; }
+#btnSonido .equis, #btnSonido[aria-pressed=true] .ondas { display:none; }
+#btnSonido[aria-pressed=true] .equis { display:inline; }
+#btnSonido .parlante { fill:currentColor; }
+[data-pantalla=jugando] #btnSonido { right:calc(var(--der) + 116px); }
+[data-pantalla=elegir] #btnSonido { display:none; }
 #pista { position:fixed; bottom:calc(var(--aba) + 14px); left:calc(var(--izq) + 126px); right:calc(var(--der) + 126px); text-align:center; color:#fff; font-size:17px; font-weight:700; pointer-events:none; }
 .pedal { position:fixed; bottom:var(--aba); width:112px; height:78px; border-radius:18px; border:3px solid rgba(255,255,255,.7); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; font-size:15px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(27,30,35,.6); touch-action:none; cursor:pointer; }
 .pedal.pisado { transform:translateY(3px) scale(.97); }
@@ -126,3 +133,5 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 @media (orientation:portrait) and (pointer:coarse) { #girar { display:flex; } }
 @media (max-width:640px) { .pedal { width:100px; height:72px; } #pista { left:calc(var(--izq) + 112px); right:calc(var(--der) + 112px); font-size:14px; } #trucos p { font-size:12px; padding:2px 6px 0; } }
 @media (max-width:640px) { .tarjeta em { font-size:0; padding:3px 8px; } .tarjeta em::before { content:"✓"; font-size:14px; } }
+
+@media (max-width:760px) { [data-pantalla=ayuda] #btnSonido { display:none; } [data-pantalla=jugando] #btnSonido { right:var(--der); top:calc(var(--arr) + 56px); } }

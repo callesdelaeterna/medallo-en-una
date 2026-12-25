@@ -147,7 +147,7 @@ class Dibujo {
     c.restore();
   }
 
-  /* ---------- La 450 ---------- */
+  /* ---------- YZenia ---------- */
   la450(tx, ty, dx, dy) {
     const c = this.c, V = COLOR.verde, VO = COLOR.verdeOscuro, N = COLOR.negro, M = COLOR.metal, G = COLOR.gris;
     // Exhosto, tubo del chasis y motor

@@ -1,19 +1,19 @@
-/* MOTOS: los dibujos de La Gigante y La Cien, calcados de referencias/juego-5-motos.png,
-   y los de La 175 y La Automática, hechos mirando fotos. Todas sin marcas ni logos.
-   (La 450 está en dibujo.js.) ESTILO_MOTOS dice dónde quedan los ejes del dibujo,
+/* MOTOS: los dibujos de La Mildo y La Cien, calcados de referencias/juego-5-motos.png,
+   y los de La Mocha y La del Pueblo, hechos mirando fotos. Todas sin marcas ni logos.
+   (YZenia está en dibujo.js.) ESTILO_MOTOS dice dónde quedan los ejes del dibujo,
    cómo son las llantas y dónde se sienta y se agarra el piloto (en metros desde el eje trasero). */
 
 const ESTILO_MOTOS = {
-  "La 450":     { eje: [300, 664], px: 904 / 1.475, tacos: true,  aro: "#d2d9dc", cadera: [.30, .87], mano: [.88, 1.0], pie: [.60, .13] },
-  "La Gigante": { eje: [297, 804], px: 966 / 1.575, tacos: true,  aro: "#c79a3a", cadera: [.38, .74], mano: [.88, 1.03], pie: [.55, .10] },
+  "YZenia":     { eje: [300, 664], px: 904 / 1.475, tacos: true,  aro: "#d2d9dc", cadera: [.30, .87], mano: [.88, 1.0], pie: [.60, .13] },
+  "La Mildo": { eje: [297, 804], px: 966 / 1.575, tacos: true,  aro: "#c79a3a", cadera: [.38, .74], mano: [.88, 1.03], pie: [.55, .10] },
   "La Cien":    { eje: [299, 753], px: 865 / 1.235, tacos: false, aro: "#d2d9dc", cadera: [.24, .74], mano: [.75, .82], pie: [.50, .07] },
-  "La 175":     { eje: [300, 664], px: 900 / 1.36,  tacos: true,  aro: "#d2d9dc", cadera: [.30, .72], mano: [.70, .76], pie: [.50, .02] },
-  "La Automática": { eje: [300, 700], px: 900 / 1.34, tacos: false, aspas: true, aro: "#2b3036", cadera: [.24, .62], mano: [.80, .78], pie: [.68, .03] },
+  "La Mocha":     { eje: [300, 664], px: 900 / 1.36,  tacos: true,  aro: "#d2d9dc", cadera: [.30, .72], mano: [.70, .76], pie: [.50, .02] },
+  "La del Pueblo": { eje: [300, 700], px: 900 / 1.34, tacos: false, aspas: true, aro: "#2b3036", cadera: [.24, .62], mano: [.80, .78], pie: [.68, .03] },
 };
 
 // d: el Dibujo. (tx,ty) y (dx,dy): centros de las llantas en las medidas de la imagen.
 const DIBUJO_MOTOS = {
-  "La Gigante"(d, tx, ty, dx, dy) {
+  "La Mildo"(d, tx, ty, dx, dy) {
     const { negro: N, metal: M, gris: G, motor, oscuro: O, azul: A, metalSombra: MS } = COLOR, AO = "#007392", ORO = "#c79a3a", c = d.c;
     // Brazo trasero y cadena
     d.figura([[tx - 4, ty - 34], [tx + 120, ty - 72], [570, 668], [606, 684], [606, 768], [tx + 6, ty + 32]], G);
@@ -42,7 +42,7 @@ const DIBUJO_MOTOS = {
     d.linea([[58, 516], [340, 526]], O, 9); d.figura([[169, 498], [224, 498], [224, 538], [169, 538]], N); d.figura([[15, 424], [58, 424], [67, 455], [22, 455]], "#e6372e");
     // Tanque
     d.curva("M634 462 Q640 320 775 277 Q850 268 935 292 L960 480 L925 545 L690 512 Z", "#fff");
-    d.figura([[641, 437], [808, 461], [910, 510], [898, 558], [750, 527], [686, 505], [689, 490]], A); d.numero(745, 377, 50, "1100");
+    d.figura([[641, 437], [808, 461], [910, 510], [898, 558], [750, 527], [686, 505], [689, 490]], A); d.numero(745, 377, 50, "1250");
     // Guardabarro alto, vidrio y carenado
     d.curva("M1095 372 Q1230 385 1308 460 Q1200 440 1095 448 Z", A); d.curva("M1095 432 Q1200 428 1283 440 L1308 460 Q1200 440 1095 448 Z", AO);
     d.curva("M965 65 Q990 40 1022 48 L1088 222 L990 235 Z", "rgba(226,246,252,.7)"); d.trazoLinea("M975 53 Q1000 35 1023 50 L1088 222", "#fff", 8);
@@ -96,7 +96,7 @@ const DIBUJO_MOTOS = {
   },
 
   // Enduro clásica de dos tiempos: tanque anguloso rojo, asiento largo, guardabarros blancos altos y mofle arriba.
-  "La 175"(d, tx, ty, dx, dy) {
+  "La Mocha"(d, tx, ty, dx, dy) {
     const { negro: N, metal: M, gris: G, oscuro: O, metalSombra: MS } = COLOR, R = "#d8322b", RO = "#a8231f", c = d.c;
     // Guardabarro de atrás, stop y mofle alto
     d.curva("M280 322 Q160 340 58 392 L84 436 Q170 408 262 404 Z", "#fff"); d.curva("M72 414 L84 436 Q170 408 262 404 L262 388 Q160 392 72 414 Z", COLOR.sombraBlanco);
@@ -134,7 +134,7 @@ const DIBUJO_MOTOS = {
   },
 
   // Scooter moderna: cuerpo blanco y gris, vidrio oscuro, asiento de dos niveles y llantas pequeñas de aspas.
-  "La Automática"(d, tx, ty, dx, dy) {
+  "La del Pueblo"(d, tx, ty, dx, dy) {
     const { negro: N, metal: M, oscuro: O } = COLOR, B = "#fbfbf9", BS = "#cfd3d6", GR = "#74797d", GO = "#5a5f63", c = d.c;
     // Portaplaca, motor, amortiguador y mofle
     d.figura([[130, 440], [300, 470], [200, 560], [96, 672], [50, 662]], "#2b3036"); d.figura([[44, 600], [84, 600], [80, 630], [40, 630]], "#e6372e");

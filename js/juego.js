@@ -63,6 +63,7 @@ for (const id of IDS) lista(MOTOS[id]).forEach(([g, k], i) => {
 const sim = new Simulacion(planck, AJUSTES, m);
 const dibujo = new Dibujo($("lienzo"));
 const enemigos = new Enemigos(AJUSTES);
+const sonido = new Sonido(leer("silencio", false));
 
 let LISTA, entradas;
 function armarSliders() {
@@ -120,6 +121,7 @@ addEventListener("keydown", e => {
   const tecla = e.key.toLowerCase();
   if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
   else if (e.repeat) return;
+  else if (tecla === "m") cambiarSonido();
   else if (tecla === "r" && ["jugando", "pausa", "fin"].includes(pantalla)) reiniciar();
   else if (tecla === "p" || tecla === "escape") {
     if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "elegir" || pantalla === "instalar") alMenu();
@@ -142,7 +144,7 @@ function reiniciar() {
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante;
   // Lo mejor de esta partida.
   partida = { rueda: 0, stoppie: 0, nuevoRueda: false, nuevoStoppie: false, caida: 0, stoppieActual: null };
-  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar();
+  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); sonido.nueva();
   mostrar("jugando");
 }
 function pausar() { if (pantalla === "jugando" && !sim.caido) mostrar("pausa"); }
@@ -176,6 +178,7 @@ function animar() {
 }
 
 function terminar() {
+  sonido.final(partida.nuevoRueda || partida.nuevoStoppie);
   contarPartida();
   guardarRueda();
   const nuevo = partida.nuevoRueda || partida.nuevoStoppie;
@@ -230,6 +233,15 @@ $("motoDespues").onclick = () => cambiarMoto(1);
 $("btnArrancar").onclick = reiniciar;
 addEventListener("resize", () => { if (pantalla === "elegir") verEleccion(); });
 document.fonts?.ready.then(() => { if (pantalla === "elegir") verEleccion(); });
+
+/* ---------- SONIDO ---------- */
+function verSonido() { $("btnSonido").setAttribute("aria-pressed", sonido.callado); }
+function cambiarSonido() { sonido.callar(!sonido.callado); guardar("silencio", sonido.callado); verSonido(); sonido.tic(); }
+$("btnSonido").onclick = cambiarSonido; verSonido();
+// Cualquier toque lo despierta: el iPhone no deja sonar antes, y a veces lo apaga (una llamada, por ejemplo).
+for (const ev of ["pointerup", "touchend", "click", "keydown"]) addEventListener(ev, () => sonido.despertar(), true);
+addEventListener("click", e => { if (e.target.closest("button:not(#btnSonido)")) sonido.tic(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) sonido.dormir(); });
 
 /* ---------- BOTONES ---------- */
 $("btnJugar").onclick = $("btnCambiar").onclick = elegir;
@@ -330,6 +342,7 @@ function ciclo(ahora) {
     if (graba) $("recTiempo").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     rayas("gas", sim.gas); rayas("freno", sim.freno);
   }
+  sonido.cuadro(dt, sim, enemigos, pantalla === "jugando" && !vertical.matches, MOTO, m);
   requestAnimationFrame(ciclo);
 }
 ponerMoto(); verEleccion(); verRecords(); mostrar("menu"); dibujo.ancla = dibujo.meta;
