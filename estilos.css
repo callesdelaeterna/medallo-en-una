@@ -143,6 +143,7 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #pausa { padding-bottom:calc(var(--aba) + 56px); gap:10px; }
 #pausa .grande, .fila { width:min(360px, 100%); }
 .fila { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#btnAjustes[hidden] + .alMenu { grid-column:1 / 3; } /* Sin "Ajustar física", este ocupa toda la fila. */
 .trio { display:grid; grid-template-columns:150px auto 150px; gap:12px; align-items:center; }
 .trio button { min-height:52px; }
 .logoFin { height:clamp(58px, 20vh, 140px); padding:6px 10px; background:#fff; border-radius:12px; }

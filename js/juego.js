@@ -61,12 +61,16 @@ const lista = m => [
   [m, "velocidadMaxima", "Velocidad máxima", 10, 40, 1],
 ];
 // Se recuerda lo movido en cada moto. Si luego cambia ajustes.js, manda ajustes.js.
+// Modo creador: solo ahí sale "Ajustar física" y valen los sliders movidos. Los demás juegan con los valores de ajustes.js.
+const creador = leer("creador", false) === true;
+$("btnAjustes").hidden = !creador;
 const movidos = leer("sliders", {});
 const clave = (id, g, k) => g === AJUSTES || id === "la450" ? k : id + "." + k;
 const ORIGINALES = {};
 for (const id of IDS) ORIGINALES[id] = lista(MOTOS[id]).map(([g, k]) => g[k]);
 for (const id of IDS) lista(MOTOS[id]).forEach(([g, k], i) => {
   const c = clave(id, g, k);
+  if (!creador) return; // Lo movido no se borra: vuelve al entrar al modo creador.
   if (movidos[c]?.original === ORIGINALES[id][i]) g[k] = movidos[c].valor; else delete movidos[c];
 });
 
@@ -264,6 +268,14 @@ addEventListener("click", e => { if (e.target.closest("button:not(#btnSonido)"))
 document.addEventListener("visibilitychange", () => { if (document.hidden) sonido.dormir(); });
 
 /* ---------- BOTONES ---------- */
+// Se entra y se sale del modo creador con siete toques seguidos en el logo del menú.
+let toques = 0, ultimoToque = 0;
+$("logo").onclick = () => {
+  const t = performance.now(); toques = t - ultimoToque < 700 ? toques + 1 : 1; ultimoToque = t;
+  if (toques !== 7) return;
+  guardar("creador", !creador); $("recordsMenu").textContent = creador ? "Modo creador apagado" : "Modo creador prendido";
+  setTimeout(() => location.reload(), 1200);
+};
 $("btnJugar").onclick = $("btnCambiar").onclick = elegir;
 $("btnReiniciar2").onclick = reiniciar;
 $("btnPausa").onclick = pausar;
