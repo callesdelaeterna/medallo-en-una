@@ -54,6 +54,9 @@ class Dibujo {
     const altura = x => sim.loma(x), camara = (altura(ch.x) + altura(ch.x + 3)) / 2;
     const piso = this.alto * .735, izquierda = ch.x - this.ancho * this.ancla / e;
 
+    // Medallo Neón: anochece en un momentico y dura hasta que se acabe la partida.
+    const E = this.escenario; if (enemigos?.noche) { E.noche = Math.min(1, E.noche + dt / 1.4); E.desdeNoche += dt; } else E.noche = E.desdeNoche = 0;
+    const noche = E.noche;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.escenario.fondo(c, izquierda, e, piso, this.tiempo, altura, camara, sim);
 
@@ -67,11 +70,15 @@ class Dibujo {
     c.setTransform(this.dpr * e, 0, 0, -this.dpr * e, -izquierda * e * this.dpr, (piso + camara * e) * this.dpr);
     const desde = Math.min(tr.x, de.x), hasta = Math.max(tr.x, de.x);
     c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, altura((desde + hasta) / 2) - .03, (hasta - desde) / 2 + .32, .075, Math.atan2(altura(hasta + .1) - altura(desde), hasta + .1 - desde), 0, 7); c.fill();
+    if (noche) Noche.debajo(this, sim, noche, tr, de);
     enemigos?.dibujarAtras(this, sim, enX);
     this.polvo(sim, tr, dt);
     this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
     this.moto(ch, tr, de, sim.m);
+    if (noche) Noche.moto(this, sim, noche, ch, tr, de);
+    this.beso = enemigos?.besado; // La marca de los labios queda en el cachete hasta que se acabe la partida.
     if (sim.caido || enemigos?.robada) this.pilotoCaido(botado, sim); else this.piloto(ch, sim, dt);
+    this.beso = false;
     enemigos?.dibujarAdelante(this, sim, enX);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     enemigos?.pantalla(c, this.ancho, this.alto, sim, this.tiempo);
@@ -228,6 +235,8 @@ class Dibujo {
     // Los brazos no se estiran más de lo que miden.
     const lx = hombro[0] - mano[0], ly = hombro[1] - mano[1], largo = Math.hypot(lx, ly);
     if (largo > .67) { hombro[0] = mano[0] + lx * .67 / largo; hombro[1] = mano[1] + ly * .67 / largo; }
+    const cs = Math.cos(ch.a), sn = Math.sin(ch.a);
+    this.cabezaMundo = [ch.x + hombro[0] * cs - hombro[1] * sn + .06, ch.y + hombro[0] * sn + hombro[1] * cs + .24]; // El cachete, para el beso.
     this.cuerpo(cadera, hombro, pie, mano, -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4)), 0);
     c.restore();
   }
@@ -268,7 +277,7 @@ class Dibujo {
     }
     // Las medidas de cada cabeza vienen de juego-3-partida.png. El punto (275,378) es la base del cuello.
     c.save(); c.translate(hombro[0], hombro[1]); c.rotate(giroCabeza); c.scale(1 / CABEZA_PX, -1 / CABEZA_PX); c.translate(-275, -378);
-    p.cabeza(this, this.viento, this.tiempo); c.restore();
+    p.cabeza(this, this.viento, this.tiempo); if (this.beso) Premios.labios(this, 262, 236, 1.5, -.35); c.restore();
     // Brazo, puño y guante
     this.linea([hombro, codo, mano], p.antebrazo, p.antebrazo === p.brazo ? .14 : .11);
     if (p.antebrazo !== p.brazo) { this.linea([hombro, entre(hombro, codo, .8)], COLOR.sombraBlanco, .2); this.linea([hombro, entre(hombro, codo, .76)], p.brazo, .17); }

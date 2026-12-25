@@ -30,6 +30,10 @@ const AJUSTES = {
   agarreCharco: 0.65,     // Agarre que queda en la aguapanela. 1 = normal, más bajo = patina más.
   resbalonDura: 1.3,      // Segundos que dura el resbalón.
 
+  // --- PREMIOS ---
+  premioBeso: 50,         // Segundos seguidos en una rueda para que salga la admiradora de la moto roja.
+  premioNoche: 60,        // Segundos seguidos en una rueda para que se prenda Medallo Neón.
+
   // --- PEDALES ---
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
 

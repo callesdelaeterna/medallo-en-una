@@ -43,6 +43,8 @@ const lista = m => [
   [AJUSTES, "suspensionFreno", "Suspensión: calma rebote", .1, 1, .05],
   [AJUSTES, "agarre", "Agarre", .4, 2, .05],
   [AJUSTES, "enemigos", "Enemigos: 1 = salen, 0 = no", 0, 1, 1],
+  [AJUSTES, "premioBeso", "Premio del beso: segundos", 3, 90, 1],
+  [AJUSTES, "premioNoche", "Premio de la noche: segundos", 3, 120, 1],
   [AJUSTES, "ladronPaciencia", "Ladrón: paciencia", .5, 4, .1],
   [AJUSTES, "ladronJalon", "Ladrón: fuerza del jalón", 0, 8, .5],
   [AJUSTES, "patrullaPaciencia", "Patrulla: paciencia", .8, 4, .1],
@@ -169,7 +171,7 @@ const GRITOS = [[3, "¡Eso, parce!"], [6, "¡Qué chimba!"], [10, "¡Puro Bike L
 let ultimoGrito = 0, antesX = 0;
 function animar() {
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
-  const callado = enemigos.tipo === "patrulla" || enemigos.ladron; // Ahí los que gritan son ellos.
+  const callado = ["patrulla", "ladron", "beso"].includes(enemigos.tipo); // Ahí los que gritan son ellos.
   if (s < ultimoGrito) ultimoGrito = 0;
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
   // Pasó un policía acostado sin bajar la rueda.
@@ -187,7 +189,7 @@ function terminar() {
   $("finTitulo").className = nuevo ? "nuevo" : "";
   $("finNumero").textContent = uno(partida.rueda) + " s";
   $("finTexto").textContent = `en una rueda. Récord: ${uno(record.rueda)} s` + (partida.stoppie ? `. Mejor stoppie: ${Math.round(partida.stoppie)} m` : "")
-    + (enemigos.volados + enemigos.salvadas ? ". Escapes: " + [enemigos.volados && enemigos.volados + " de los tombos", enemigos.salvadas && enemigos.salvadas + " del ladrón"].filter(Boolean).join(" y ") : "");
+    + (enemigos.volados + enemigos.salvadas ? ". Escapes: " + [enemigos.volados && enemigos.volados + " de los tombos", enemigos.salvadas && enemigos.salvadas + " del ladrón"].filter(Boolean).join(" y ") : "") + (enemigos.besado ? ". Con beso 💋" : "") + (enemigos.noche ? ". Medallo Neón 🌃" : "");
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
 }

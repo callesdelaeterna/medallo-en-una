@@ -165,8 +165,9 @@ class Sonido {
     v.charcos = sim.charcos.length; v.pisados = pisados;
 
     // Los que persiguen: su motico y la sirena suenan más duro entre más cerca.
-    const sigue = tipo === "patrulla" || e.ladron, lejos = sigue ? entre(1.25 - (e.distancia + (e.robo || 0)) / 12, 0, 1) : 0;
-    this.otra.poner(sigue ? (e.seVa ? Math.max(0, .5 - e.seVa * .4) : .62 + .06 * Math.sin(e.t * 5)) : .3, sigue ? .5 : 0, VOLUMEN.otraMoto * lejos * chasis);
+    const ella = tipo === "beso" ? e.admiradora : null, sigue = tipo === "patrulla" || e.ladron || !!ella;
+    const lejos = ella ? entre(1.2 - Math.abs(ella.x) / 11, 0, .7) : sigue ? entre(1.25 - (e.distancia + (e.robo || 0)) / 12, 0, 1) : 0;
+    this.otra.poner(sigue ? (ella ? .5 + ella.rueda : e.seVa ? Math.max(0, .5 - e.seVa * .4) : .62 + .06 * Math.sin(e.t * 5)) : .3, sigue ? .5 : 0, VOLUMEN.otraMoto * lejos * chasis);
     this.sirena.frequency.setValueAtTime(e.t % .8 < .4 ? 830 : 1110, this.ctx.currentTime);
     ir(this.sirenaVol.gain, tipo === "patrulla" && !e.detenido ? VOLUMEN.sirena * lejos * (e.seVa ? Math.max(0, 1 - e.seVa) : 1) : 0);
     ir(this.lazo.g, e.ladron && !e.lazo && !e.seVa && !e.detenido ? .3 * lejos * (.35 + .65 * Math.max(0, Math.sin(e.t * 9))) : 0, .02);
@@ -175,6 +176,12 @@ class Sonido {
     if (e.lazo > AMAGA && v.lazo <= AMAGA) { this.soplo(.7, .07, 3800, 1500, .8); this.nota(.35, .4, 150, 330, "sawtooth", 0, 1200); } // ¡Tas! Se templa
     if (e.seVa && !v.seVa) { for (let i = 0; i < 4; i++) this.soplo(.5, .1, 600, 150, .7, i * .19); this.campanas([659, 784, 1047], .1, .25); }
     if (e.detenido && !v.detenido) { if (e.ladron) this.trombon(); else this.silbato(); }
+    if (e.noche && !v.noche) { this.campanas([262, 392, 523, 659, 784, 1047], .1); for (let i = 0; i < 9; i++) { this.soplo(.12, .4, 700, 2600, 3, i * .55); this.nota(.4, .3, 130, 45, "sine", .5 + i * .55); this.soplo(.3, .5, 1900, 350, .6, .5 + i * .55); } } // Pólvora
+    v.noche = e.noche;
+    if (ella && v.tipo !== "beso") this.campanas([392, 494, 587, 740], .14);
+    if (e.vuelo > 0 && !(v.vuelo > 0)) { this.soplo(.5, .05, 1800, 3200, 2); this.nota(.4, .09, 620, 1500, "sine", .03); } // ¡Mua!
+    if (e.besado && !v.besado) this.campanas([784, 988, 1175, 1568, 1976], .07);
+    v.vuelo = e.vuelo; v.besado = e.besado;
     v.tipo = tipo; v.lazo = e.lazo; v.seVa = e.seVa; v.detenido = e.detenido;
   }
 }

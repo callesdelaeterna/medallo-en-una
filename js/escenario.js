@@ -10,18 +10,25 @@ const AVISO = 24; // Metros antes del reductor donde va la señal.
 
 class Escenario {
   constructor() {
+    this.noche = 0; this.desdeNoche = 0; // noche: 0 = de día, 1 = Medallo Neón. desdeNoche: segundos desde que anocheció.
     this.logo = new Image(); this.logo.onload = () => this.rehacer(); this.logo.src = "marca/logo.png";
     document.fonts?.load("800 26px Lexend").then(() => this.rehacer());
   }
 
   medir(ancho, alto, dpr) { this.ancho = ancho; this.alto = alto; this.dpr = dpr; this.u = alto / 1080; this.rehacer(); }
-  rehacer() { if (this.alto) { this.casas = this.tira(TIRA_CASAS, 480, c => this.dibujarCasas(c)); this.tiendas = this.tira(TIRA_TIENDAS, 360, c => this.dibujarTiendas(c)); } }
+  rehacer() { if (this.alto) { this.casas = [false, true].map(n => this.tira(TIRA_CASAS, 480, c => this.dibujarCasas(c, n))); this.tiendas = [false, true].map(n => this.tira(TIRA_TIENDAS, 360, c => this.dibujarTiendas(c, n))); } }
 
   tira(ancho, alto, dibujar) {
     const z = Math.min(this.u * this.dpr, 4096 / ancho), lienzo = document.createElement("canvas");
     lienzo.width = Math.round(ancho * z); lienzo.height = Math.ceil(alto * z);
     const c = lienzo.getContext("2d"); c.scale(lienzo.width / ancho, z); dibujar(c);
     return { lienzo, ancho, alto };
+  }
+
+  // Pinta la tira de día, la de noche, o las dos mezcladas mientras anochece.
+  mezclar(c, tiras, pintar) {
+    const n = this.noche; if (n < 1) pintar(tiras[0]);
+    if (n > 0) { c.globalAlpha = n; pintar(tiras[1]); c.globalAlpha = 1; }
   }
 
   // Repite una tira a lo ancho. x: cuánto se ha corrido. y: dónde va su borde de abajo.
@@ -32,8 +39,8 @@ class Escenario {
 
   // Las tiendas siguen la calle, escalonadas como en una loma de verdad.
   // baja(p): cuántos pixeles baja (o sube, si es negativo) la calle en el punto p de la pantalla.
-  tiendasEnLoma(c, x, y, baja) {
-    const { lienzo, ancho, alto } = this.tiendas, u = this.u, w = ancho * u, h = alto * u, z = lienzo.width / ancho;
+  tiendasEnLoma(c, tira, x, y, baja) {
+    const { lienzo, ancho, alto } = tira, u = this.u, w = ancho * u, h = alto * u, z = lienzo.width / ancho;
     for (let p = -(((x % w) + w) % w); p < this.ancho; p += w) {
       if ([0, .25, .5, .75, 1].every(f => Math.abs(baja(p + w * f)) < .01)) { c.drawImage(lienzo, p, y - h, w + .5, h); continue; }
       for (let i = 1; i < CORTES.length; i++) {
@@ -52,24 +59,26 @@ class Escenario {
     cielo.addColorStop(0, "#0093B5"); cielo.addColorStop(1, "#4db5d0");
     c.fillStyle = cielo; c.fillRect(0, 0, ancho, alto);
 
-    this.nubes(c, corrido * .03 + tiempo * 4 * u);
+    const n = this.noche, q = color => Noche.tinte(color, n);
+    if (n) Noche.cielo(c, this, n, tiempo, this.desdeNoche);
+    c.globalAlpha = 1 - n * .8; this.nubes(c, corrido * .03 + tiempo * 4 * u); c.globalAlpha = 1;
     // Montañas lejanas
-    c.fillStyle = "#5ba58d"; c.beginPath(); c.moveTo(0, piso);
-    for (let p = 0; p <= ancho + 10; p += 10) { const q = (p + corrido * .05) / u; c.lineTo(p, (345 + 48 * Math.sin(q / 190) + 28 * Math.sin(q / 83 + 1)) * u); }
+    c.fillStyle = q("#5ba58d"); c.beginPath(); c.moveTo(0, piso);
+    for (let p = 0; p <= ancho + 10; p += 10) { const v = (p + corrido * .05) / u; c.lineTo(p, (345 + 48 * Math.sin(v / 190) + 28 * Math.sin(v / 83 + 1)) * u); }
     c.lineTo(ancho + 10, piso); c.fill();
     this.coltejer(c, corrido * .1);
     this.metrocable(c, corrido * .12, tiempo);
 
     const base = piso - 58 * u; // Donde la acera toca las tiendas.
     const baja = p => (camara - altura(x + p / e)) * e, lejos = camara * e * .15; // Lo lejano se mueve menos.
-    c.fillStyle = "#4c8b3c"; c.fillRect(0, base - 40 * u, ancho, alto - base + 40 * u);
-    this.repetir(c, this.casas, corrido * .2, base + 6 * u + lejos);
-    this.tiendasEnLoma(c, corrido, base + 1, baja);
+    c.fillStyle = q("#4c8b3c"); c.fillRect(0, base - 40 * u, ancho, alto - base + 40 * u);
+    this.mezclar(c, this.casas, tira => this.repetir(c, tira, corrido * .2, base + 6 * u + lejos));
+    this.mezclar(c, this.tiendas, tira => this.tiendasEnLoma(c, tira, corrido, base + 1, baja));
 
     // Acera, calle y tierra
     const calle = []; for (let p = 0; p < ancho + 12; p += 12) calle.push([p, baja(p)]);
     const franja = (color, desde, hasta) => {
-      c.fillStyle = color; c.beginPath();
+      c.fillStyle = q(color); c.beginPath();
       for (const [p, y] of calle) c.lineTo(p, desde + y);
       if (hasta === alto) { c.lineTo(ancho + 12, alto); c.lineTo(0, alto); } else for (let i = calle.length - 1; i >= 0; i--) c.lineTo(calle[i][0], hasta + calle[i][1]);
       c.fill();
@@ -78,11 +87,12 @@ class Escenario {
     franja("#3d4246", base + 26 * u, piso + 72 * u);
     franja("#4b3a33", piso + 72 * u, piso + 92 * u);
     franja("#635346", piso + 91 * u, alto);
-    c.fillStyle = "#e6e6e4";
+    if (n) Noche.reflejos(c, this, n, corrido, base, baja);
+    c.fillStyle = Noche.tinte("#e6e6e4", n, .25);
     const paso = 145 * u;
     for (let p = -(((corrido % paso) + paso) % paso); p < ancho; p += paso) {
-      const q = p + 76 * u, a = piso + 22 * u + baja(p), b = piso + 22 * u + baja(q);
-      c.beginPath(); c.moveTo(p, a); c.lineTo(q, b); c.lineTo(q, b + 8 * u); c.lineTo(p, a + 8 * u); c.fill();
+      const s = p + 76 * u, a = piso + 22 * u + baja(p), b = piso + 22 * u + baja(s);
+      c.beginPath(); c.moveTo(p, a); c.lineTo(s, b); c.lineTo(s, b + 8 * u); c.lineTo(p, a + 8 * u); c.fill();
     }
     const donde = m => (m - x) * e, suelo = m => piso + (camara - sim.altura(m)) * e;
     for (const r of sim.reductores(x - 3, x + ancho / e + AVISO + 1)) {
@@ -128,52 +138,60 @@ class Escenario {
     const { u, ancho } = this, cada = 6500 * u; // Más alto = sale menos seguido.
     let p = (1500 * u - x) % cada; if (p < -150 * u) p += cada;
     if (p > ancho + 150 * u) return;
-    const pinta = (trazo, color) => { c.fillStyle = color; c.fill(new Path2D(trazo)); };
+    const n = this.noche, q = color => Noche.tinte(color, n, .55), pinta = (trazo, color) => { c.fillStyle = q(color); c.fill(new Path2D(trazo)); };
     c.save(); c.translate(p, 0); c.scale(u, u);
     // Banderas
-    c.fillStyle = "#4a5259"; c.fillRect(20, 92, 2.5, 40); c.fillRect(-46, 158, 2.5, 54);
-    c.fillStyle = "#fff"; c.fillRect(22, 93, 19, 6); c.fillStyle = "#3f8f3a"; c.fillRect(22, 99, 19, 6);
-    c.fillStyle = "#f5c928"; c.fillRect(-44, 159, 19, 6); c.fillStyle = "#24479a"; c.fillRect(-44, 165, 19, 3); c.fillStyle = "#d8322b"; c.fillRect(-44, 168, 19, 3);
+    c.fillStyle = q("#4a5259"); c.fillRect(20, 92, 2.5, 40); c.fillRect(-46, 158, 2.5, 54);
+    c.fillStyle = q("#fff"); c.fillRect(22, 93, 19, 6); c.fillStyle = q("#3f8f3a"); c.fillRect(22, 99, 19, 6);
+    c.fillStyle = q("#f5c928"); c.fillRect(-44, 159, 19, 6); c.fillStyle = q("#24479a"); c.fillRect(-44, 165, 19, 3); c.fillStyle = q("#d8322b"); c.fillRect(-44, 168, 19, 3);
     // Techo curvo que va hacia atrás y costado de columnas
     pinta("M20 126 Q2 192 -62 220 L-18 214 L20 214 Z", "#77766f");
     pinta("M-62 220 L-18 211 L-18 640 L-62 640 Z", "#42484b");
-    for (let i = 0; i < 6; i++) { const q = -61 + i * 7.6; pinta("M" + q + " " + (220 - i * 1.55) + " h2.8 V640 h-2.8 Z", "#87857c"); }
+    for (let i = 0; i < 6; i++) { const v = -61 + i * 7.6; pinta("M" + v + " " + (220 - i * 1.55) + " h2.8 V640 h-2.8 Z", "#87857c"); }
     // Frente: dos muros blancos que terminan en punta, y entre ellos la franja de ventanitas
     pinta("M17 160 H27 V640 H17 Z", "#8d887c");
-    for (let y = 184; y < 640; y += 14) { c.fillStyle = "#262d31"; c.fillRect(18.5, y, 7, 8); }
+    for (let y = 184; y < 640; y += 14) { c.fillStyle = q("#262d31"); c.fillRect(18.5, y, 7, 8); }
     pinta("M-18 212 Q12 194 19 126 L19 640 L-18 640 Z", "#fbf8f1");
     pinta("M25 116 Q32 192 64 212 L64 640 L25 640 Z", "#e9e4d8");
     pinta("M59 209 L64 212 L64 640 L59 640 Z", "#c4bdae");
+    if (n) { // De noche: bordes de neón y ventanitas prendidas.
+      c.globalAlpha = n; c.fillStyle = "#ffd36b"; for (let y = 184; y < 640; y += 14) if (y % 5) c.fillRect(18.5, y, 7, 8);
+      c.lineCap = "round"; for (const [t, luz] of [["M-18 640 L-18 212 Q12 194 19 126", NEON.azul], ["M25 116 Q32 192 64 212 L64 640", NEON.rosa]]) for (const [g, a] of [[13, .25], [4, 1]]) { c.strokeStyle = Noche.alfa(luz, a); c.lineWidth = g; c.stroke(new Path2D(t)); }
+      c.globalAlpha = 1;
+    }
     // El ojo de la aguja
-    c.fillStyle = "#1b1e23"; c.beginPath(); c.roundRect(-11, 222, 20, 10, 3.5); c.fill();
+    c.fillStyle = q("#1b1e23"); c.beginPath(); c.roundRect(-11, 222, 20, 10, 3.5); c.fill();
     c.restore();
   }
 
   metrocable(c, x, tiempo) {
+    const n = this.noche, q = color => Noche.tinte(color, n);
     const { u, ancho } = this, vano = 1150 * u, alturaTorre = 212, baja = 30;
     const cable = f => (alturaTorre + baja * 4 * f * (1 - f)) * u; // f: de 0 a 1 entre dos torres.
     for (let p = -(x % vano) - vano; p < ancho + vano; p += vano) {
-      c.fillStyle = "#36424a";
+      c.fillStyle = q("#36424a");
       c.beginPath(); c.moveTo(p - 13 * u, 212 * u); c.lineTo(p + 13 * u, 212 * u); c.lineTo(p + 24 * u, 560 * u); c.lineTo(p - 24 * u, 560 * u); c.fill();
       c.beginPath(); c.roundRect(p - 36 * u, 204 * u, 72 * u, 12 * u, 4 * u); c.fill();
-      c.strokeStyle = "#36424a"; c.lineWidth = 3.5 * u; c.beginPath();
+      c.strokeStyle = q("#36424a"); c.lineWidth = 3.5 * u; c.beginPath();
       for (let i = 0; i <= 20; i++) c.lineTo(p + vano * i / 20, cable(i / 20)); c.stroke();
       for (const inicio of [.1, .62]) {
         const f = (inicio + tiempo * .012) % 1, y = cable(f);
         c.save(); c.translate(p + vano * f, y); c.scale(u, u);
-        c.fillStyle = "#36424a"; c.fillRect(-2.5, -5, 5, 32);
-        c.fillStyle = "#9CC634"; c.beginPath(); c.roundRect(-35, 25, 70, 57, 13); c.fill();
-        c.fillStyle = "#d9f0f5"; c.beginPath(); c.roundRect(-27, 34, 24, 24, 4); c.roundRect(4, 34, 24, 24, 4); c.fill();
+        c.fillStyle = q("#36424a"); c.fillRect(-2.5, -5, 5, 32);
+        c.fillStyle = q("#9CC634"); c.beginPath(); c.roundRect(-35, 25, 70, 57, 13); c.fill();
+        c.fillStyle = q("#d9f0f5"); c.beginPath(); c.roundRect(-27, 34, 24, 24, 4); c.roundRect(4, 34, 24, 24, 4); c.fill();
+        if (n) { c.globalAlpha = n; c.fillStyle = "#ffe08a"; c.fill(); c.globalAlpha = 1; }
         c.restore();
       }
     }
   }
 
-  dibujarCasas(c) {
+  dibujarCasas(c, noche) {
+    const q = color => Noche.tinte(color, noche ? 1 : 0);
     // Azar siempre igual, para que el barrio no cambie al girar la pantalla.
     let semilla = 27; const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647, W = TIRA_CASAS;
-    const loma = x => { const q = x / W * Math.PI * 2; return 72 + 46 * Math.sin(q * 2 + .6) + 26 * Math.sin(q * 5) + 10 * Math.sin(q * 9); };
-    c.fillStyle = "#4c8b3c"; c.beginPath(); c.moveTo(0, 480);
+    const loma = x => { const v = x / W * Math.PI * 2; return 72 + 46 * Math.sin(v * 2 + .6) + 26 * Math.sin(v * 5) + 10 * Math.sin(v * 9); };
+    c.fillStyle = q("#4c8b3c"); c.beginPath(); c.moveTo(0, 480);
     for (let x = 0; x <= W; x += 8) c.lineTo(x, loma(x)); c.lineTo(W, 480); c.fill();
     const colores = ["#c4714a", "#a35134", "#8a4731", "#c9a17c", "#d18a5c", "#b5603c", "#c4714a", "#a35134", "#c9a17c", "#d18a5c"];
     const envolver = (x, w, f) => { f(x); if (x + w > W) f(x - W); };
@@ -182,14 +200,19 @@ class Escenario {
         const w = 50 + azar() * 24, alto = y + azar() * 24 - 10;
         if (alto > loma(x + w / 2) + 26) {
           const suerte = azar();
-          if (suerte < .09) envolver(x, 80, p => { c.fillStyle = "#3f7f38"; c.beginPath(); c.arc(p + 30, alto + 22, 27, 0, 7); c.fill(); });
+          if (suerte < .09) envolver(x, 80, p => { c.fillStyle = q("#3f7f38"); c.beginPath(); c.arc(p + 30, alto + 22, 27, 0, 7); c.fill(); });
           else {
             const color = suerte > .95 ? "#0093B5" : suerte > .87 ? "#9CC634" : colores[Math.floor(azar() * colores.length)], par = azar() > .25;
             envolver(x, w + 6, p => {
-              c.fillStyle = color; c.fillRect(p, alto, w, 110);
+              c.fillStyle = q(color); c.fillRect(p, alto, w, 110);
               c.fillStyle = "rgba(40,15,5,.18)"; c.fillRect(p + w * .7, alto, w * .3, 110);
-              c.fillStyle = "#dcd5cb"; c.fillRect(p - 4, alto - 5, w + 8, 6);
-              c.fillStyle = "#3b2b28";
+              c.fillStyle = q("#dcd5cb"); c.fillRect(p - 4, alto - 5, w + 8, 6);
+              c.fillStyle = q("#3b2b28");
+              if (noche) { // Unas ventanas prendidas y, de vez en cuando, un techo de neón.
+                const suerte = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 437) % 1;
+                if (suerte < .62) c.fillStyle = BOMBILLOS[Math.floor(suerte * 97) % BOMBILLOS.length];
+                if (suerte > .92) { const ventana = c.fillStyle; Noche.tubo(c, new Path2D(`M${p} ${alto - 2} H${p + w}`), LUCES[Math.floor(suerte * 997) % LUCES.length], 3); c.fillStyle = ventana; }
+              }
               if (par) { c.fillRect(p + w * .14, alto + 14, 12, 14); c.fillRect(p + w * .42, alto + 14, 12, 14); } else c.fillRect(p + w * .16, alto + 14, 25, 14);
             });
           }
@@ -199,7 +222,7 @@ class Escenario {
     }
   }
 
-  dibujarTiendas(c) {
+  dibujarTiendas(c, noche) {
     const H = 360, LADRILLO = "#a35134", NARANJA = "#c4714a", CLARO = "#d18a5c", CREMA = "#e8dfd0", AZUL = "#0093B5", VERDE = "#9CC634", NEGRO = "#1b1e23", CAFE = "#635346";
     // [x, ancho, alto, color, letrero, color del letrero]
     const locales = [
@@ -208,6 +231,7 @@ class Escenario {
       [1690, 250, 214, CREMA, "Empanadas", VERDE], [1946, 210, 258, NARANJA, "Panadería", CAFE], [2162, 220, 222, VERDE, "Fritanga", NEGRO],
       [2470, 230, 246, CLARO, "Jugos", AZUL], [2706, 230, 208, LADRILLO, "Repuestos", VERDE],
     ];
+    this.locales = locales;
     const pared = (x, w, h, color) => {
       const y = H - h;
       c.fillStyle = color; c.fillRect(x, y, w, h);
@@ -231,9 +255,12 @@ class Escenario {
     c.restore();
     // Mural con el logo real, sobre fondo claro y sin deformarlo.
     pared(1260, 420, 262, LADRILLO);
+    const mural = () => {
     c.fillStyle = "#fff"; c.beginPath(); c.roundRect(1340, H - 236, 236, 216, 10); c.fill();
     if (this.logo.naturalWidth) { const alto = 192, ancho = alto * this.logo.naturalWidth / this.logo.naturalHeight; c.drawImage(this.logo, 1458 - ancho / 2, H - 224, ancho, alto); }
+    }; mural();
     // Árboles en los espacios libres
     for (const [x, r] of [[1216, 34], [2424, 38], [2968, 30]]) { c.fillStyle = "#5a4032"; c.fillRect(x - 5, H - 60, 10, 60); c.fillStyle = "#3f7f38"; c.beginPath(); c.arc(x, H - 84, r, 0, 7); c.fill(); }
+    if (noche) Noche.tiendas(c, locales, H, mural);
   }
 }

@@ -18,7 +18,20 @@ class Enemigos {
     this.falta = this.a.primerEnemigo;
     this.distancia = 12; this.detenido = false; this.volados = 0;
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
+    this.noche = false; this.letrero = 0; this.besado = false; this.vinoElla = false; // Premio: una vez por partida.
     this.salvadas = 0; this.lazo = 0; // lazo: segundos desde que empezó a tirarlo (0 = no lo está tirando).
+  }
+
+  /* ---------- Premio: la admiradora de la moto roja ---------- */
+  get llega() { return 4.1; }                                        // Segundo en que el beso toca el cachete.
+  get vuelo() { return this.tipo === "beso" ? (this.t - 3.2) / .9 : 0; } // 0 a 1 mientras el beso va en el aire.
+  get admiradora() {
+    const t = this.t, ida = suave((t - 6.4) / 1.8);
+    return { x: -9 + 13.2 * suave(t / 1.7) + 13 * ida * ida, rueda: .5 * suave((t - 6.3) / .5), mano: suave((t - 2.5) / .35) * (1 - suave((t - 4.3) / .4)), lanza: suave((t - 3.05) / .25), pico: t > 2.7 && t < 3.6, guino: t > 3.9 && t < 5.2 };
+  }
+  pasoBeso() {
+    if (!this.besado && this.t >= this.llega) this.besado = true;
+    if (this.t > 8.3) this.irse();
   }
 
   get ladron() { return this.tipo === "ladron"; }
@@ -31,15 +44,21 @@ class Enemigos {
 
   get aviso() {
     if (this.detenido) return "";
+    if (this.tipo === "beso" && this.t < 2) return "¡Uy, parce! Te salió admiradora";
+    if (this.tipo === "beso" && this.besado && this.t < 7) return "¡Te ganaste un beso! 💋";
     if (this.tipo === "helicoptero" && this.t < 6.4) return "¡Ojo, viene aguapanela!";
     if (this.ladron && !this.seVa) return this.t < 2.4 ? "¡El ladrón! Levantala o te la roba" : this.lazo ? "¡Te jala! Tocá FRENO" : "¡No bajés la rueda!";
     if (this.tipo === "patrulla" && !this.seVa) return this.t < 2.4 ? "¡Vienen los tombos! Levantala ya" : "¡No bajés la rueda!";
+    if (this.letrero > 0) return "¡Se prendió Medallo Neón! 🌃";
     return "";
   }
 
   paso(dt, sim) {
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }
+    if (!this.noche && !sim.caido && sim.tiempoRueda >= this.a.premioNoche) { this.noche = true; this.letrero = 3; }
+    this.letrero -= dt;
     if (!this.tipo) {
+      if (!this.vinoElla && !sim.caido && sim.tiempoRueda >= this.a.premioBeso) { this.vinoElla = true; this.tipo = "beso"; this.t = 0; return; }
       // Solo corre el reloj cuando la moto va andando.
       if (!this.a.enemigos || sim.caido || sim.velocidad < 6) return;
       if ((this.falta -= dt) > 0) return;
@@ -48,6 +67,7 @@ class Enemigos {
       return;
     }
     this.t += dt;
+    if (this.tipo === "beso") return this.pasoBeso();
     return this.tipo === "helicoptero" ? this.pasoHelicoptero(dt, sim) : this.pasoPatrulla(dt, sim);
   }
 
@@ -104,6 +124,7 @@ class Enemigos {
   }
   dibujarAdelante(d, sim, x) {
     this.chapuzon(d, sim);
+    if (this.tipo === "beso") Premios.admiradora(d, this, sim, x);
     if (this.tipo !== "helicoptero") return;
     const h = this.helicoptero, y = sim.loma(x);
     for (const g of this.gotas) {
