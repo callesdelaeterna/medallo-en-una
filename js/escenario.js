@@ -55,6 +55,7 @@ class Escenario {
     c.fillStyle = "#5ba58d"; c.beginPath(); c.moveTo(0, piso);
     for (let p = 0; p <= ancho + 10; p += 10) { const q = (p + corrido * .05) / u; c.lineTo(p, (345 + 48 * Math.sin(q / 190) + 28 * Math.sin(q / 83 + 1)) * u); }
     c.lineTo(ancho + 10, piso); c.fill();
+    this.coltejer(c, corrido * .1);
     this.metrocable(c, corrido * .12, tiempo);
 
     const base = piso - 58 * u; // Donde la acera toca las tiendas.
@@ -91,6 +92,34 @@ class Escenario {
       c.beginPath(); c.arc(-34, 8, 37, 0, 7); c.arc(0, -4, 43, 0, 7); c.arc(38, 10, 33, 0, 7); c.fill();
       c.beginPath(); c.roundRect(-71, 6, 142, 36, 14); c.fill(); c.restore();
     }
+  }
+
+  // El edificio Coltejer, la "aguja" del centro, visto de tres cuartos como en las fotos:
+  // frente blanco liso con una franja de ventanitas, el ojo de la aguja arriba, dos curvas
+  // que suben hasta la punta y el costado oscuro de columnas. Sin letreros.
+  coltejer(c, x) {
+    const { u, ancho } = this, cada = 6500 * u; // Más alto = sale menos seguido.
+    let p = (1500 * u - x) % cada; if (p < -150 * u) p += cada;
+    if (p > ancho + 150 * u) return;
+    const pinta = (trazo, color) => { c.fillStyle = color; c.fill(new Path2D(trazo)); };
+    c.save(); c.translate(p, 0); c.scale(u, u);
+    // Banderas
+    c.fillStyle = "#4a5259"; c.fillRect(20, 92, 2.5, 40); c.fillRect(-46, 158, 2.5, 54);
+    c.fillStyle = "#fff"; c.fillRect(22, 93, 19, 6); c.fillStyle = "#3f8f3a"; c.fillRect(22, 99, 19, 6);
+    c.fillStyle = "#f5c928"; c.fillRect(-44, 159, 19, 6); c.fillStyle = "#24479a"; c.fillRect(-44, 165, 19, 3); c.fillStyle = "#d8322b"; c.fillRect(-44, 168, 19, 3);
+    // Techo curvo que va hacia atrás y costado de columnas
+    pinta("M20 126 Q2 192 -62 220 L-18 214 L20 214 Z", "#77766f");
+    pinta("M-62 220 L-18 211 L-18 640 L-62 640 Z", "#42484b");
+    for (let i = 0; i < 6; i++) { const q = -61 + i * 7.6; pinta("M" + q + " " + (220 - i * 1.55) + " h2.8 V640 h-2.8 Z", "#87857c"); }
+    // Frente: dos muros blancos que terminan en punta, y entre ellos la franja de ventanitas
+    pinta("M17 160 H27 V640 H17 Z", "#8d887c");
+    for (let y = 184; y < 640; y += 14) { c.fillStyle = "#262d31"; c.fillRect(18.5, y, 7, 8); }
+    pinta("M-18 212 Q12 194 19 126 L19 640 L-18 640 Z", "#fbf8f1");
+    pinta("M25 116 Q32 192 64 212 L64 640 L25 640 Z", "#e9e4d8");
+    pinta("M59 209 L64 212 L64 640 L59 640 Z", "#c4bdae");
+    // El ojo de la aguja
+    c.fillStyle = "#1b1e23"; c.beginPath(); c.roundRect(-11, 222, 20, 10, 3.5); c.fill();
+    c.restore();
   }
 
   metrocable(c, x, tiempo) {

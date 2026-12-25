@@ -41,3 +41,6 @@ Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están 
 - Lomas (pedidas por la persona): `alturaPiso()` en `fisica.js`, con `lomasDesde` y `lomaAlta` en `ajustes.js`. Rampas de 50 m: más cortas hacían volar y voltear la moto a fondo. `inclinacion` es el ángulo respecto a la calle; `angulo`, respecto al horizonte. Sin clutchazo el gas afloja en subida para no levantarse sola.
 - Velocidades máximas distintas: La Cien 18 m/s (65 km/h), La 450 24 (86) y La Gigante 30 (108; el PROMPT decía 24).
 - El jalón del piloto en el clutchazo (`jalon` en `dibujo.js`) es solo dibujo, no cambia la física.
+- Pedales más pequeños y semitransparentes (lo pidió la persona). La zona que se toca es más grande que el botón que se ve (`.pedal::before`).
+- Edificio Coltejer al fondo, de vez en cuando y sin letreros: `coltejer()` en `escenario.js`; `cada` dice qué tan seguido sale.
+- El Coltejer está calcado de fotos reales (Wikimedia): punta con dos curvas, ojo arriba a la izquierda, franja central de ventanitas y costado de columnas.
