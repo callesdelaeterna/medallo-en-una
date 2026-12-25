@@ -173,6 +173,7 @@ const MOTOS = {
 
   la175: {
     nombre: "La Mocha",
+    precio: 150,          // Monedas que cuesta en el Taller. 0 = gratis.
     descripcion: "Enduro clásica: liviana y brincona",
     barras: { velocidad: 70, fuerza: 68, peso: 27, dificultad: 50 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 105,            // Kilos, sin piloto.
@@ -205,6 +206,7 @@ const MOTOS = {
 
   laAutomatica: {
     nombre: "La del Pueblo",
+    precio: 300,          // Monedas que cuesta en el Taller. 0 = gratis.
     descripcion: "Scooter: relajada, le da pereza levantar",
     barras: { velocidad: 63, fuerza: 45, peso: 42, dificultad: 75 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 128,            // Kilos, sin piloto.
@@ -237,6 +239,7 @@ const MOTOS = {
 
   la250: {
     nombre: "La Abeja",
+    precio: 500,          // Monedas que cuesta en el Taller. 0 = gratis.
     descripcion: "Multipropósito: cómoda, pareja y rendidora",
     barras: { velocidad: 80, fuerza: 62, peso: 62, dificultad: 45 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 167,            // Kilos, sin piloto.
@@ -269,6 +272,7 @@ const MOTOS = {
 
   la650: {
     nombre: "La Tomba",
+    precio: 800,          // Monedas que cuesta en el Taller. 0 = gratis.
     descripcion: "Doble propósito: ronca, dura y noble",
     barras: { velocidad: 88, fuerza: 90, peso: 64, dificultad: 60 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 170,            // Kilos, sin piloto.

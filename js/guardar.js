@@ -50,6 +50,7 @@ function abrirGuardadas() {
 function abrirRecords() {
   const registro = leer("registro", {});
   $("tablaRecords").innerHTML = IDS.map(id => {
+    if (cerrada(id) && MOTOS[id].precio) return `<article class="cerrada"><h3>${MOTOS[id].nombre}</h3><b><i class="moneda"></i>${MOTOS[id].precio}</b><small>en el Taller</small></article>`;
     if (cerrada(id)) return `<article class="cerrada"><h3>???</h3><b>${AJUSTES.premioMoto} s</b><small>pa' liberarla</small></article>`;
     const s = leer("record-" + id, 0), st = leer("record-stoppie-" + id, 0), r = registro[id], p = r && PERSONAJES.find(p => p.id === r.piloto);
     return `<article><h3>${MOTOS[id].nombre}</h3><b>${s ? uno(s) + " s" : "–"}</b><small>${[p && `${p.nombre}, ${fecha(r.fecha)}`, st && `Stoppie ${Math.round(st)} m`].filter(Boolean).join(" · ") || "Sin récord"}</small></article>`;
