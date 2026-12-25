@@ -46,7 +46,7 @@ const lista = m => [
   [AJUSTES, "premioBeso", "Premio del beso: segundos", 3, 90, 1],
   [AJUSTES, "premioNoche", "Premio de la noche: segundos", 3, 120, 1],
   [AJUSTES, "premioFan", "Premio de la copiloto: segundos", 3, 100, 1],
-  [AJUSTES, "enemigoInicial", "Primer enemigo: 1 helicóptero, 2 tombos, 3 Uñas, 4 Botella", 1, 4, 1],
+  [AJUSTES, "enemigoInicial", "Primer enemigo: 0 se turnan, 1 helicóptero, 2 Botella, 3 tombos, 4 Uñas", 0, 4, 1],
   [AJUSTES, "botellaGolpe", "Botellas: qué tanto bajan la rueda", 0, 9, .5],
   [AJUSTES, "domiCada", "Domiciliario: cada cuántos segundos", 0, 60, 5],
   [AJUSTES, "ladronPaciencia", "Ladrón: paciencia", .5, 4, .1],

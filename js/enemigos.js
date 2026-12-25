@@ -7,7 +7,7 @@ const GRITOS_TOMBOS = ["¡PARE, GONORREA!", "¡Quieto ahí!", "¡PARE, GONORREA!
 const GRITOS_LADRON = ["¡Esa nave es mía!", "¡Una vueltica!", "¡Soltala pues!", "¡Qué rica nave!"];
 const GRITOS_BOTELLA = ["¡Dejen dormir!", "¡Qué bulla, home!", "¡Tomá pa' que llevés!", "¡Bájenle al mofle!"];
 const GRITOS_DOMI = ["¡Quite, chamo!", "¡Mamahuevo!", "¡Épale, voy tarde!", "¡Qué ladilla, chamo!", "¡Se enfría la arepa!", "¡Muévete, mi pana!"];
-const TURNOS = ["helicoptero", "patrulla", "ladron", "botellas"];
+const TURNOS = ["helicoptero", "botellas", "patrulla", "ladron"];
 const BOTELLAZOS = [2.6, 4.3, 6, 7.7], VUELO = .8, EMPUJA = .3; // Segundos en que tira cada botella, lo que se demora en llegar y lo que dura el golpe.
 const JALA = .5, AMAGA = .8, CADA_JALON = 3; // Segundos: lo que dura el jalón, el aviso antes, y cada cuánto.
 const suave = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
@@ -17,7 +17,9 @@ class Enemigos {
   constructor(ajustes) { this.a = ajustes; this.reiniciar(); }
 
   reiniciar() {
-    this.tipo = null; this.t = 0; this.turno = Math.round(this.a.enemigoInicial || 1) - 1;
+    this.tipo = null; this.t = 0; 
+    // La fila sigue donde quedó en la partida anterior, para que salgan todos aunque uno se caiga rápido.
+    this.turno = this.a.enemigoInicial ? Math.round(this.a.enemigoInicial) - 1 : this.turno || 0;
     this.fan = null;                                     // La copiloto. x: dónde espera. sube: segundos desde que se montó (0 = esperando).
     this.enAire = []; this.trancazo = 0;                 // Botellas volando y lo que falta del golpe.
     this.domi = null; this.faltaDomi = this.proximoDomi(.6);
