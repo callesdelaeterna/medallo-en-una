@@ -1,23 +1,26 @@
 /* JUEGO: une pedales, física, dibujo, pantallas, récords y panel de sliders. */
 
 const $ = id => document.getElementById(id);
-const MOTO = "la450"; // Etapa 1: solo esta moto.
 
 // Guardar puede fallar (modo privado). Si falla, el juego sigue igual.
 const guardar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch {} };
 const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch { return defecto; } };
 
 /* ---------- SLIDERS: [grupo, valor, nombre, mínimo, máximo, salto] ---------- */
-const m = MOTOS[MOTO];
-const LISTA = [
-  [m, "gas", "Fuerza del gas", 200, 900, 1],
+// Lo último que se eligió. m es siempre la moto que se está usando.
+const IDS = Object.keys(MOTOS);
+let MOTO = IDS.includes(leer("moto", "")) ? leer("moto", "") : "la450";
+let quien = PERSONAJES.find(p => p.id === leer("personaje", "")) || PERSONAJES[0];
+let m = MOTOS[MOTO];
+const lista = m => [
+  [m, "gas", "Fuerza del gas", 200, 1100, 1],
   [m, "gasEnDos", "Gas en dos llantas", .3, 1, .01],
   [m, "golpe", "Clutchazo: golpe", 0, 500, 10],
   [m, "tiempoClutchazo", "Clutchazo: tiempo para repisar", .15, .8, .05],
   [m, "freno", "Fuerza del freno", 50, 500, 1],
-  [m, "frenoSalvador", "Freno a los 90 grados", 100, 1500, 10],
+  [m, "frenoSalvador", "Freno a los 90 grados", 100, 1800, 10],
   [m, "frenoCorte", "Freno: corta la volteada", 0, 40, 1],
-  [m, "frenoDelantero", "Freno delantero", 200, 900, 10],
+  [m, "frenoDelantero", "Freno delantero", 200, 1500, 10],
   [m, "frenadoExtra", "Refuerzo de frenado", 0, 8, .5],
   [m, "tiempoStoppie", "Stoppie: suavidad", .1, 1, .05],
   [m, "pedalStoppie", "Stoppie: qué tan fácil voltea", .3, 1, .05],
@@ -41,32 +44,42 @@ const LISTA = [
   [AJUSTES, "agarre", "Agarre", .4, 2, .05],
   [m, "velocidadMaxima", "Velocidad máxima", 10, 40, 1],
 ];
-const ORIGINALES = LISTA.map(([g, k]) => g[k]);
-// Se recuerda lo movido. Si luego cambia ajustes.js, manda ajustes.js.
+// Se recuerda lo movido en cada moto. Si luego cambia ajustes.js, manda ajustes.js.
 const movidos = leer("sliders", {});
-LISTA.forEach(([g, k], i) => { if (movidos[k]?.original === ORIGINALES[i]) g[k] = movidos[k].valor; else delete movidos[k]; });
+const clave = (id, g, k) => g === AJUSTES || id === "la450" ? k : id + "." + k;
+const ORIGINALES = {};
+for (const id of IDS) ORIGINALES[id] = lista(MOTOS[id]).map(([g, k]) => g[k]);
+for (const id of IDS) lista(MOTOS[id]).forEach(([g, k], i) => {
+  const c = clave(id, g, k);
+  if (movidos[c]?.original === ORIGINALES[id][i]) g[k] = movidos[c].valor; else delete movidos[c];
+});
 
 const sim = new Simulacion(planck, AJUSTES, m);
 const dibujo = new Dibujo($("lienzo"));
 
-const entradas = LISTA.map(([g, k, nombre, min, max, step], i) => {
-  const fila = document.createElement("label"), num = document.createElement("span"), input = document.createElement("input");
-  Object.assign(input, { type: "range", min, max, step, value: g[k] });
-  num.textContent = g[k];
-  fila.append(nombre, num, input); $("sliders").append(fila);
-  input.oninput = () => {
-    g[k] = Number(input.value); num.textContent = g[k];
-    movidos[k] = { original: ORIGINALES[i], valor: g[k] };
-    guardar("sliders", movidos); sim.aplicarAjustes();
-  };
-  return { input, num };
-});
+let LISTA, entradas;
+function armarSliders() {
+  LISTA = lista(m); $("sliders").replaceChildren();
+  $("nombreMoto").textContent = "Física: " + m.nombre;
+  entradas = LISTA.map(([g, k, nombre, min, max, step], i) => {
+    const fila = document.createElement("label"), num = document.createElement("span"), input = document.createElement("input");
+    Object.assign(input, { type: "range", min, max, step, value: g[k] });
+    num.textContent = g[k];
+    fila.append(nombre, num, input); $("sliders").append(fila);
+    input.oninput = () => {
+      g[k] = Number(input.value); num.textContent = g[k];
+      movidos[clave(MOTO, g, k)] = { original: ORIGINALES[MOTO][i], valor: g[k] };
+      guardar("sliders", movidos); sim.aplicarAjustes();
+    };
+    return { input, num };
+  });
+}
 $("btnOriginales").onclick = () => {
-  LISTA.forEach(([g, k], i) => { g[k] = ORIGINALES[i]; entradas[i].input.value = g[k]; entradas[i].num.textContent = g[k]; delete movidos[k]; });
+  LISTA.forEach(([g, k], i) => { g[k] = ORIGINALES[MOTO][i]; entradas[i].input.value = g[k]; entradas[i].num.textContent = g[k]; delete movidos[clave(MOTO, g, k)]; });
   guardar("sliders", movidos); sim.aplicarAjustes();
 };
 $("btnCopiar").onclick = async () => {
-  const texto = LISTA.map(([g, k]) => `${k}: ${g[k]}`).join("\n");
+  const texto = m.nombre + "\n" + LISTA.map(([g, k]) => `${k}: ${g[k]}`).join("\n");
   let bien = false;
   try { await navigator.clipboard.writeText(texto); bien = true; } catch {
     // Plan B para cuando el juego se abre sin conexión segura.
@@ -78,7 +91,7 @@ $("btnCopiar").onclick = async () => {
 };
 $("btnCerrarPanel").onclick = () => { $("panel").hidden = true; };
 
-/* ---------- PANTALLAS: menu, jugando, pausa, fin, ayuda ---------- */
+/* ---------- PANTALLAS: menu, elegir, jugando, pausa, fin, ayuda ---------- */
 let pantalla = "menu", antesDeAyuda = "menu";
 function mostrar(cual) {
   pantalla = document.body.dataset.pantalla = cual;
@@ -98,15 +111,15 @@ for (const pedal of ["gas", "freno"]) {
 const TECLAS = { ArrowRight: "gas", ArrowLeft: "freno" };
 addEventListener("keydown", e => {
   const tecla = e.key.toLowerCase();
-  if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
+  if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
   else if (e.repeat) return;
-  else if (tecla === "r" && pantalla !== "menu" && pantalla !== "ayuda") reiniciar();
+  else if (tecla === "r" && ["jugando", "pausa", "fin"].includes(pantalla)) reiniciar();
   else if (tecla === "p" || tecla === "escape") {
-    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda);
+    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "elegir") alMenu();
   }
   else if (tecla === "enter" && document.activeElement === document.body) {
     e.preventDefault();
-    ({ menu: reiniciar, pausa: () => mostrar("jugando"), fin: otraVez, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
+    ({ menu: elegir, elegir: reiniciar, pausa: () => mostrar("jugando"), fin: otraVez, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
   }
 });
 addEventListener("keyup", e => { if (TECLAS[e.key]) dedos[TECLAS[e.key]].delete("tecla"); });
@@ -114,8 +127,8 @@ addEventListener("contextmenu", e => e.preventDefault());
 
 /* ---------- PARTIDA ---------- */
 const uno = n => n.toFixed(1);
-const claveRecord = "record-" + MOTO, claveStoppie = "record-stoppie-" + MOTO;
-const record = { rueda: leer(claveRecord, 0), stoppie: leer(claveStoppie, 0) }; // Segundos y metros.
+let claveRecord, claveStoppie, ruedaGuardada;
+const record = { rueda: 0, stoppie: 0 }; // Segundos y metros, de la moto que se está usando.
 let partida, sobrante = 0, listoDesde = 0;
 
 function reiniciar() {
@@ -138,7 +151,6 @@ function anotarStoppie({ s, m: metros }) {
   if (metros > partida.stoppie) partida.stoppie = metros;
   if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); }
 }
-let ruedaGuardada = record.rueda;
 function guardarRueda() { if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); } }
 
 function terminar() {
@@ -157,17 +169,52 @@ function alMenu() {
   verRecords(); mostrar("menu");
 }
 function verRecords() {
-  $("recordsMenu").textContent = record.rueda ? `Récord: ${uno(record.rueda)} s en una rueda` + (record.stoppie ? ` y ${Math.round(record.stoppie)} m de stoppie` : "") : "";
+  $("recordsMenu").textContent = record.rueda ? `Récord con ${m.nombre}: ${uno(record.rueda)} s en una rueda` + (record.stoppie ? ` y ${Math.round(record.stoppie)} m de stoppie` : "") : "";
 }
 
+/* ---------- ELEGIR PILOTO Y MOTO ---------- */
+for (const p of PERSONAJES) {
+  const b = document.createElement("button"); b.className = "tarjeta"; b.dataset.id = p.id; b.style.background = p.fondo; b.style.color = p.letra;
+  b.innerHTML = `<strong>${p.nombre}</strong><small>${p.rol}</small><img src="arte/${p.id}.png" alt=""><em>Elegido</em>`;
+  b.onclick = () => { quien = p; guardar("personaje", p.id); verEleccion(); };
+  $("personajes").append(b);
+}
+// Pone en el juego la moto elegida, con sus récords y sus sliders.
+function ponerMoto() {
+  m = MOTOS[MOTO]; sim.m = m;
+  sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
+  claveRecord = "record-" + MOTO; claveStoppie = "record-stoppie-" + MOTO;
+  record.rueda = ruedaGuardada = leer(claveRecord, 0); record.stoppie = leer(claveStoppie, 0);
+  armarSliders();
+}
+function cambiarMoto(salto) {
+  MOTO = IDS[(IDS.indexOf(MOTO) + salto + IDS.length) % IDS.length];
+  guardar("moto", MOTO); ponerMoto(); verEleccion();
+}
+function verEleccion() {
+  dibujo.personaje = quien;
+  document.querySelectorAll(".tarjeta").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === quien.id));
+  $("motoNombre").textContent = m.nombre; $("motoDescripcion").textContent = m.descripcion;
+  $("motoRecord").textContent = record.rueda ? `Récord: ${uno(record.rueda)} s` : "Sin récord todavía";
+  for (const k in m.barras) $("barra-" + k).style.width = m.barras[k] + "%";
+  if (pantalla === "elegir") dibujo.miniatura($("motoDibujo"), 0, m, true);
+}
+function elegir() { guardarRueda(); mostrar("elegir"); verEleccion(); }
+$("motoAntes").onclick = () => cambiarMoto(-1);
+$("motoDespues").onclick = () => cambiarMoto(1);
+$("btnArrancar").onclick = reiniciar;
+addEventListener("resize", () => { if (pantalla === "elegir") verEleccion(); });
+document.fonts?.ready.then(() => { if (pantalla === "elegir") verEleccion(); });
+
 /* ---------- BOTONES ---------- */
-$("btnJugar").onclick = $("btnReiniciar").onclick = $("btnReiniciar2").onclick = reiniciar;
+$("btnJugar").onclick = $("btnCambiar").onclick = elegir;
+$("btnReiniciar").onclick = $("btnReiniciar2").onclick = reiniciar;
 $("btnPausa").onclick = pausar;
 $("btnSeguir").onclick = () => mostrar("jugando");
 $("btnAjustes").onclick = () => { $("panel").hidden = false; mostrar("jugando"); };
 $("btnEntendido").onclick = () => mostrar(antesDeAyuda);
 // Un toque nuevo en cualquier parte. Levantar el dedo que venía pisando el gas no cuenta.
-$("fin").addEventListener("pointerdown", e => { if (!e.target.closest(".alMenu")) { e.preventDefault(); otraVez(); } });
+$("fin").addEventListener("pointerdown", e => { if (!e.target.closest(".alMenu, #btnCambiar")) { e.preventDefault(); otraVez(); } });
 $("btnOtra").onclick = e => { if (e.detail === 0) otraVez(); }; // Solo teclado.
 document.querySelectorAll(".alMenu").forEach(b => b.onclick = alMenu);
 document.querySelectorAll(".abreAyuda").forEach(b => b.onclick = () => {
@@ -242,5 +289,5 @@ function ciclo(ahora) {
   }
   requestAnimationFrame(ciclo);
 }
-verRecords(); mostrar("menu"); dibujo.ancla = dibujo.meta;
+ponerMoto(); verEleccion(); verRecords(); mostrar("menu"); dibujo.ancla = dibujo.meta;
 requestAnimationFrame(ciclo);

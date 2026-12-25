@@ -4,8 +4,7 @@
 
 const COLOR = { azul: "#0093B5", verde: "#9CC634", verdeOscuro: "#789a28", cafe: "#635346", negro: "#1b1e23", brillo: "#3a434b",
   metal: "#d2d9dc", metalSombra: "#a3abaf", gris: "#8f9aa1", motor: "#5c666c", oscuro: "#4a5259", blanco: "#fff", sombraBlanco: "#d8dadb" };
-const EJE = [300, 664], PX = 904 / 1.475; // Puntos del dibujo por metro.
-const CABEZA_PX = 429;                    // Lo mismo, para la cabeza de Mateo.
+const CABEZA_PX = 429;                    // Lo mismo, para las cabezas de personajes.js.
 
 class Dibujo {
   constructor(lienzo) {
@@ -13,7 +12,8 @@ class Dibujo {
     this.escenario = new Escenario();
     this.inclinacion = 0;       // Cuánto se echa atrás el piloto: 0 = adelante, 1 = atrás.
     this.ancla = this.meta = .3; // Dónde va la moto a lo ancho: 0 = izquierda, 1 = derecha.
-    this.tiempo = 0; this.humo = [];
+    this.tiempo = 0; this.humo = []; this.viento = 0;
+    this.personaje = PERSONAJES[0];
     this.medir(); addEventListener("resize", () => this.medir());
   }
 
@@ -37,7 +37,7 @@ class Dibujo {
   trazoLinea(trazo, color, grosor) { const c = this.c; c.strokeStyle = color; c.lineWidth = grosor; c.lineCap = c.lineJoin = "round"; c.stroke(this.trazo(trazo)); }
   trazo(t) { const g = Dibujo.trazos; return g[t] ??= new Path2D(t); }
   circulo(x, y, r, color) { const c = this.c; c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
-  numero(x, y, tam) { const c = this.c; c.fillStyle = COLOR.negro; c.font = `800 ${tam}px Lexend, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("27", x, y); }
+  numero(x, y, tam, texto = "27", color = COLOR.negro) { const c = this.c; c.fillStyle = color; c.font = `800 ${tam}px Lexend, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, x, y); }
 
   /* ---------- Un cuadro completo ----------
      sim: la simulación. t: qué tan cerca está del siguiente paso (0 a 1). dt: segundos desde el cuadro anterior. */
@@ -59,7 +59,8 @@ class Dibujo {
     const desde = Math.min(tr.x, de.x), hasta = Math.max(tr.x, de.x);
     c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, -.03, (hasta - desde) / 2 + .32, .075, 0, 0, 7); c.fill();
     this.polvo(sim, tr, dt);
-    this.moto(ch, tr, de, sim.m.radioLlanta);
+    this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
+    this.moto(ch, tr, de, sim.m);
     if (sim.caido) this.pilotoCaido(ch, sim); else this.piloto(ch, sim, dt);
   }
 
@@ -72,52 +73,60 @@ class Dibujo {
     for (const h of this.humo) { h.x += h.v * dt; h.y += .5 * dt; this.circulo(h.x, h.y, h.r * (1 + h.vida * 2), `rgba(230,222,212,${.75 * (1 - h.vida / .55)})`); }
   }
 
-  // Dibujo quieto de la moto en un ángulo, para "Cómo se juega".
-  miniatura(lienzo, grados, moto) {
-    const guardado = [this.c, this.inclinacion], dpr = Math.min(devicePixelRatio || 1, 2);
-    const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
+  // Dibujo quieto de la moto en un ángulo, para "Cómo se juega" y la selección (sola: sin piloto).
+  miniatura(lienzo, grados, moto, sola) {
+    const guardado = [this.c, this.inclinacion, this.viento], dpr = Math.min(devicePixelRatio || 1, 2);
+    const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = sola ? Math.min(ancho / 2.5, alto / 1.8) : Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr; this.c = c;
     c.fillStyle = "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height);
     c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8) * dpr);
-    c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1);
+    if (!sola) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
+    this.viento = 0;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
     const x = ancho / e / 2 - (a > .1 ? .35 : dx / 2), tr = { x, y: r + Math.max(0, -dy), a: .3 }, de = { x: x + dx, y: tr.y + dy, a: .9 }, ch = { x, y: tr.y, a };
-    this.moto(ch, tr, de, r); this.piloto(ch, { m: moto }, 1);
-    [this.c, this.inclinacion] = guardado;
+    this.moto(ch, tr, de, moto); if (!sola) this.piloto(ch, { m: moto }, 1);
+    [this.c, this.inclinacion, this.viento] = guardado;
   }
 
   /* ---------- Llantas: se dibujan una vez y después solo giran ---------- */
-  rueda(tipo) {
-    if (this.ruedas[tipo]) return this.ruedas[tipo];
+  rueda(tipo, est) {
+    const clave = tipo + est.px;
+    if (this.ruedas[clave]) return this.ruedas[clave];
     const lado = Math.ceil(.72 * Math.max(this.escala, 60) * this.dpr * 1.5), l = document.createElement("canvas"); l.width = l.height = lado;
     const antes = this.c, c = this.c = l.getContext("2d"); c.translate(lado / 2, lado / 2); c.scale(lado / 440, lado / 440);
     c.fillStyle = "#14171a";
-    for (let i = 0; i < 34; i++) { c.save(); c.rotate(i * Math.PI / 17); c.fillRect(-12, -214, 24, 22); c.restore(); }
+    if (est.tacos) for (let i = 0; i < 34; i++) { c.save(); c.rotate(i * Math.PI / 17); c.fillRect(-12, -214, 24, 22); c.restore(); }
     const aro = (r, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); };
-    aro(176, "#14171a", 50); aro(183, "#2b3036", 5); aro(148, COLOR.metal, 17);
+    aro(176, "#14171a", 50); aro(183, "#2b3036", 5); aro(148, est.aro, 17);
     for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, b = a + (i % 2 ? .5 : -.5); this.linea([[Math.cos(b) * 34, Math.sin(b) * 34], [Math.cos(a) * 143, Math.sin(a) * 143]], COLOR.gris, 4.5); }
-    aro(60, COLOR.gris, 26);
-    for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; c.fillStyle = COLOR.oscuro; c.fillRect(Math.cos(a) * 66 - 4, Math.sin(a) * 66 - 4, 8, 8); }
-    this.circulo(0, 0, 33, COLOR.oscuro);
-    if (tipo === "trasera") aro(77, COLOR.oscuro, 10);
+    if (est.tacos) aro(60, COLOR.gris, 26); else { this.circulo(0, 0, 62, COLOR.oscuro); this.circulo(0, 0, 46, COLOR.metal); }
+    if (est.tacos) for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; c.fillStyle = COLOR.oscuro; c.fillRect(Math.cos(a) * 66 - 4, Math.sin(a) * 66 - 4, 8, 8); }
+    this.circulo(0, 0, est.tacos ? 33 : 18, COLOR.oscuro);
+    if (tipo === "trasera" && est.tacos) aro(77, COLOR.oscuro, 10);
     this.c = antes;
-    return this.ruedas[tipo] = l;
+    return this.ruedas[clave] = l;
   }
-  llanta(p, r, tipo) {
-    const c = this.c, R = r * 220 / 209; // Los tacos se hunden un poquito en la calle.
-    c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.drawImage(this.rueda(tipo), -R, -R, R * 2, R * 2); c.restore();
+  llanta(p, r, tipo, est) {
+    const c = this.c, R = r * 220 / (est.tacos ? 209 : 201); // Los tacos se hunden un poquito en la calle.
+    c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.drawImage(this.rueda(tipo, est), -R, -R, R * 2, R * 2); c.restore();
   }
 
   // Pasa un punto del mundo a las medidas del dibujo de la moto.
-  local(ch, p) { const x = p.x - ch.x, y = p.y - ch.y, s = Math.sin(ch.a), k = Math.cos(ch.a); return [EJE[0] + (x * k + y * s) * PX, EJE[1] - (-x * s + y * k) * PX]; }
+  local(ch, p, est) { const x = p.x - ch.x, y = p.y - ch.y, s = Math.sin(ch.a), k = Math.cos(ch.a); return [est.eje[0] + (x * k + y * s) * est.px, est.eje[1] - (-x * s + y * k) * est.px]; }
+
+  // Pone las llantas y encima el dibujo de cada moto. Las piezas nuevas están en motos.js.
+  moto(ch, tr, de, m) {
+    const c = this.c, est = ESTILO_MOTOS[m.nombre], [tx, ty] = this.local(ch, tr, est), [dx, dy] = this.local(ch, de, est);
+    this.llanta(tr, m.radioLlanta, "trasera", est); this.llanta(de, m.radioLlanta, "delantera", est);
+    c.save(); c.translate(ch.x, ch.y); c.rotate(ch.a); c.scale(1 / est.px, -1 / est.px); c.translate(-est.eje[0], -est.eje[1]);
+    const propio = DIBUJO_MOTOS[m.nombre];
+    if (propio) propio(this, tx, ty, dx, dy); else this.la450(tx, ty, dx, dy);
+    c.restore();
+  }
 
   /* ---------- La 450 ---------- */
-  moto(ch, tr, de, r) {
+  la450(tx, ty, dx, dy) {
     const c = this.c, V = COLOR.verde, VO = COLOR.verdeOscuro, N = COLOR.negro, M = COLOR.metal, G = COLOR.gris;
-    const [tx, ty] = this.local(ch, tr), [dx, dy] = this.local(ch, de);
-    this.llanta(tr, r, "trasera"); this.llanta(de, r, "delantera");
-    c.save(); c.translate(ch.x, ch.y); c.rotate(ch.a); c.scale(1 / PX, -1 / PX); c.translate(-EJE[0], -EJE[1]);
-
     // Exhosto, tubo del chasis y motor
     this.figura([[330, 318], [400, 330], [440, 405], [335, 369]], M); this.figura([[333, 352], [425, 380], [440, 405], [335, 369]], COLOR.metalSombra);
     this.figura([[277, 305], [325, 318], [336, 370], [288, 362]], N);
@@ -167,10 +176,9 @@ class Dibujo {
     this.curva("M928 255 L941 248 L990 312 L1110 312 Q1260 295 1362 330 L1396 363 Q1250 315 1105 332 L986 332 Z", VO);
     this.figura([[963, 95], [1050, 132], [1066, 265], [1005, 284]], COLOR.sombraBlanco); this.figura([[963, 95], [1038, 127], [1053, 264], [1004, 282]], COLOR.blanco); this.numero(1016, 190, 50);
     this.linea([[945, 112], [920, 62], [893, 60]], G, 18); this.linea([[828, 106], [903, 83]], M, 9); this.linea([[815, 70], [883, 58]], N, 30);
-    c.restore();
   }
 
-  /* ---------- Mateo ---------- */
+  /* ---------- El piloto: los colores y la cabeza salen de personajes.js ---------- */
   // Codo o rodilla: une dos puntos con dos huesos. lado decide hacia dónde dobla.
   doblez(a, b, h1, h2, lado) {
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, d = Math.min(l, h1 + h2 - .001);
@@ -187,46 +195,53 @@ class Dibujo {
     const i = this.inclinacion, c = this.c;
     c.save(); c.translate(ch.x, ch.y); c.rotate(ch.a);
     // La cabeza mira al frente: gira menos que la moto.
-    this.cuerpo([.3 - .14 * i, .87 + .05 * i], [.6 - .15 * i, 1.38 + .05 * i], [.6, .13], [.88, 1], -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4)), 0);
+    const { cadera: [x, y], pie, mano } = ESTILO_MOTOS[sim.m.nombre];
+    this.cuerpo([x - .14 * i, y + .05 * i], [x + .3 - .15 * i, y + .51 + .05 * i], pie, mano, -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4)), 0);
     c.restore();
   }
 
   // giroCabeza y giroPie: respecto a donde está parado el cuerpo.
   cuerpo(cadera, hombro, pie, mano, giroCabeza, giroPie) {
-    const c = this.c, rodilla = this.doblez(cadera, [pie[0], pie[1] + .08], .52, .5, 1), codo = this.doblez(hombro, mano, .38, .3, -1);
-    // Pierna y tenis
-    this.linea([cadera, rodilla, [pie[0], pie[1] + .08]], "#8a9197", .19);
+    const c = this.c, p = this.personaje, tobillo = [pie[0], pie[1] + .08];
+    const rodilla = this.doblez(cadera, tobillo, .52, .5, 1), codo = this.doblez(hombro, mano, .38, .3, -1);
+    const entre = (u, v, f) => [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f];
+    // Una raya que cruza el hueso de u a v, en el punto f.
+    const cruza = (u, v, f, medio, color, grosor) => { const [x, y] = entre(u, v, f), l = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = -(v[1] - u[1]) / l * medio, ny = (v[0] - u[0]) / l * medio; c.lineCap = "butt"; c.strokeStyle = color; c.lineWidth = grosor; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(x + nx, y + ny); c.stroke(); };
+    // Pierna, media o bota, y tenis
+    if (p.rodilla) { this.linea([entre(cadera, rodilla, .8), rodilla, tobillo], p.rodilla, .14); this.linea([entre(rodilla, tobillo, .38), tobillo], p.pierna, .14); this.linea([cadera, entre(cadera, rodilla, .86)], p.muslo, .22); }
+    else { this.linea([rodilla, tobillo], p.pierna, .19); this.linea([cadera, rodilla, entre(rodilla, tobillo, p.bota ? .04 : .95)], p.muslo, .19); }
+    if (p.bota) this.linea([entre(rodilla, tobillo, .12), tobillo], p.pierna, .18);
+    (p.rayasPierna || []).forEach((color, i) => cruza(rodilla, tobillo, (p.bota ? .3 : .45) + i * (p.bota ? .24 : .13), p.bota ? .09 : .07, color, .035));
+    if (p.bolsillo) { const [x, y] = entre(cadera, rodilla, .62); c.save(); c.translate(x, y); c.rotate(Math.atan2(rodilla[1] - cadera[1], rodilla[0] - cadera[0])); c.fillStyle = p.bolsillo; c.fillRect(-.09, -.075, .19, .13); c.fillStyle = COLOR.negro; c.fillRect(-.075, -.085, .022, .15); c.restore(); }
     c.save(); c.translate(pie[0], pie[1]); c.rotate(giroPie);
-    this.curva("M-.12 .16 L.09 .17 Q.17 .1 .26 .07 Q.3 .03 .28 -.03 L-.12 -.03 Z", COLOR.blanco); this.curva("M-.12 -.01 L.29 -.01 L.28 -.045 L-.12 -.045 Z", "#cfd3d6");
-    this.linea([[.05, .1], [.1, .075]], COLOR.azul, .018); this.linea([[.1, .125], [.15, .095]], COLOR.azul, .018);
+    this.curva("M-.12 .16 L.09 .17 Q.17 .1 .26 .07 Q.3 .03 .28 -.03 L-.12 -.03 Z", p.tenis); this.curva("M-.12 -.01 L.29 -.01 L.28 -.045 L-.12 -.045 Z", p.suela);
+    if (!p.bota) { this.linea([[.05, .1], [.1, .075]], p.cordones, .018); this.linea([[.1, .125], [.15, .095]], p.cordones, .018); }
     c.restore();
-    // Hoodie
-    this.linea([cadera, hombro], "#2a2f36", .33);
+    // Ropa de arriba. k: un punto del torso (f: de hombro a cadera; lado: positivo hacia el pecho)
     const tx = cadera[0] - hombro[0], ty = cadera[1] - hombro[1], l = Math.hypot(tx, ty), k = (f, lado) => [hombro[0] + tx * f - ty / l * lado, hombro[1] + ty * f + tx / l * lado];
-    this.linea([k(.2, -.075), k(.78, -.075)], COLOR.brillo, .045);
-    // Capota
-    c.save(); c.translate(hombro[0], hombro[1]); c.rotate(Math.atan2(ty, tx) + Math.PI / 2 - .26);
-    this.curva("M-.13 .15 Q-.24 .06 -.23 -.17 Q-.1 -.13 .09 .02 L-.01 .08 Z", COLOR.brillo); c.restore();
-    this.cabeza(hombro, giroCabeza);
-    // Brazo y guante
-    this.linea([hombro, codo, mano], COLOR.negro, .14);
-    this.circulo(mano[0], mano[1], .085, COLOR.azul);
-  }
-
-  // Calcada de juego-3-partida.png. El punto (275,378) es la base del cuello.
-  cabeza([x, y], giro) {
-    const c = this.c; c.save(); c.translate(x, y); c.rotate(giro); c.scale(1 / CABEZA_PX, -1 / CABEZA_PX); c.translate(-275, -378);
-    this.curva("M190 296 L336 296 L346 336 L275 392 L222 332 Z", "#b87f54");                                              // Cuello
-    this.curva("M118 238 L180 311 L200 292 L236 236 L196 166 Z", "#4a2c1c");                                              // Lado del pelo
-    this.curva("M196 168 L236 130 L276 120 L300 148 L344 165 L333 192 L346 210 L357 240 Q360 285 300 306 Q240 312 192 298 L206 262 L236 236 Z", "#d39a70"); // Cara
-    this.curva("M226 276 Q290 262 326 222 L346 210 L357 240 Q360 285 300 306 Q240 312 192 298 Z", "#a87854");             // Barba corta
-    this.curva("M118 240 Q70 200 84 150 Q110 62 212 57 Q286 62 277 120 Q225 124 196 168 Q160 214 118 240 Z", "#26150d");  // Pelo
-    this.trazoLinea("M110 160 Q134 108 190 86", "#4a2c1c", 10);
-    c.fillStyle = "#cf9366"; c.beginPath(); c.ellipse(216, 257, 20, 27, -.3, 0, 7); c.fill();                              // Oreja
-    this.circulo(277, 177, 17, COLOR.blanco); this.circulo(283, 174, 10, "#2a1712"); this.circulo(286, 170, 3, COLOR.blanco);
-    this.linea([[236, 170], [276, 141]], "#26150d", 11);                                                                   // Ceja
-    this.linea([[317, 239], [342, 214]], "#7c3c2c", 9);                                                                    // Boca
-    c.restore();
+    if (p.suelta) { // El borde de la camiseta o la chaqueta vuela con el viento.
+      const v = this.viento, o = Math.sin(this.tiempo * 17) * .035 * v;
+      this.figura([k(.45, -.15), k(.85, -.2 - .1 * v + o), k(1.12, -.2 - .16 * v - o), k(1.12, .02)], p.suelta);
+    }
+    this.linea([cadera, hombro], p.torso, .33);
+    this.linea([k(.2, -.075), k(.78, -.075)], p.brillo, .045);
+    (p.franjas || []).forEach((color, i) => cruza(hombro, cadera, .34 + i * .13, .165, color, i ? .045 : .085));
+    if (p.cinturon) cruza(hombro, cadera, 1.08, .16, p.cinturon, .06);
+    if (p.numero) { const [x, y] = k(.74, -.02); c.save(); c.translate(x, y); c.rotate(Math.atan2(ty, tx) + Math.PI / 2); c.scale(.01, -.01); this.numero(0, 0, 17, p.numero); c.restore(); }
+    if (p.broche) this.linea([k(.3, .09), k(.42, .09)], p.broche, .025);
+    if (p.capota) {
+      c.save(); c.translate(hombro[0], hombro[1]); c.rotate(Math.atan2(ty, tx) + Math.PI / 2 - .26);
+      this.curva("M-.13 .15 Q-.24 .06 -.23 -.17 Q-.1 -.13 .09 .02 L-.01 .08 Z", p.capota); c.restore();
+    }
+    // Las medidas de cada cabeza vienen de juego-3-partida.png. El punto (275,378) es la base del cuello.
+    c.save(); c.translate(hombro[0], hombro[1]); c.rotate(giroCabeza); c.scale(1 / CABEZA_PX, -1 / CABEZA_PX); c.translate(-275, -378);
+    p.cabeza(this, this.viento, this.tiempo); c.restore();
+    // Brazo, puño y guante
+    this.linea([hombro, codo, mano], p.antebrazo, p.antebrazo === p.brazo ? .14 : .11);
+    if (p.antebrazo !== p.brazo) { this.linea([hombro, entre(hombro, codo, .8)], COLOR.sombraBlanco, .2); this.linea([hombro, entre(hombro, codo, .76)], p.brazo, .17); }
+    else if (p.brazo === p.torso) this.linea([entre(hombro, codo, .15), codo], p.brillo, .025); // Para que el brazo no se pierda en el torso.
+    cruza(codo, mano, .72, .075, p.puno, .045);
+    this.circulo(mano[0], mano[1], .085, p.guante);
   }
 
   // Queda sentado en el piso y sacude la cabeza, sin heridas.

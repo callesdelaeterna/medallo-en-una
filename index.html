@@ -33,7 +33,7 @@
 
 <!-- AJUSTES DE FÍSICA (se oculta en la etapa final) -->
 <div id="panel" hidden>
-  <header><b>Física</b><button id="btnCerrarPanel">Cerrar</button></header>
+  <header><b id="nombreMoto">Física</b><button id="btnCerrarPanel">Cerrar</button></header>
   <div id="sliders"></div>
   <button id="btnOriginales">Volver a los originales</button>
   <button id="btnCopiar">Copiar valores</button>
@@ -46,6 +46,22 @@
   <button id="btnJugar" class="grande">Jugar</button>
   <button class="abreAyuda">Cómo se juega</button>
   <p id="recordsMenu"></p>
+</section>
+
+<!-- ELEGIR PILOTO Y MOTO -->
+<section id="elegir" class="pantalla">
+  <div id="personajes" role="group" aria-label="Elige piloto"></div>
+  <div id="garaje">
+    <button id="motoAntes" class="flecha" aria-label="Moto anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="4"/></svg></button>
+    <canvas id="motoDibujo"></canvas>
+    <button id="motoDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="4"/></svg></button>
+    <div id="motoInfo" aria-live="polite">
+      <h2 id="motoNombre"></h2><p id="motoDescripcion"></p>
+      <dl><dt>Fuerza</dt><dd><i id="barra-fuerza"></i></dd><dt>Peso</dt><dd><i id="barra-peso"></i></dd><dt>Dificultad</dt><dd><i id="barra-dificultad"></i></dd></dl>
+      <p id="motoRecord"></p>
+    </div>
+    <div id="acciones"><button id="btnArrancar" class="grande">Arrancar</button><button class="alMenu">Menú</button></div>
+  </div>
 </section>
 
 <!-- PAUSA -->
@@ -67,7 +83,7 @@
   <div id="finNumero"></div>
   <p id="finTexto"></p>
   <button id="btnOtra" class="grande">Otra vez</button>
-  <button class="alMenu">Menú</button>
+  <div class="fila"><button id="btnCambiar">Cambiar moto</button><button class="alMenu">Menú</button></div>
 </section>
 
 <!-- CÓMO SE JUEGA -->
@@ -88,6 +104,8 @@
 <script src="js/ajustes.js"></script>
 <script src="js/fisica.js"></script>
 <script src="js/escenario.js"></script>
+<script src="js/motos.js"></script>
+<script src="js/personajes.js"></script>
 <script src="js/dibujo.js"></script>
 <script src="js/juego.js"></script>
 </body>

@@ -14,9 +14,10 @@ Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están 
 
 ## Estado
 - Etapa 1 aprobada en mecánica ("me gusta la mecánica de la moto").
-- Etapa 2 cerrada: la física quedó aprobada por ahora ("dejemos las físicas así"). No tocar `fisica.js` ni `ajustes.js` sin que lo pida.
-- Interfaz hecha (menú, partida, pausa, resultado, cómo se juega). Falta que la persona la pruebe.
-- Siguiente: etapa 3 (La Gigante, La Cien, sonidos, marco de REC).
+- Etapa 2 cerrada: la física quedó aprobada por ahora ("dejemos las físicas así"). No tocar `fisica.js` ni los valores de La 450 sin que lo pida.
+- Interfaz hecha y publicada: https://callesdelaeterna.github.io/medallo-en-una/ (GitHub Pages, rama main).
+- Hechos: La Gigante, La Cien, los 4 personajes y la pantalla de selección (adelantados de la etapa 5 con su aprobación). Falta que la persona los pruebe.
+- Siguiente: sonidos con botón (lo que falta de la etapa 3) y luego etapa 4 (Recorrido). Celebraciones, mejoras y app: etapa 5.
 - Logo real en `marca/logo.png` (copia exacta de `referencias/logo.png`). Falta un archivo con solo la torre para el ícono de la app: pedirlo, no recortarlo ni inventarlo.
 
 ## Decisiones
@@ -31,4 +32,8 @@ Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están 
 - Etapa 2: la duración del stoppie depende de la velocidad y del control. Cerca del equilibrio (`equilibrioStoppie`, 40 grados) hace falta poco freno y se rueda más lejos.
 - Interfaz: `body[data-pantalla]` dice qué pantalla se ve (menu, jugando, pausa, fin, ayuda) y `mostrar()` en `juego.js` la cambia. Los sliders están en Pausa > Ajustar física. Letra Lexend en `lib/` (licencia libre OFL).
 - Récord de stoppie en metros; solo cuenta si la cola vuelve al piso sin caerse.
-- Arte: calcado de las referencias porque la persona pidió que se vea igual. `js/escenario.js` dibuja el barrio (medidas de juego-3) y `js/dibujo.js` La 450 (juego-5) y a Mateo (juego-3). Antes de dibujar algo nuevo, mirar y medir la imagen de referencia. Se adelantaron el marco de REC y el mural; faltan dron, camarógrafo, las otras motos y los otros personajes.
+- Arte: calcado de las referencias porque la persona pidió que se vea igual. `js/escenario.js` dibuja el barrio (medidas de juego-3) y `js/dibujo.js` La 450 (juego-5) y a Mateo (juego-3). Antes de dibujar algo nuevo, mirar y medir la imagen de referencia. Se adelantaron el marco de REC y el mural; faltan dron y camarógrafo.
+- Selección: pantalla `elegir`. `MOTO`, `quien` y `m` en `juego.js` dicen qué se está usando; se guardan en `moto` y `personaje`. Récords y sliders van aparte por moto (los de La 450 conservan sus claves viejas para no perder lo guardado).
+- `js/motos.js`: dibujos de La Gigante y La Cien, y dónde se sienta el piloto en cada moto. `js/personajes.js`: colores y cabeza de cada piloto.
+- `arte/*.png`: los personajes de cuerpo entero, recortados tal cual de juego-6-personajes-detalle.png.
+- La Gigante y La Cien parten de los valores del PROMPT, con cambios probados en simulación (por ejemplo La Cien: gas 290 y golpe 320, para que se pueda sostener).

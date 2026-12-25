@@ -17,7 +17,7 @@ svg { display:block; width:100%; fill:none; stroke:currentColor; stroke-width:2.
 
 /* Qué se ve en cada momento */
 .pantalla { display:none; position:fixed; inset:0; z-index:5; padding:var(--arr) var(--der) var(--aba) var(--izq); }
-[data-pantalla=menu] #menu, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda { display:flex; }
+[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda { display:flex; }
 body:not([data-pantalla=jugando]) #partida { display:none; }
 .centro { flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:#fff; background:rgba(27,30,35,.74); }
 .centro button:not(.grande) { background:rgba(255,255,255,.16); }
@@ -71,6 +71,32 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #recordsMenu { font-size:13px; font-weight:600; color:var(--cafe); }
 #menu button { width:100%; max-width:280px; }
 
+/* Elegir piloto y moto */
+#elegir { flex-direction:column; padding:0; background:var(--negro); }
+#personajes { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4, 1fr); }
+.tarjeta { position:relative; min-width:0; min-height:0; border-radius:0; padding:8px 10px 7px; display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto minmax(0, 1fr); text-align:left; overflow:hidden; }
+.tarjeta:active { transform:none; }
+.tarjeta:first-child { padding-left:var(--izq); }
+.tarjeta strong { grid-column:1 / 3; font-size:clamp(19px, 6.5vh, 46px); font-weight:800; line-height:1.1; }
+.tarjeta small { grid-column:1 / 3; font-size:clamp(11px, 3vh, 20px); font-weight:500; }
+.tarjeta img { grid-column:1 / 3; justify-self:center; height:100%; min-height:0; max-width:100%; object-fit:contain; pointer-events:none; }
+.tarjeta em { display:none; position:absolute; top:10px; right:10px; font-style:normal; font-size:clamp(10px, 2.8vh, 18px); font-weight:700; background:var(--negro); color:#fff; border-radius:20px; padding:4px 10px; }
+.tarjeta[aria-pressed=true] { box-shadow:inset 0 0 0 5px var(--negro); }
+.tarjeta[aria-pressed=true] em { display:block; }
+.tarjeta:focus-visible { outline-offset:-5px; }
+#garaje { display:flex; align-items:center; gap:8px; color:#fff; padding:8px var(--der) max(8px, env(safe-area-inset-bottom)) var(--izq); }
+#garaje .flecha { flex:none; width:44px; min-height:64px; padding:6px; background:none; }
+#motoDibujo { flex:none; width:clamp(128px, 24vw, 330px); height:clamp(92px, 26vh, 190px); border-radius:14px; }
+#motoInfo { flex:1; min-width:0; font-size:clamp(11px, 3vh, 17px); }
+#motoInfo h2 { font-size:clamp(18px, 5.6vh, 34px); line-height:1.1; }
+#motoInfo dl { display:grid; grid-template-columns:auto minmax(0, 220px); gap:3px 10px; align-items:center; margin:5px 0; font-weight:600; font-size:.95em; line-height:1.15; }
+#motoInfo dd { margin:0; height:8px; border-radius:4px; background:#434c54; overflow:hidden; }
+#motoInfo dd i { display:block; height:100%; border-radius:4px; background:var(--verde); transition:width .25s; }
+#motoRecord { font-weight:700; color:var(--verde); }
+#acciones { flex:none; display:flex; flex-direction:column; gap:9px; }
+#acciones .grande { min-height:52px; padding:0 clamp(14px, 3vw, 48px); font-size:clamp(17px, 5.4vh, 30px); }
+#acciones .alMenu { min-height:44px; background:rgba(255,255,255,.14); }
+
 /* Pausa, resultado y ayuda */
 .fila { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .logoFin { position:fixed; top:var(--arr); left:var(--izq); height:clamp(74px, 25vh, 150px); padding:8px; background:#fff; border-radius:12px; }
@@ -90,3 +116,4 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #girar svg { width:96px; }
 @media (orientation:portrait) and (pointer:coarse) { #girar { display:flex; } }
 @media (max-width:640px) { .pedal { width:118px; height:92px; } #pista { left:calc(var(--izq) + 126px); right:calc(var(--der) + 126px); font-size:14px; } #trucos p { font-size:12px; padding:2px 6px 0; } }
+@media (max-width:640px) { .tarjeta em { font-size:0; padding:3px 8px; } .tarjeta em::before { content:"✓"; font-size:14px; } }
