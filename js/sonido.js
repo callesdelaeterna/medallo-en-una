@@ -2,7 +2,7 @@
    cuadro() se llama en cada imagen: mira qué está pasando y mueve los sonidos.
    Los volúmenes y el carácter de cada motor se cambian aquí arriba. */
 
-const VOLUMEN = { todo: .9, motor: .5, viento: .16, llanta: .22, helicoptero: .5, sirena: .1, otraMoto: .22, golpes: .7, musiquitas: .3 };
+const VOLUMEN = { todo: .9, motor: .5, viento: .16, llanta: .22, helicoptero: .5, sirena: .1, otraMoto: .22, golpes: .7, musiquitas: .3, monedas: .16, musica: .36 }; // musica: el beat de fondo.
 
 // minimo y maximo: explosiones por segundo, en reposo y a fondo. tonos: el "cuerpo" del sonido.
 // seco: qué tan corta es cada explosión. ruido: qué tan rasposo. pares: explosiones por vuelta (en qué momento).
@@ -57,7 +57,7 @@ class Motor {
 }
 
 class Sonido {
-  constructor(callado) { this.callado = callado; this.ctx = null; this.nueva(); }
+  constructor(callado, conMusica = true) { this.callado = callado; this.conMusica = conMusica; this.ctx = null; this.nueva(); }
 
   // Se llama al empezar cada partida.
   nueva() { this.v = { marcha: 0, vueltas: .1, corte: 0, x: 0, charcos: 0, pisados: 0, tipo: null, lazo: 0, rueda: 0, detenido: false, caido: false, seVa: 0, enPiso: true }; }
@@ -91,6 +91,17 @@ class Sonido {
     this.sirena = ctx.createOscillator(); this.sirena.type = "square"; this.sirenaVol = ctx.createGain(); this.sirenaVol.gain.value = 0; const suave = ctx.createBiquadFilter(); suave.type = "lowpass"; suave.frequency.value = 1900;
     this.sirena.connect(suave).connect(this.sirenaVol).connect(this.todo); this.sirena.start();
     this.otra = new Motor(ctx, this.todo, MOTORES.cacharro); this.motor = null; this.deQuien = "";
+    // La música va aparte, para que el motor no la apachurre.
+    this.musicaVol = ctx.createGain(); this.musicaVol.gain.value = 0; this.musicaVol.connect(ctx.destination); this.cancion = null; this.ponerMusica(this.conMusica);
+  }
+
+  /* ---------- El beat de fondo (musica.js) ---------- */
+  async ponerMusica(si) {
+    this.conMusica = si; const { ctx } = this; if (!ctx) return;
+    this.musicaVol.gain.setTargetAtTime(si ? VOLUMEN.musica : 0, ctx.currentTime, si ? .8 : .15); // Entra y sale suave.
+    if (!si || this.cancion) return;
+    this.cancion = "grabando";
+    try { const s = ctx.createBufferSource(); s.buffer = await Musica.grabar(ctx); s.loop = true; s.connect(this.musicaVol); s.start(); this.cancion = s; } catch { this.cancion = null; } // Si no se puede, el juego sigue sin música.
   }
 
   /* ---------- Sonidos de un solo golpe ---------- */
@@ -186,6 +197,8 @@ class Sonido {
     if (golpe && !v.golpe) this.trombon();
     v.avisa = avisa; v.salta = salta; v.golpe = golpe;
     v.noche = e.noche;
+    if (e.ganadas > (v.ganadas ??= e.ganadas)) { v.serie = this.ctx.currentTime - (v.ultima || 0) < 1 ? Math.min(7, (v.serie ?? -1) + 1) : 0; v.ultima = this.ctx.currentTime; const f = [784, 880, 988, 1175, 1319, 1568, 1760, 1976][v.serie]; this.nota(VOLUMEN.monedas, .07, f, f, "triangle"); this.nota(VOLUMEN.monedas, .22, f * 1.5, f * 1.5, "triangle", .06); } // ¡Tilín! Cada una más agudita.
+    v.ganadas = e.ganadas;
     if (e.domi && !v.domi) { this.soplo(.35, 2.6, 260, 620, 1.2); for (const c of [.7, .95, 1.5]) for (const f of [660, 830]) this.nota(.16, .17, f, f, "square", c, 2600); } // Pasa pitando
     v.domi = !!e.domi;
     const monto = !!e.fan?.sube; if (e.fan && !v.fan) this.campanas([523, 659, 784], .11); if (monto && !v.monto) this.campanas([659, 784, 988, 1319], .08);

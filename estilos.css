@@ -32,6 +32,10 @@ h2 { font-size:var(--titulo); font-weight:800; line-height:1.15; }
 #datos { position:fixed; top:var(--arr); left:var(--izq); color:#fff; pointer-events:none; font-weight:600; font-size:var(--chico); line-height:1.3; text-shadow:0 1px 3px rgba(27,30,35,.55); }
 #tiempo { font-size:14px; }
 #segundos { font-size:30px; font-weight:800; line-height:1.05; font-variant-numeric:tabular-nums; }
+.moneda { display:inline-block; width:1em; height:1em; margin-right:.3em; vertical-align:-.12em; border-radius:50%; background:#ffc72e; box-shadow:inset 0 0 0 .16em #e09a14; }
+#monedas { margin-top:3px; font-size:14px; font-variant-numeric:tabular-nums; }
+#monedas[hidden] { display:none; }
+#monedero { margin-left:.5em; font-size:var(--texto); font-weight:700; }
 #barra { position:fixed; top:calc(var(--arr) + 4px); left:50%; transform:translateX(-50%); width:min(38vw, 380px); height:26px; border-radius:13px; border:5px solid var(--negro); background:#fff; overflow:visible; pointer-events:none; }
 #zona, #rojo { position:absolute; top:0; bottom:0; }
 #zona { background:var(--verde); }
@@ -43,9 +47,13 @@ h2 { font-size:var(--titulo); font-weight:800; line-height:1.15; }
 button:disabled { opacity:.35; cursor:default; }
 #btnPausa { position:fixed; top:var(--arr); right:var(--der); }
 /* Sonido: en el menú, a la derecha; en la pausa, abajo en la mitad. */
-#btnSonido { display:none; position:fixed; z-index:6; }
+#btnSonido, #btnMusica { display:none; position:fixed; z-index:6; }
 [data-pantalla=menu] #btnSonido { display:block; right:var(--der); top:calc((var(--franja) - 48px) / 2); }
-[data-pantalla=pausa] #btnSonido { display:block; left:calc(50% - 24px); bottom:var(--aba); background:rgba(255,255,255,.16); }
+[data-pantalla=pausa] #btnSonido { display:block; left:calc(50% - 56px); bottom:var(--aba); background:rgba(255,255,255,.16); }
+[data-pantalla=pausa] #btnMusica { display:block; left:calc(50% + 8px); bottom:var(--aba); background:rgba(255,255,255,.16); }
+#btnMusica .equis { display:none; }
+#btnMusica[aria-pressed=true] .equis { display:inline; }
+#btnMusica .parlante { fill:currentColor; }
 #btnSonido .equis, #btnSonido[aria-pressed=true] .ondas { display:none; }
 #btnSonido[aria-pressed=true] .equis { display:inline; }
 #btnSonido .parlante { fill:currentColor; }

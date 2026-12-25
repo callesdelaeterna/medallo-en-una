@@ -25,9 +25,11 @@ class Enemigos {
     this.fan = null;                                     // La copiloto. x: dónde espera. sube: segundos desde que se montó (0 = esperando).
     this.enAire = []; this.trancazo = 0;                 // Botellas volando y lo que falta del golpe.
     this.foto = 0; this.faltaFoto = this.proximaFoto(.5); // Calles sacando la cámara: segundos desde que empezó (0 = no).
-    this.domi = null; this.faltaDomi = this.proximoDomi(.6);
-    this.falta = this.a.primerEnemigo;
-    this.vieja = null; this.viejitas = 0; this.atropello = false; this.faltaVieja = Viejita.proxima(this.a, .8); // La viejita que cruza (viejita.js).
+    this.domi = null;
+    // Un solo reloj para todos. vez: va uno que molesta y uno que pasa (viejita o domiciliario), por turnos.
+    this.falta = this.a.primerEnemigo; this.vez = this.a.enemigoInicial ? 0 : this.vez || 0;
+    this.monedas = []; this.ganadas = 0; this.faltaMonedas = 5; // monedas.js
+    this.vieja = null; this.viejitas = 0; this.atropello = false; // La viejita que cruza (viejita.js).
     this.distancia = 12; this.detenido = false; this.volados = 0;
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
     this.noche = false; this.letrero = 0; this.besado = false; this.vinoElla = false; // Premio: una vez por partida.
@@ -69,10 +71,12 @@ class Enemigos {
   }
 
   /* ---------- El domiciliario: pasa cuando menos piensa, sin hacer daño ---------- */
-  proximoDomi(parte = 1) { return this.a.domiCada ? this.a.domiCada * parte * (.5 + Math.random()) : Infinity; }
-  pasoDomi(dt, sim) {
-    if (this.domi) { this.domi.t += dt; this.domi.x = -8 + 6.2 * this.domi.t; if (this.domi.x > 17) { this.domi = null; this.faltaDomi = this.proximoDomi(); } return; }
-    if (this.tipo || this.vieja || this.fan?.sube === 0 || sim.caido || sim.velocidad < 6 || (this.faltaDomi -= dt) > 0) return;
+  pasoDomi(dt) {
+    if (!this.domi) return;
+    this.domi.t += dt; this.domi.x = -8 + 6.2 * this.domi.t;
+    if (this.domi.x > 17) { this.domi = null; this.falta = this.descanso(); }
+  }
+  saleDomi() {
     let frase; do frase = Math.floor(Math.random() * GRITOS_DOMI.length); while (frase === this.ultimaFrase);
     this.ultimaFrase = frase; this.domi = { t: 0, x: -8, frase };
   }
@@ -118,23 +122,36 @@ class Enemigos {
     return "";
   }
 
+  // Segundos libres entre un evento y otro.
+  descanso() { return this.a.descansoMin + Math.random() * Math.max(0, this.a.descansoMax - this.a.descansoMin); }
+
+  // A quién le toca salir.
+  sale(sim) {
+    const pasan = [this.a.viejita && "viejita", this.a.domiciliario && "domi"].filter(Boolean);
+    if (pasan.length && (!this.a.enemigos || this.vez % 2)) {
+      if (pasan[(this.vez >> 1) % pasan.length] === "domi") this.saleDomi(); else if (!Viejita.sale(this, sim)) return; // Si va muy despacio, espera.
+      this.vez += this.a.enemigos ? 1 : 2; return;
+    }
+    if (!this.a.enemigos) { this.falta = this.descanso(); return; }
+    this.vez++; this.tipo = TURNOS[this.turno++ % TURNOS.length]; this.lazo = 0; this.faltaJalon = CADA_JALON * .7;
+    this.t = 0; this.tiradas = 0; this.seVa = 0; this.distancia = 12;
+  }
+
   paso(dt, sim) {
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }
     if (!this.noche && !sim.caido && sim.tiempoRueda >= this.a.premioNoche) { this.noche = true; this.letrero = 3; }
     this.letrero -= dt; this.libera = Math.max(0, this.libera - dt);
-    this.pasoDomi(dt, sim); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
+    const moneda = Monedas.paso(this, dt, sim); this.pasoDomi(dt); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
     if (this.fan) this.pasoFan(dt, sim);
-    const dice = Viejita.paso(this, dt, sim); if (this.vieja || dice) return dice; // Mientras cruza, los demás esperan.
+    const dice = Viejita.paso(this, dt, sim); if (this.vieja || dice || moneda) return dice || moneda; // Mientras cruza, los demás esperan.
     if (!this.tipo) {
       if (!this.vinoElla && !sim.caido && sim.tiempoRueda >= this.a.premioBeso) { this.vinoElla = true; this.tipo = "beso"; this.t = 0; return; }
       if (!this.fan && !sim.caido && sim.tiempoRueda >= this.a.premioFan) { this.fan = { x: sim.chasis.getPosition().x + 18, sube: 0 }; return; }
       if (this.domi || this.fan?.sube === 0) return; // De a un invitado a la vez.
       if (!this.vinieron && !sim.caido && sim.tiempoRueda >= this.a.premioParceros) { this.vinieron = true; this.tipo = "parceros"; this.t = 0; return; }
       // Solo corre el reloj cuando la moto va andando.
-      if (!this.a.enemigos || sim.caido || sim.velocidad < 6) return;
-      if ((this.falta -= dt) > 0) return;
-      this.tipo = TURNOS[this.turno++ % TURNOS.length]; this.lazo = 0; this.faltaJalon = CADA_JALON * .7;
-      this.t = 0; this.tiradas = 0; this.seVa = 0; this.distancia = 12;
+      if (sim.caido || sim.velocidad < 6) return;
+      if ((this.falta -= dt) <= 0) this.sale(sim);
       return;
     }
     this.t += dt;
@@ -144,7 +161,7 @@ class Enemigos {
     return this.tipo === "helicoptero" ? this.pasoHelicoptero(dt, sim) : this.pasoPatrulla(dt, sim);
   }
 
-  irse() { this.tipo = null; this.gotas = []; this.falta = this.a.entreEnemigos; }
+  irse() { this.tipo = null; this.gotas = []; this.falta = this.descanso(); }
 
   /* ---------- Helicóptero: entra, vacía la olla dos veces y se va ---------- */
   // Dónde va, en metros respecto a la moto.
@@ -200,6 +217,7 @@ class Enemigos {
     if (this.tipo === "patrulla") { const p = x - this.distancia; this.patrulla(d, p, sim); }
   }
   dibujarAdelante(d, sim, x) {
+    Monedas.dibujar(d, this, sim, x);
     this.chapuzon(d, sim);
     if (this.vieja?.golpe) Viejita.dibujar(d, this, sim);
     if (this.tipo === "patrulla" && this.seVa && !sim.caido) this.globo(d, x + .3, sim.loma(x) + 2.75, "¡A mamar, pirobos!", 30);

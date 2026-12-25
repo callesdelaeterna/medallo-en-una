@@ -30,7 +30,7 @@ function seguirPartida(g) {
     });
     sim.aplicarAjustes(); sim.ponerPista(); sim.guardarAnterior();
     enemigos.reiniciar(); Object.assign(enemigos, g.enemigos);
-    for (const k of ["faltaFoto", "faltaDomi", "faltaVieja"]) enemigos[k] ??= Infinity; // "Nunca" no se puede guardar como número.
+    for (const k of ["faltaFoto"]) enemigos[k] ??= Infinity; // "Nunca" no se puede guardar como número.
     partida = g.partida; sobrante = 0; mensajeHasta = 0; ultimoGrito = sim.tiempoRueda; antesX = sim.chasis.getPosition().x;
     sonido.nueva(); espera = 3; // Tres segundos para acomodar los dedos.
     mostrar("jugando");
@@ -54,6 +54,7 @@ function abrirRecords() {
     const s = leer("record-" + id, 0), st = leer("record-stoppie-" + id, 0), r = registro[id], p = r && PERSONAJES.find(p => p.id === r.piloto);
     return `<article><h3>${MOTOS[id].nombre}</h3><b>${s ? uno(s) + " s" : "–"}</b><small>${[p && `${p.nombre}, ${fecha(r.fecha)}`, st && `Stoppie ${Math.round(st)} m`].filter(Boolean).join(" · ") || "Sin récord"}</small></article>`;
   }).join("");
+  $("monedero").innerHTML = monedero ? `<i class="moneda"></i>${monedero}` : "";
   mostrar("records");
 }
 $("btnGuardadas").onclick = abrirGuardadas;

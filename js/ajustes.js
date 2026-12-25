@@ -17,10 +17,16 @@ const AJUSTES = {
   reductorAlto: 0.08,     // Altura en metros. Más alto = desestabiliza más. 0 = sin reductores.
   reductorLargo: 2.4,     // Metros de largo. Más corto = golpe más seco.
 
+  // --- EL RITMO DE LOS EVENTOS (enemigos, viejita, domiciliario y monedas) ---
+  descansoMin: 15,        // Segundos libres entre un evento y otro: lo mínimo...
+  descansoMax: 20,        // ...y lo máximo. Más alto = partida más tranquila.
+  primerEnemigo: 15,      // Segundos andando antes del primer evento.
+
+  // --- MONEDAS ---
+  monedas: 10,            // Cuántas salen en cada grupo. 0 = no salen. En una rueda valen doble.
+
   // --- LOS TOMBOS (helicóptero y patrulla) ---
   enemigos: 1,            // 1 = salen, 0 = no salen.
-  primerEnemigo: 14,      // Segundos andando antes del primero.
-  entreEnemigos: 13,      // Segundos de descanso entre uno y otro.
   patrullaDura: 8,        // Segundos que te persigue la patrulla.
   patrullaPaciencia: 1.8, // Segundos con la rueda abajo antes de que te agarren. Más bajo = más difícil.
   ladronDura: 10,         // Segundos que te persigue el ladrón.
@@ -28,10 +34,10 @@ const AJUSTES = {
   ladronJalon: 5,         // Fuerza del jalón con el lazo. Más alto = más duro, 0 = no jala.
   botellaGolpe: 3,        // Cuánto baja la rueda un botellazo de Don Botella. Más alto = más duro.
   enemigoInicial: 0,      // Cuál enemigo sale primero: 0 se turnan entre partidas, 1 helicóptero, 2 Don Botella, 3 tombos, 4 El Uñas.
-  domiCada: 25,           // Segundos, más o menos, entre domiciliarios. Nunca se sabe exactamente. 0 = no pasa.
+  domiciliario: 1,        // 1 = pasa el domiciliario, 0 = no pasa.
 
   // --- LA VIEJITA que cruza la calle ---
-  viejitaCada: 22,        // Segundos, más o menos, entre una viejita y otra. 0 = no sale.
+  viejita: 1,             // 1 = sale, 0 = no sale.
   viejitaAviso: 2.4,      // Segundos antes de llegar en que se avisa. Más bajo = más difícil.
   viejitaFreno: 0.07,     // Cuánto hay que frenar para que salte: 0.07 es un toque. Más alto = hay que frenar más.
 

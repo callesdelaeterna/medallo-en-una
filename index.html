@@ -25,6 +25,7 @@
     <div id="queHace">En una rueda</div>
     <div id="tiempo"><b id="segundos">0,0</b> s</div>
     <div id="detalle"></div>
+    <div id="monedas" hidden><i class="moneda"></i><b id="cuantas">0</b></div>
   </div>
   <div id="barra" role="img" aria-label="Barra de equilibrio"><i id="zona"></i><i id="rojo"></i><b id="marca"></b></div>
   <div id="rec" hidden>REC</div>
@@ -64,7 +65,7 @@
   <button class="alMenu">Menú</button>
 </section>
 <section id="records" class="pantalla centro">
-  <h2>Récords</h2>
+  <h2>Récords <span id="monedero"></span></h2>
   <div id="tablaRecords"></div>
   <button class="alMenu grande">¡Listo, parce!</button>
 </section>
@@ -127,6 +128,8 @@
 
 <button id="btnSonido" class="redondo" aria-label="Quitar o poner el sonido" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="parlante" d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.5a8 8 0 0 1 0 11"/><path class="equis" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 
+<button id="btnMusica" class="redondo" aria-label="Quitar o poner la música" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle class="parlante" cx="6.6" cy="17.5" r="2.4"/><circle class="parlante" cx="16.6" cy="15.5" r="2.4"/><path class="equis" d="M4 4l16 16" stroke-width="3"/></svg></button>
+
 <div id="girar"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="5"/><path d="M22 10a24 24 0 0 1 22 0M44 4v7h-7"/></svg><h2>Girá el celular, parce</h2><p>Esto se juega en horizontal.</p></div>
 
 <script src="lib/planck.min.js"></script>
@@ -142,7 +145,9 @@
 <script src="js/gente.js"></script>
 <script src="js/parceros.js"></script>
 <script src="js/viejita.js"></script>
+<script src="js/monedas.js"></script>
 <script src="js/enemigos.js"></script>
+<script src="js/musica.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/guardar.js"></script>

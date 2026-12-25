@@ -6,20 +6,18 @@ const SALTA = .62, ALCANZA = .2, CANSA = 7; // Segundos: lo que dura el salto, l
 const ACERA = .27, MITAD = -.04;            // Metros: qué tan arriba se dibuja en la acera y en la mitad de la calle.
 
 const Viejita = {
-  proxima(a, parte = 1) { return a.viejitaCada ? a.viejitaCada * parte * (.7 + Math.random() * .6) : Infinity; },
+  // Le toca salir: aparece en la puerta de la tienda que siga, lejos de los policías acostados. Devuelve si pudo.
+  sale(e, sim) {
+    const rapidez = sim.velocidad; if (rapidez < 8 || e.enAire.length) return false;
+    let x = sim.delantera.getPosition().x + sim.m.radioLlanta + Math.max(20, rapidez * (e.a.viejitaAviso + .3));
+    for (let i = 0; i < 5; i++) { x = e.puerta ? e.puerta(x) : x; if (!sim.reductores(x - 14, x + 5).length) break; x += 5; }
+    e.vieja = { x, t: 0, avisada: false, frena: 0, salta: 0, golpe: 0, cuenta: false }; return true;
+  },
 
   // La lógica. e: los Enemigos. Devuelve una frase cuando pasa algo.
   paso(e, dt, sim) {
     const v = e.vieja, a = e.a, frente = sim.delantera.getPosition().x + sim.m.radioLlanta, rapidez = Math.max(0, sim.velocidad);
-    if (!v) {
-      if (sim.caido || rapidez < 8) return;
-      e.faltaVieja -= dt;
-      if (e.faltaVieja > 0 || e.tipo || e.domi || e.enAire.length || e.fan?.sube === 0) return;
-      // Sale por la puerta de la tienda que siga, lejos de los policías acostados.
-      let x = frente + Math.max(20, rapidez * (a.viejitaAviso + .3));
-      for (let i = 0; i < 5; i++) { x = e.puerta ? e.puerta(x) : x; if (!sim.reductores(x - 14, x + 5).length) break; x += 5; }
-      e.vieja = { x, t: 0, avisada: false, frena: 0, salta: 0, golpe: 0, cuenta: false }; return;
-    }
+    if (!v) return;
     const lejos = v.x - .2 - frente;
     if (v.golpe) { v.golpe += dt; this.parar(sim, 1 - 2.2 * dt); return; }
     if (!v.avisada) { if (lejos > Math.max(9, rapidez * a.viejitaAviso)) return; v.avisada = true; }
@@ -30,7 +28,7 @@ const Viejita = {
     } else v.salta += dt;
     if (lejos <= 0 && v.salta < ALCANZA && !sim.caido) return this.golpe(e, sim);
     if (v.salta >= ALCANZA && !v.cuenta && !sim.caido) { v.cuenta = true; e.viejitas++; return "¡Salvaste a la viejita!"; }
-    if (lejos < -12) { e.vieja = null; e.faltaVieja = this.proxima(a); }
+    if (lejos < -12) { e.vieja = null; e.falta = e.descanso(); }
   },
   golpe(e, sim) {
     e.vieja.golpe = .001; e.vieja.salta = 0; e.atropello = true; sim.caido = true;

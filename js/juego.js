@@ -51,11 +51,14 @@ const lista = m => [
   [AJUSTES, "premioNoche", "Premio de la noche: segundos", 3, 120, 1],
   [AJUSTES, "premioFan", "Premio de la copiloto: segundos", 3, 100, 1],
   [AJUSTES, "enemigoInicial", "Primer enemigo: 0 se turnan, 1 helicóptero, 2 Botella, 3 tombos, 4 Uñas", 0, 4, 1],
-  [AJUSTES, "viejitaCada", "Viejita: cada cuántos segundos", 0, 60, 1],
+  [AJUSTES, "descansoMin", "Eventos: descanso mínimo, segundos", 5, 40, 1],
+  [AJUSTES, "descansoMax", "Eventos: descanso máximo, segundos", 5, 60, 1],
+  [AJUSTES, "monedas", "Monedas en cada grupo", 0, 20, 1],
+  [AJUSTES, "viejita", "Viejita: 1 = sale, 0 = no", 0, 1, 1],
   [AJUSTES, "viejitaAviso", "Viejita: segundos de aviso", 1.2, 4, .1],
   [AJUSTES, "viejitaFreno", "Viejita: cuánto hay que frenar", .03, .6, .01],
   [AJUSTES, "botellaGolpe", "Botellas: qué tanto bajan la rueda", 0, 9, .5],
-  [AJUSTES, "domiCada", "Domiciliario: cada cuántos segundos", 0, 60, 5],
+  [AJUSTES, "domiciliario", "Domiciliario: 1 = pasa, 0 = no", 0, 1, 1],
   [AJUSTES, "ladronPaciencia", "Ladrón: paciencia", .5, 4, .1],
   [AJUSTES, "ladronJalon", "Ladrón: fuerza del jalón", 0, 8, .5],
   [AJUSTES, "patrullaPaciencia", "Patrulla: paciencia", .8, 4, .1],
@@ -81,7 +84,7 @@ const sim = new Simulacion(planck, AJUSTES, m);
 const dibujo = new Dibujo($("lienzo"));
 const enemigos = new Enemigos(AJUSTES);
 enemigos.puerta = x => dibujo.escenario.puerta(x, dibujo.escala); // De dónde sale la viejita.
-const sonido = new Sonido(leer("silencio", false));
+const sonido = new Sonido(leer("silencio", false), leer("musica", true));
 
 let LISTA, entradas;
 function armarSliders() {
@@ -166,6 +169,7 @@ let partida, sobrante = 0, listoDesde = 0, espera = 0; // espera: la cuenta de 3
 
 function reiniciar() {
   if (cerrada(MOTO)) return;
+  guardarMonedas();
   borrarPartida(partida?.id); espera = 0;
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante;
   // Lo mejor de esta partida.
@@ -186,7 +190,10 @@ function anotarStoppie({ s, m: metros }) {
   if (metros > partida.stoppie) partida.stoppie = metros;
   if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); }
 }
-function guardarRueda() { if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { piloto: quien.id, fecha: Date.now() } }); } }
+// El monedero: todas las monedas cogidas en la vida.
+let monedero = leer("monedero", 0);
+function guardarMonedas() { const nuevas = enemigos.ganadas - (partida?.cobradas || 0); if (!partida || nuevas <= 0) return; partida.cobradas = enemigos.ganadas; monedero += nuevas; guardar("monedero", monedero); }
+function guardarRueda() { guardarMonedas(); if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { piloto: quien.id, fecha: Date.now() } }); } }
 // Aguantó los segundos de la moto secreta: queda guardada de una vez.
 function liberarMoto() { liberada = true; guardar("liberada", true); partida.libero = true; enemigos.libera = 4; }
 
@@ -217,7 +224,7 @@ function terminar() {
   $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
   // Una sola línea: datos y premios.
   const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (partida.libero ? "🏍️" : "");
-  $("finTexto").innerHTML = [`Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
+  $("finTexto").innerHTML = [`Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, enemigos.ganadas && `<i class="moneda"></i>${enemigos.ganadas}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
 }
@@ -272,6 +279,8 @@ document.fonts?.ready.then(() => { if (pantalla === "elegir") verEleccion(); });
 function verSonido() { $("btnSonido").setAttribute("aria-pressed", sonido.callado); }
 function cambiarSonido() { sonido.callar(!sonido.callado); guardar("silencio", sonido.callado); verSonido(); sonido.tic(); }
 $("btnSonido").onclick = cambiarSonido; verSonido();
+function verMusica() { $("btnMusica").setAttribute("aria-pressed", !sonido.conMusica); }
+$("btnMusica").onclick = () => { sonido.ponerMusica(!sonido.conMusica); guardar("musica", sonido.conMusica); verMusica(); }; verMusica();
 // Cualquier toque lo despierta: el iPhone no deja sonar antes, y a veces lo apaga (una llamada, por ejemplo).
 for (const ev of ["pointerup", "touchend", "click", "keydown"]) addEventListener(ev, () => sonido.despertar(), true);
 addEventListener("click", e => { if (e.target.closest("button:not(#btnSonido)")) sonido.tic(); });
@@ -397,6 +406,7 @@ function ciclo(ahora) {
     $("queHace").textContent = stoppie ? "Stoppie" : "En una rueda";
     $("segundos").textContent = uno(stoppie ? sim.tiempoStoppie : sim.tiempoRueda);
     $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h";
+    $("monedas").hidden = !enemigos.ganadas; $("cuantas").textContent = enemigos.ganadas;
     $("pista").textContent = pista();
     $("mensaje").classList.toggle("ver", performance.now() < mensajeHasta);
     // Marco de cámara: alguien te está grabando.
