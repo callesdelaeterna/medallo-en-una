@@ -74,6 +74,7 @@ button:disabled { opacity:.35; cursor:default; }
 #turbo::before { content:""; position:absolute; inset:-14px -22px -4px; }
 #turbo * { pointer-events:none; }
 #turbo.listo { background:var(--verde); border-color:#fff; color:var(--negro); animation:late 1s infinite; }
+#turbo.volate { animation-duration:.35s; box-shadow:0 0 0 7px rgba(156,198,52,.4); } /* Hay un enemigo: con el turbo se le vuela. */
 #turbo.prendido { background:#ff7a1a; border-color:#fff; color:#fff; }
 @keyframes late { 50% { transform:scale(1.08); } }
 #energia { position:fixed; right:calc(var(--der) + 47px); bottom:calc(var(--aba) + 94px); width:18px; height:min(26vh, 120px); display:flex; flex-direction:column-reverse; gap:3px; pointer-events:none; }

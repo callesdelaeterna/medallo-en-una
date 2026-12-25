@@ -11,6 +11,7 @@ const TURNOS = ["helicoptero", "botellas", "patrulla", "ladron"];
 const BOTELLAZOS = [2.6, 4.3, 6, 7.7], VUELO = .8, EMPUJA = .3; // Segundos en que tira cada botella, lo que se demora en llegar y lo que dura el golpe.
 const JALA = .5, AMAGA = .8, CADA_JALON = 3; // Segundos: lo que dura el jalón, el aviso antes, y cada cuánto.
 const FOTO = { bolso: .35, ojo: .75, clic: 1.15, baja: 1.55, guarda: 1.95, fin: 2.3 }; // Segundos: mano al bolso, cámara al ojo, clic, baja, guarda y vuelve al manubrio.
+const REBASA = 1.3; // Segundos que se demora en quedar atrás el que se deja botado con el turbo.
 const LLEGAN = 1.5, SEVAN = 1.8; // Segundos en que los parceros llegan y se van.
 const suave = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
 const LEJOS = 3.6, ATRAPA = 1.75; // Metros entre la patrulla y la moto: persiguiendo, y cuando la alcanza.
@@ -23,6 +24,7 @@ class Enemigos {
     // La fila sigue donde quedó en la partida anterior, para que salgan todos aunque uno se caiga rápido.
     this.turno = this.a.enemigoInicial ? Math.round(this.a.enemigoInicial) - 1 : this.turno || 0;
     this.fan = null;                                     // La copiloto. x: dónde espera. sube: segundos desde que se montó (0 = esperando).
+    this.rebasa = 0;                                     // Segundos desde que el turbo dejó atrás al helicóptero o a Don Botella (0 = no).
     this.enAire = []; this.trancazo = 0;                 // Botellas volando y lo que falta del golpe.
     this.foto = 0; this.faltaFoto = this.proximaFoto(.5); // Calles sacando la cámara: segundos desde que empezó (0 = no).
     this.domi = null;
@@ -83,7 +85,7 @@ class Enemigos {
   }
 
   /* ---------- Don Botella: va adelante en su carreta y tira botellas que bajan la rueda ---------- */
-  get carreta() { return 13 - 8.2 * suave(this.t / 1.8) + 11 * suave((this.t - 10) / 1.6); } // Metros adelante de la moto.
+  get carreta() { return 13 - 8.2 * suave(this.t / 1.8) + 11 * suave((this.t - 10) / 1.6) - 18 * suave(this.rebasa / REBASA); } // Metros adelante de la moto.
   get brazoBotella() { return Math.max(0, ...BOTELLAZOS.map(b => { const f = this.t - b; return f < -.35 || f > .35 ? 0 : f < 0 ? (f + .35) / .35 : 1 - f / .35; })); }
   pasoBotellas(dt, sim) {
     if (this.tiradas < BOTELLAZOS.length && this.t > BOTELLAZOS[this.tiradas] && !sim.caido) { this.tiradas++; this.enAire.push({ f: 0 }); }
@@ -144,7 +146,8 @@ class Enemigos {
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }
     if (!this.noche && !sim.caido && sim.tiempoRueda >= this.a.premioNoche) { this.noche = true; this.letrero = 3; }
     this.letrero -= dt; this.libera = Math.max(0, this.libera - dt);
-    Energia.paso(this, dt, sim); const moneda = Monedas.paso(this, dt, sim); this.pasoDomi(dt); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
+    const libre = Energia.paso(this, dt, sim); if (libre) return libre;
+    const moneda = Monedas.paso(this, dt, sim); this.pasoDomi(dt); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
     if (this.fan) this.pasoFan(dt, sim);
     const dice = Viejita.paso(this, dt, sim); if (this.vieja || dice || moneda) return dice || moneda; // Mientras cruza, los demás esperan.
     if (!this.tipo) {
@@ -158,19 +161,34 @@ class Enemigos {
       return;
     }
     this.t += dt;
+    if (this.rebasa) { if ((this.rebasa += dt) > REBASA) this.irse(); return; }
     if (this.tipo === "beso") return this.pasoBeso();
     if (this.tipo === "parceros") return this.pasoParceros(sim);
     if (this.tipo === "botellas") return this.pasoBotellas(dt, sim);
     return this.tipo === "helicoptero" ? this.pasoHelicoptero(dt, sim) : this.pasoPatrulla(dt, sim);
   }
 
-  irse() { this.tipo = null; this.gotas = []; this.falta = this.descanso(); }
+  /* ---------- Volarse con el turbo ---------- */
+  // Hay alguien molestando y todavía no se ha ido.
+  get molesta() { return TURNOS.includes(this.tipo) && !this.seVa && !this.rebasa && !this.detenido && this.t > 1; }
+  // Los de atrás se rinden; a los de adelante la moto los pasa y quedan botados.
+  volarse(sim) {
+    if (this.tipo === "patrulla" || this.ladron) {
+      this.seVa = .01; this.lazo = 0; if (this.ladron) { this.salvadas++; return "¡Salvaste la nave, qué chimba!"; }
+      this.volados++; return;
+    }
+    this.rebasa = .001; this.gotas = []; this.enAire = []; this.trancazo = 0;
+    for (const q of sim.charcos) q.pisado = true; // Por los charcos que quedaron pasa volando.
+    return "¡Lo dejaste botado!";
+  }
+
+  irse() { this.tipo = null; this.rebasa = 0; this.gotas = []; this.falta = this.descanso(); }
 
   /* ---------- Helicóptero: entra, vacía la olla dos veces y se va ---------- */
   // Dónde va, en metros respecto a la moto.
   get helicoptero() {
     const t = this.t;
-    return { x: -9 + 14.3 * suave(t / 1.8) + 12 * suave((t - 6.8) / 1.6), y: 2.95 + .12 * Math.sin(t * 3.1) + 2.5 * suave((t - 7) / 1.6), olla: Math.max(...OLLAZOS.map(c => this.volteo(c))) };
+    return { x: -9 + 14.3 * suave(t / 1.8) + 12 * suave((t - 6.8) / 1.6) - 22 * suave(this.rebasa / REBASA), y: 2.95 + .12 * Math.sin(t * 3.1) + 2.5 * suave((t - 7) / 1.6), olla: this.rebasa ? 0 : Math.max(...OLLAZOS.map(c => this.volteo(c))) };
   }
   // 0 = olla derecha, 1 = volteada. Empieza a voltearse antes de regar, para que se alcance a ver.
   volteo(cuando) { const f = this.t - cuando; return f < -.7 || f > .7 ? 0 : f < 0 ? (f + .7) / .7 : f < .4 ? 1 : (.7 - f) / .3; }

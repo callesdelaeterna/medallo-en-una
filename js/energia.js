@@ -11,9 +11,10 @@ const Energia = {
   LATAS: 3, // Cuántas caben en la barra.
   proxima(a) { return a.energiaMin + Math.random() * Math.max(0, a.energiaMax - a.energiaMin); },
 
-  // La lógica. e: los Enemigos. Devuelve una frase cuando pasa algo.
+  // La lógica. e: los Enemigos. Devuelve una frase cuando se le vuela a alguien.
   paso(e, dt, sim) {
     this.empujar(e, dt, sim);
+    if (e.turbo > 0 && e.molesta) return e.volarse(sim); // Con el turbo se le vuela a cualquier enemigo.
     e.sinRueda = sim.tiempoRueda > 0 ? 0 : e.sinRueda + dt;
     const v = e.vendedor, x = sim.chasis.getPosition().x, rapidez = Math.max(0, sim.velocidad);
     if (v) {

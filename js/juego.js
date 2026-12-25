@@ -154,9 +154,9 @@ function turbo() { if (pantalla === "jugando" && espera <= 0) Energia.soltar(ene
 $("turbo").addEventListener("pointerdown", e => { e.preventDefault(); turbo(); });
 let energiaVista = "";
 function verEnergia() {
-  const e = enemigos, ver = e.latas + " " + Math.round(40 * e.turbo / AJUSTES.turboDura); if (ver === energiaVista) return; energiaVista = ver;
+  const e = enemigos, ver = e.latas + " " + (e.molesta ? "!" : "") + Math.round(40 * e.turbo / AJUSTES.turboDura); if (ver === energiaVista) return; energiaVista = ver;
   [...$("energia").children].forEach((r, i) => { const lleno = i < e.latas ? 1 : i === e.latas ? e.turbo / AJUSTES.turboDura : 0; r.style.setProperty("--lleno", lleno * 100 + "%"); });
-  $("turbo").classList.toggle("listo", e.latas > 0 && !e.turbo); $("turbo").classList.toggle("prendido", e.turbo > 0);
+  $("turbo").classList.toggle("listo", e.latas > 0 && !e.turbo); $("turbo").classList.toggle("volate", e.latas > 0 && e.molesta); $("turbo").classList.toggle("prendido", e.turbo > 0);
   if (e.regalos !== leer("regalos", 2)) guardar("regalos", e.regalos);
 }
 const TECLAS = { ArrowRight: "gas", ArrowLeft: "freno" };
@@ -358,10 +358,12 @@ function pista() {
 // Las instrucciones para aprender se quedan hasta que la persona lo logre una vez.
 const hecho = leer("hecho", { wheelie: IDS.some(id => leer("record-" + id, 0) > 1), stoppie: IDS.some(id => leer("record-stoppie-" + id, 0) > 0) });
 function aprendio(que) { if (!hecho[que]) { hecho[que] = true; guardar("hecho", hecho); } }
+const VOLATE = "¡Tocá el rayo y volátele!";
 function textoPista() {
   if (sim.tiempoRueda > 1) aprendio("wheelie");
   if (sim.tiempoStoppie > .4) aprendio("stoppie");
   if (enemigos.detenido) return "";
+  if (!sim.caido && enemigos.latas > 0 && enemigos.molesta && !vistos[VOLATE]) return VOLATE;
   if (!sim.caido && enemigos.aviso) return enemigos.aviso;
   if (!sim.caido && sim.gasCortado) return "Con los dos, manda el FRENO";
   // Aviso del reductor, un segundo y medio antes de llegar.

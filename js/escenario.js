@@ -20,7 +20,8 @@ class Escenario {
     // Las cuadras que se van turnando: la de las tiendas y la de barrio.js. Para sumar otra, agregarla aquí.
     this.cuadras = [
       { tiras: [false, true].map(n => this.tira(TIRA_TIENDAS, 360, c => this.dibujarTiendas(c, n))), ancho: TIRA_TIENDAS, cortes: CORTES, locales: this.locales },
-      { tiras: [false, true].map(n => this.tira(Barrio.ancho, Barrio.alto, c => Barrio.tira(c, n))), ancho: Barrio.ancho, cortes: Barrio.cortes, locales: Barrio.locales, gente: true },
+      { tiras: [false, true].map(n => this.tira(Barrio.ancho, Barrio.alto, c => Barrio.tira(c, n))), ancho: Barrio.ancho, cortes: Barrio.cortes, locales: Barrio.locales, gente: Barrio },
+      { tiras: [false, true].map(n => this.tira(Sancocho.ancho, Sancocho.alto, c => Sancocho.tira(c, n))), ancho: Sancocho.ancho, cortes: Sancocho.cortes, locales: Sancocho.locales, gente: Sancocho },
     ];
   } }
 
@@ -111,7 +112,7 @@ class Escenario {
       const s = p + 76 * u, a = piso + 22 * u + baja(p), b = piso + 22 * u + baja(s);
       c.beginPath(); c.moveTo(p, a); c.lineTo(s, b); c.lineTo(s, b + 8 * u); c.lineTo(p, a + 8 * u); c.fill();
     }
-    this.cadaCuadra(corrido, (q, p) => { if (q.gente) Barrio.gente(c, this, p, base, baja, n, tiempo); });
+    this.cadaCuadra(corrido, (q, p) => { if (q.gente) q.gente.gente(c, this, p, base, baja, n, tiempo); });
     const donde = m => (m - x) * e, suelo = m => piso + (camara - sim.altura(m)) * e;
     for (const r of sim.reductores(x - 3, x + ancho / e + AVISO + 1)) {
       this.senal(c, donde(r - AVISO), base + 14 * u + baja(donde(r - AVISO)));
