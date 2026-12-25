@@ -93,6 +93,6 @@ const Gente = {
       d.curva(`M12 ${k + 8} Q20 ${k + 10} 27 ${k + 6} Q25 ${k + 17} 17 ${k + 16} Q12 ${k + 15} 12 ${k + 8} Z`, "#5a2420"); d.linea([[14, k + 9.5], [25, k + 8]], "#fff", 2.5);
       d.curva(`M-9 ${k + 8} Q-14 ${k - 30} 14 ${k - 28} Q34 ${k - 26} 32 ${k - 8} L10 ${k - 8} L6 ${k + 10} Z`, "#6b3fa0"); d.linea([[-6, k - 14], [30, k - 14]], "#ffcf2e", 5); d.linea([[10, k + 6], [14, k + 16]], "#1b1e23", 3);
     });
-    if (e.domi.t > .5) e.globo(d, Math.max(p, x - 3) + .2, y + 2.7, GRITOS_DOMI[e.domi.frase], 27);
+    if (e.domi.t > .5) e.globo(d, Math.max(p, x - 3) + .2, y + 2.7, GRITOS_DOMI[e.domi.frase % GRITOS_DOMI.length], 27);
   }
 };

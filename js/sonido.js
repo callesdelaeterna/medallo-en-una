@@ -1,4 +1,4 @@
-/* SONIDO: todo lo crea el juego, no hay archivos de audio.
+/* SONIDO: todo lo crea el juego, menos las voces de la familia (voces.js).
    cuadro() se llama en cada imagen: mira qué está pasando y mueve los sonidos.
    Los volúmenes y el carácter de cada motor se cambian aquí arriba. */
 
@@ -98,6 +98,7 @@ class Sonido {
     this.otra = new Motor(ctx, this.todo, MOTORES.cacharro); this.motor = null; this.deQuien = "";
     // La música va aparte, para que el motor no la apachurre.
     this.musicaVol = ctx.createGain(); this.musicaVol.gain.value = 0; this.musicaVol.connect(ctx.destination); this.cancion = null; this.ponerMusica(this.conMusica);
+    Voces.cargar(this);
   }
 
   /* ---------- El beat de fondo (musica.js) ---------- */
@@ -173,6 +174,7 @@ class Sonido {
     if (x > v.x && x - v.x < 5 && !sim.caido) for (const lejos of [0, m.entreEjes]) if (sim.reductores(v.x + lejos, x + lejos).length && (lejos ? sim.delanteraEnPiso : sim.traseraEnPiso)) this.porrazo(.75);
     v.caido = sim.caido; v.enPiso = sim.delanteraEnPiso; v.x = x; if (sim.tiempoRueda || sim.delanteraEnPiso) v.rueda = sim.tiempoRueda;
 
+    Voces.cuadro(this, sim, enemigos); // Antes de lo demás: compara con la imagen anterior.
     this.enemigos(sim, enemigos, ir);
   }
 

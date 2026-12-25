@@ -55,7 +55,7 @@
   </header>
   <footer>
     <div class="par"><button id="btnJugar" class="grande">A rodar</button><button id="btnGuardadas" hidden>Seguir</button><button id="btnInstalar" hidden>Instalar</button></div>
-    <button id="recordsMenu"></button>
+    <div class="pildoras"><button id="recordsMenu" class="pildora"></button><button id="btnTaller" class="pildora"></button></div>
   </footer>
 </section>
 
@@ -70,6 +70,13 @@
   <h2>Récords <span id="monedero"></span></h2>
   <div id="tablaRecords"></div>
   <button class="alMenu grande">¡Listo, parce!</button>
+</section>
+
+<!-- EL TALLER -->
+<section id="taller" class="pantalla centro">
+  <h2>El Taller <span id="plata"></span></h2>
+  <div id="vitrina"></div>
+  <button class="alMenu">Menú</button>
 </section>
 
 <section id="instalar" class="pantalla centro">
@@ -91,21 +98,21 @@
       <button id="motoDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
       <p id="motoRecord"></p>
     </div>
-    <div id="acciones"><button id="btnArrancar" class="grande">¡Hágale!</button><button id="btnTaller" class="gris">Taller</button><button class="alMenu gris">Menú</button></div>
+    <div id="acciones"><button id="btnArrancar" class="grande">¡Hágale!</button><button id="btnPintar" class="gris">Pintar</button><button class="alMenu gris">Menú</button></div>
   </div>
 </section>
 
 <!-- EL TALLER: donde se gastan las monedas -->
-<section id="taller" class="pantalla centro">
-  <h2>El Taller <span id="tallerSaldo"></span></h2>
-  <div id="vitrina">
-    <button id="tallerAntes" class="flecha" aria-label="Moto anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="3"/></svg></button>
-    <canvas id="tallerDibujo"></canvas>
-    <button id="tallerDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
+<section id="pintar" class="pantalla centro">
+  <h2>Pintar <span id="pintarSaldo"></span></h2>
+  <div id="pintarVista">
+    <button id="pintarAntes" class="flecha" aria-label="Moto anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="3"/></svg></button>
+    <canvas id="pintarDibujo"></canvas>
+    <button id="pintarDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
   </div>
-  <h3 id="tallerMoto"></h3>
+  <h3 id="pintarMoto"></h3>
   <div id="pinturas" role="group" aria-label="Pinturas"></div>
-  <div class="par"><button id="btnSalirTaller">Volver</button><button id="btnComprar" class="grande"></button></div>
+  <div class="par"><button id="btnSalirPintar">Volver</button><button id="btnComprar" class="grande"></button></div>
 </section>
 
 <!-- PAUSA -->
@@ -166,10 +173,12 @@
 <script src="js/energia.js"></script>
 <script src="js/enemigos.js"></script>
 <script src="js/musica.js"></script>
+<script src="js/voces.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/juego.js"></script>
-<script src="js/guardar.js"></script>
 <script src="js/taller.js"></script>
+<script src="js/guardar.js"></script>
+<script src="js/pintar.js"></script>
 <script src="js/instalar.js"></script>
 </body>
 </html>

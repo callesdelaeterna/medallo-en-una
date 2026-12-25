@@ -22,7 +22,7 @@ canvas, .pedal, .pedal * { touch-action:none; }
 
 /* Qué se ve en cada momento */
 .pantalla { display:none; position:fixed; inset:0; z-index:5; padding:var(--arr) var(--der) var(--aba) var(--izq); }
-[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas, [data-pantalla=taller] #taller { display:flex; }
+[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas, [data-pantalla=taller] #taller, [data-pantalla=pintar] #pintar { display:flex; }
 body:not([data-pantalla=jugando]) #partida { display:none; }
 .centro { flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:#fff; background:rgba(27,30,35,.82); }
 .centro button:not(.grande) { background:rgba(255,255,255,.16); }
@@ -108,10 +108,12 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #menu footer { display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:var(--aba); }
 .par { display:flex; gap:12px; }
 .par button { width:min(190px, 28vw); padding:0 8px; min-height:52px; }
-#recordsMenu { position:relative; min-height:0; padding:5px 16px; border-radius:20px; background:rgba(27,30,35,.55); font-size:var(--chico); line-height:1.3; }
-#recordsMenu::before { content:""; position:absolute; inset:-4px -30px -12px; } /* Se toca más grande de lo que se ve. */
+.pildoras { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.pildora { position:relative; min-height:0; padding:5px 16px; border-radius:20px; background:rgba(27,30,35,.55); font-size:var(--chico); line-height:1.3; white-space:nowrap; }
+.pildora::before { content:""; position:absolute; inset:-4px -6px -12px; } /* Se toca más grande de lo que se ve. */
+.pildora.alcanza { background:var(--verde); color:var(--negro); }
 
-#instalar, #records, #guardadas { background:var(--negro); }
+#instalar, #records, #guardadas, #taller { background:var(--negro); }
 #records, #guardadas { gap:clamp(8px, 3vh, 18px); }
 #records .alMenu { min-height:46px; }
 #guardadas p { font-size:var(--chico); }
@@ -121,6 +123,20 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #tablaRecords b { display:block; font-size:clamp(18px, 5.2vh, 32px); font-weight:900; line-height:1.15; color:var(--verde); font-variant-numeric:tabular-nums; }
 #tablaRecords small { display:block; font-size:clamp(11px, 2.6vh, 14px); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tablaRecords .cerrada { background:none; outline:2px dashed rgba(255,255,255,.3); outline-offset:-2px; }
+/* El Taller */
+#taller { gap:clamp(8px, 3vh, 18px); }
+#plata { margin-left:.5em; font-size:var(--texto); font-weight:700; font-variant-numeric:tabular-nums; }
+#vitrina { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; max-width:900px; }
+#vitrina article { display:flex; flex-direction:column; background:rgba(255,255,255,.1); border-radius:14px; overflow:hidden; }
+#vitrina canvas { display:block; width:100%; height:clamp(50px, 15vh, 120px); }
+#vitrina h3 { font-size:var(--texto); font-weight:800; margin:4px 0; line-height:1.15; }
+#vitrina p { flex:1; font-size:clamp(11px, 2.8vh, 14px); font-weight:500; line-height:1.25; padding:2px 8px 8px; text-wrap:balance; }
+.centro #vitrina button { margin:0 8px 8px; padding:0 4px; min-height:44px; font-size:var(--chico); line-height:1.15; background:var(--azul); }
+.centro #vitrina button.mia { background:rgba(255,255,255,.16); }
+.centro #vitrina button:disabled { background:rgba(255,255,255,.12); opacity:.75; }
+.centro #vitrina button.confirmar { background:var(--verde); color:var(--negro); }
+@media (max-height:560px) { #vitrina p { display:none; } } /* En el celular, ocho motos caben sin la descripción. */
+#btnArrancar.compra { font-size:var(--texto); line-height:1.15; }
 #cupos { display:flex; justify-content:center; gap:12px; width:100%; }
 #cupos .cupo { width:min(210px, 31%); padding:0 0 10px; overflow:hidden; display:grid; justify-items:center; gap:1px; line-height:1.25; }
 .cupo i { display:block; width:100%; height:clamp(80px, 27vh, 150px); margin-bottom:5px; overflow:hidden; }
@@ -163,13 +179,13 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #btnArrancar { grid-column:1 / 3; }
 #acciones .gris { background:rgba(255,255,255,.14); }
 
-/* El Taller: la moto en la mitad, los colores debajo y dos botones iguales. */
-#taller { background:var(--negro); gap:clamp(5px, 2vh, 14px); }
-#tallerSaldo { margin-left:.5em; font-size:var(--texto); font-weight:700; }
-#vitrina { display:grid; grid-template-columns:48px auto 48px; align-items:center; gap:6px; }
-#vitrina .flecha { width:48px; min-height:64px; padding:9px; background:none; }
-#tallerDibujo { width:min(52vw, 520px); height:clamp(104px, 36vh, 280px); border-radius:14px; }
-#tallerMoto { font-size:var(--texto); font-weight:700; }
+/* Pintar: la moto en la mitad, los colores debajo y dos botones iguales. */
+#pintar { background:var(--negro); gap:clamp(5px, 2vh, 14px); }
+#pintarSaldo { margin-left:.5em; font-size:var(--texto); font-weight:700; }
+#pintarVista { display:grid; grid-template-columns:48px auto 48px; align-items:center; gap:6px; }
+#pintarVista .flecha { width:48px; min-height:64px; padding:9px; background:none; }
+#pintarDibujo { width:min(52vw, 520px); height:clamp(104px, 36vh, 280px); border-radius:14px; }
+#pintarMoto { font-size:var(--texto); font-weight:700; }
 #pinturas { display:flex; justify-content:center; gap:clamp(2px, 1vw, 12px); }
 #pinturas .pintura { width:clamp(52px, 8.6vw, 74px); min-height:0; padding:5px 0; display:grid; justify-items:center; gap:3px; background:none; border-radius:12px; }
 .pintura > i { width:clamp(28px, 9vh, 42px); aspect-ratio:1; border-radius:50%; border:2px solid rgba(255,255,255,.35); }

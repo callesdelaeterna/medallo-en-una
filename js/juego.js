@@ -11,10 +11,13 @@ const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(
 const IDS = Object.keys(MOTOS);
 // La moto secreta se libera una sola vez y queda para siempre. Un récord viejo que ya pasó la meta también vale.
 let liberada = leer("liberada", false) || IDS.some(id => leer("record-" + id, 0) >= AJUSTES.premioMoto);
-const secreta = id => !!MOTOS[id].secreta && !liberada;
-// Las que tienen precio se compran con monedas en la pantalla de elegir. Quedan en la clave "garaje".
-const garaje = leer("garaje", []), enVenta = id => !!MOTOS[id].precio && !garaje.includes(id);
-const cerrada = id => secreta(id) || enVenta(id);
+// Las motos con precio se compran en el Taller (taller.js). La primera vez, a cada quien le quedan las que ya había usado.
+let compradas = leer("compradas", null);
+if (!compradas) {
+  const usadas = leer("guardadas", []), ya = id => leer("record-" + id, 0) > 0 || leer("record-stoppie-" + id, 0) > 0 || leer("moto", "") === id || (Array.isArray(usadas) && usadas.some(p => p?.moto === id));
+  compradas = Object.fromEntries(IDS.filter(id => MOTOS[id].precio && ya(id)).map(id => [id, true])); guardar("compradas", compradas);
+}
+const cerrada = id => MOTOS[id].secreta ? !liberada : !!MOTOS[id].precio && !compradas[id];
 const motoGuardada = () => { const id = leer("moto", ""); return IDS.includes(id) && !cerrada(id) ? id : "la450"; };
 let MOTO = motoGuardada();
 let quien = PERSONAJES.find(p => p.id === ({ vale: "lina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
@@ -159,17 +162,17 @@ function verEnergia() {
 const TECLAS = { ArrowRight: "gas", ArrowLeft: "freno" };
 addEventListener("keydown", e => {
   const tecla = e.key.toLowerCase();
-  if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "taller" && !e.repeat) cambiarMotoTaller(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
+  if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "pintar" && !e.repeat) cambiarMotoPintar(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
   else if (e.repeat) return;
   else if (e.key === "ArrowUp" || e.key === " ") { if (pantalla === "jugando") { e.preventDefault(); turbo(); } }
   else if (tecla === "m") cambiarSonido();
   else if (tecla === "r" && ["jugando", "pausa", "fin"].includes(pantalla)) reiniciar();
   else if (tecla === "p" || tecla === "escape") {
-    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "taller") salirTaller(); else if (["elegir", "instalar", "records", "guardadas"].includes(pantalla)) alMenu();
+    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "pintar") salirPintar(); else if (["elegir", "instalar", "records", "guardadas", "taller"].includes(pantalla)) alMenu();
   }
   else if (tecla === "enter" && document.activeElement === document.body) {
     e.preventDefault();
-    ({ menu: elegir, elegir: arrancar, taller: salirTaller, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, records: alMenu, guardadas: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
+    ({ menu: elegir, elegir: arrancar, taller: alMenu, pintar: salirPintar, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, records: alMenu, guardadas: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
   }
 });
 addEventListener("keyup", e => { if (TECLAS[e.key]) dedos[TECLAS[e.key]].delete("tecla"); });
@@ -210,7 +213,7 @@ function anotarStoppie({ s, m: metros }) {
   if (metros > partida.stoppie) partida.stoppie = metros;
   if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); }
 }
-// El monedero: todas las monedas cogidas en la vida.
+// El monedero: las monedas que quedan por gastar.
 let monedero = leer("monedero", 0);
 function guardarMonedas() { const nuevas = enemigos.ganadas - (partida?.cobradas || 0); if (!partida || nuevas <= 0) return; partida.cobradas = enemigos.ganadas; monedero += nuevas; guardar("monedero", monedero); }
 function guardarRueda() { guardarMonedas(); if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { piloto: quien.id, fecha: Date.now() } }); } }
@@ -253,7 +256,7 @@ function alMenu() {
   if (partida) partida.id = 0; // Lo guardado se queda guardado aunque empiece otra.
   if (cerrada(MOTO)) { MOTO = motoGuardada(); ponerMoto(); }
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
-  verRecords(); verGuardadas(); mostrar("menu");
+  verRecords(); verGuardadas(); verBotonTaller(); mostrar("menu");
 }
 function verRecords() {
   $("recordsMenu").textContent = record.rueda ? `Récord ${uno(record.rueda)} s` : "Récords";
@@ -282,24 +285,19 @@ function cambiarMoto(salto) {
 function verEleccion() {
   dibujo.personaje = quien;
   document.querySelectorAll(".tarjeta").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === quien.id));
-  const oculta = secreta(MOTO), venta = enVenta(MOTO), falta = venta ? m.precio - monedero : 0;
+  const oculta = cerrada(MOTO) && !!m.secreta, seVende = cerrada(MOTO) && !oculta, falta = seVende ? m.precio - monedero : 0;
   $("motoNombre").textContent = oculta ? "???" : m.nombre; $("btnArrancar").disabled = oculta || falta > 0;
-  $("btnArrancar").innerHTML = !venta ? "¡Hágale!" : falta > 0 ? `Te faltan ${falta}` : "Comprar";
-  if (venta) $("motoRecord").innerHTML = `<i class="moneda"></i>${m.precio}`;
-  else $("motoRecord").textContent = oculta ? `Aguantá ${AJUSTES.premioMoto} s y es tuya` : record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
+  $("btnArrancar").innerHTML = seVende ? (falta > 0 ? conMoneda(m.precio) : textoCompra(MOTO)) : "¡Hágale!";
+  $("btnArrancar").classList.toggle("compra", seVende);
+  $("motoRecord").textContent = seVende ? (falta > 0 ? `Te faltan ${falta} monedas` : "¡Ya te alcanza!") : oculta ? `Aguantá ${AJUSTES.premioMoto} s y es tuya` : record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
   for (const k in m.barras) $("barra-" + k).style.width = (oculta ? 0 : m.barras[k]) + "%";
   if (pantalla === "elegir") dibujo.miniatura($("motoDibujo"), 0, m, true, oculta);
 }
 function elegir() { guardarRueda(); mostrar("elegir"); verEleccion(); }
 $("motoAntes").onclick = () => cambiarMoto(-1);
 $("motoDespues").onclick = () => cambiarMoto(1);
-// Si la moto está en venta, el botón la compra; si ya es suya, arranca.
-function arrancar() {
-  if (!enVenta(MOTO)) return reiniciar();
-  if (monedero < m.precio) return;
-  monedero -= m.precio; guardar("monedero", monedero); garaje.push(MOTO); guardar("garaje", garaje); guardar("moto", MOTO);
-  sonido.compra(); verEleccion();
-}
+// Si la moto todavía no es de uno, el botón la compra; si ya es, arranca.
+function arrancar() { if (cerrada(MOTO) && m.precio) { if (comprarMoto(MOTO, verEleccion)) guardar("moto", MOTO); } else reiniciar(); }
 $("btnArrancar").onclick = arrancar;
 addEventListener("resize", () => { if (pantalla === "elegir") verEleccion(); });
 document.fonts?.ready.then(() => { if (pantalla === "elegir") verEleccion(); });

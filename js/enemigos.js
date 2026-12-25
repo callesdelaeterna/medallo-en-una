@@ -6,7 +6,7 @@ const OLLAZOS = [2.4, 4, 5.6]; // Segundos en que vacía la olla.
 const GRITOS_TOMBOS = ["¡PARE, GONORREA!", "¡Quieto ahí!", "¡PARE, GONORREA!", "¡Oríllese!"];
 const GRITOS_LADRON = ["¡Esa nave es mía!", "¡Una vueltica!", "¡Soltala pues!", "¡Qué rica nave!"];
 const GRITOS_BOTELLA = ["¡Dejen dormir!", "¡Qué bulla, home!", "¡Tomá pa' que llevés!", "¡Bájenle al mofle!"];
-const GRITOS_DOMI = ["¡Quite, chamo!", "¡Mamahuevo!", "¡Épale, voy tarde!", "¡Qué ladilla, chamo!", "¡Se enfría la arepa!", "¡Muévete, mi pana!"];
+const GRITOS_DOMI = ["¡Chamo, eres un mamahuevo!", "¡Vergación, quítate, mamahuevo!"]; // En el mismo orden que VOCES_DOMI, en voces.js.
 const TURNOS = ["helicoptero", "botellas", "patrulla", "ladron"];
 const BOTELLAZOS = [2.6, 4.3, 6, 7.7], VUELO = .8, EMPUJA = .3; // Segundos en que tira cada botella, lo que se demora en llegar y lo que dura el golpe.
 const JALA = .5, AMAGA = .8, CADA_JALON = 3; // Segundos: lo que dura el jalón, el aviso antes, y cada cuánto.
@@ -78,7 +78,7 @@ class Enemigos {
     if (this.domi.x > 17) { this.domi = null; this.falta = this.descanso(); }
   }
   saleDomi() {
-    let frase; do frase = Math.floor(Math.random() * GRITOS_DOMI.length); while (frase === this.ultimaFrase);
+    const frase = ((this.ultimaFrase ?? -1) + 1) % GRITOS_DOMI.length; // Se turnan.
     this.ultimaFrase = frase; this.domi = { t: 0, x: -8, frase };
   }
 
@@ -230,6 +230,7 @@ class Enemigos {
     if (this.tipo === "botellas") Gente.donBotella(d, this, sim, x);
     if (this.enAire.length) Gente.botellas(d, this, sim, x);
     const s = this.fan?.sube; if (s > .6 && s < 2.8 && !sim.caido && !this.robada) this.globo(d, x - .5, sim.loma(x) + 2.75, "¡Dale, que yo me agarro!", 25);
+    if (s > 6 && s < 8.4 && !sim.caido && !this.robada) this.globo(d, x - .5, sim.loma(x) + 2.75, "¡Mor, me talla el culo!", 25); // Va con la voz (voces.js).
     if (this.tipo !== "helicoptero") return;
     const h = this.helicoptero, y = sim.loma(x);
     for (const g of this.gotas) {

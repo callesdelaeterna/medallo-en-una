@@ -1,46 +1,43 @@
-/* EL TALLER: la tienda donde se gastan las monedas. Por ahora vende pinturas (pinturas.js).
-   Lo comprado queda para siempre en el celular: "compras" (qué tiene cada moto) y "puestas" (qué color lleva). */
-const compras = leer("compras", {});
-Pintura.puestas = leer("puestas", {});
-const esMia = (id, color) => color === "original" || !!compras[id]?.includes(color);
-let mirando = "original";
+/* EL TALLER: aquí se compran motos con las monedas del monedero.
+   El precio de cada una está en ajustes.js ("precio"). Las que no tienen precio son gratis.
+   Las compradas quedan en el celular, en la clave "compradas". Falta la segunda parte: mejorar cada moto. */
 
-function abrirTaller() {
-  guardarMonedas(); if (cerrada(MOTO)) cambiarMotoTaller(1);
-  mostrar("taller"); mirar(Pintura.puestas[MOTO] || "original");
+const EN_VENTA = IDS.filter(id => MOTOS[id].precio).sort((a, b) => MOTOS[a].precio - MOTOS[b].precio);
+const conMoneda = n => `<i class="moneda"></i>${n}`;
+let porConfirmar = "", relojConfirmar = 0; // La moto que espera el segundo toque.
+
+// Se compra con dos toques, para que nadie gaste sin querer. Devuelve si ya la compró.
+function comprarMoto(id, refrescar) {
+  const { precio } = MOTOS[id]; clearTimeout(relojConfirmar);
+  if (!cerrada(id) || monedero < precio) return false;
+  if (porConfirmar !== id) { porConfirmar = id; relojConfirmar = setTimeout(() => { porConfirmar = ""; refrescar(); }, 3000); refrescar(); return false; }
+  porConfirmar = ""; monedero -= precio; compradas[id] = true;
+  guardar("compradas", compradas); guardar("monedero", monedero);
+  if (sonido.ctx && !sonido.callado) sonido.campanas([523, 659, 784, 1047], .09);
+  refrescar(); return true;
 }
-// Se ve en la moto de una vez. Si ya es suya, queda puesta.
-function mirar(color) {
-  mirando = color; Pintura.probando = { [MOTO]: color };
-  if (esMia(MOTO, color)) { Pintura.puestas[MOTO] = color; guardar("puestas", Pintura.puestas); }
-  verTaller();
-}
+// Lo que dice el botón de una moto que todavía no es de uno.
+const textoCompra = id => porConfirmar === id ? "¿Seguro? Tocá otra vez" : `Comprar ${conMoneda(MOTOS[id].precio)}`;
+
 function verTaller() {
-  const id = MOTO, { colores, ya } = ORIGINAL[id], precio = PINTURAS[mirando]?.[3] || 0, falta = precio - monedero, mia = esMia(id, mirando);
-  $("tallerMoto").textContent = m.nombre; $("tallerSaldo").innerHTML = `<i class="moneda"></i>${monedero}`;
-  $("pinturas").replaceChildren(...["original", ...Object.keys(PINTURAS)].filter(k => k !== ya).map(k => {
-    const b = document.createElement("button"), [nombre, a, s, vale] = PINTURAS[k] || ["Original", ...colores, 0]; b.className = "pintura"; b.setAttribute("aria-pressed", k === mirando); b.setAttribute("aria-label", nombre);
-    b.innerHTML = `<i style="background:linear-gradient(135deg, ${a} 55%, ${s} 55%)"></i><small>${esMia(id, k) ? (k === Pintura.puestas[id] || (k === "original" && !Pintura.puestas[id]) ? "Puesta" : "Tuya") : `<i class="moneda"></i>${vale}`}</small>`;
-    b.onclick = () => mirar(k); return b;
+  $("plata").innerHTML = conMoneda(monedero);
+  $("vitrina").replaceChildren(...EN_VENTA.map(id => {
+    const mia = !cerrada(id), falta = MOTOS[id].precio - monedero, a = document.createElement("article"), b = document.createElement("button");
+    a.innerHTML = `<canvas></canvas><h3>${MOTOS[id].nombre}</h3><p>${MOTOS[id].descripcion}</p>`;
+    b.innerHTML = mia ? "Usar" : falta > 0 ? `Te faltan ${conMoneda(falta)}` : textoCompra(id);
+    b.className = mia ? "mia" : porConfirmar === id ? "confirmar" : ""; b.disabled = !mia && falta > 0;
+    b.onclick = () => { if (!mia) { comprarMoto(id, verTaller); return; } MOTO = id; guardar("moto", id); ponerMoto(); elegir(); };
+    a.append(b); return a;
   }));
-  $("btnComprar").disabled = !mia && falta > 0;
-  $("btnComprar").innerHTML = mia ? "¡Listo!" : falta > 0 ? `Te faltan ${falta}` : `Comprar <i class="moneda"></i>${precio}`;
-  dibujo.miniatura($("tallerDibujo"), 0, m, true);
+  if (pantalla === "taller") $("vitrina").querySelectorAll("canvas").forEach((c, i) => dibujo.miniatura(c, 0, MOTOS[EN_VENTA[i]], true));
 }
-function comprar() {
-  if (esMia(MOTO, mirando)) return salirTaller();
-  const precio = PINTURAS[mirando][3]; if (monedero < precio) return;
-  monedero -= precio; guardar("monedero", monedero);
-  (compras[MOTO] ??= []).push(mirando); guardar("compras", compras);
-  sonido.compra(); mirar(mirando);
-}
-// Pasa a la siguiente moto que esté abierta.
-function cambiarMotoTaller(salto) { do cambiarMoto(salto); while (cerrada(MOTO)); if (pantalla === "taller") mirar(Pintura.puestas[MOTO] || "original"); }
-function salirTaller() { Pintura.probando = {}; elegir(); }
+function abrirTaller() { guardarRueda(); mostrar("taller"); verTaller(); }
 
+// El botón del menú: muestra las monedas y se pone verde cuando alcanza para una moto.
+function verBotonTaller() {
+  $("btnTaller").innerHTML = `Taller ${conMoneda(monedero)}`;
+  $("btnTaller").classList.toggle("alcanza", EN_VENTA.some(id => cerrada(id) && monedero >= MOTOS[id].precio));
+}
 $("btnTaller").onclick = abrirTaller;
-$("btnComprar").onclick = comprar;
-$("btnSalirTaller").onclick = salirTaller;
-$("tallerAntes").onclick = () => cambiarMotoTaller(-1);
-$("tallerDespues").onclick = () => cambiarMotoTaller(1);
 addEventListener("resize", () => { if (pantalla === "taller") verTaller(); });
+verBotonTaller(); verEleccion();
