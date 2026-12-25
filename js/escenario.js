@@ -16,7 +16,13 @@ class Escenario {
   }
 
   medir(ancho, alto, dpr) { this.ancho = ancho; this.alto = alto; this.dpr = dpr; this.u = alto / 1080; this.rehacer(); }
-  rehacer() { if (this.alto) { this.casas = [false, true].map(n => this.tira(TIRA_CASAS, 480, c => this.dibujarCasas(c, n))); this.tiendas = [false, true].map(n => this.tira(TIRA_TIENDAS, 360, c => this.dibujarTiendas(c, n))); } }
+  rehacer() { if (this.alto) { this.casas = [false, true].map(n => this.tira(TIRA_CASAS, 480, c => this.dibujarCasas(c, n))); 
+    // Las cuadras que se van turnando: la de las tiendas y la de barrio.js. Para sumar otra, agregarla aquí.
+    this.cuadras = [
+      { tiras: [false, true].map(n => this.tira(TIRA_TIENDAS, 360, c => this.dibujarTiendas(c, n))), ancho: TIRA_TIENDAS, cortes: CORTES, locales: this.locales },
+      { tiras: [false, true].map(n => this.tira(Barrio.ancho, Barrio.alto, c => Barrio.tira(c, n))), ancho: Barrio.ancho, cortes: Barrio.cortes, locales: Barrio.locales, gente: true },
+    ];
+  } }
 
   tira(ancho, alto, dibujar) {
     const z = Math.min(this.u * this.dpr, 4096 / ancho), lienzo = document.createElement("canvas");
@@ -37,17 +43,28 @@ class Escenario {
     for (let p = -(((x % w) + w) % w); p < this.ancho; p += w) c.drawImage(tira.lienzo, p, y - h, w + .5, h);
   }
 
+  // Llama a hacer(cuadra, p) con cada cuadra que se ve. p: dónde empieza en la pantalla.
+  cadaCuadra(x, hacer) {
+    const vuelta = this.cuadras.reduce((s, q) => s + q.ancho, 0) * this.u;
+    let p = -(((x % vuelta) + vuelta) % vuelta);
+    for (let i = 0; p < this.ancho; i++) { const q = this.cuadras[i % this.cuadras.length], w = q.ancho * this.u; if (p + w > 0) hacer(q, p); p += w; }
+  }
+
+  // Metros donde queda la próxima puerta de la tienda De Una (barrio.js), de desde en adelante. e: pixeles por metro.
+  puerta(desde, e) {
+    const vuelta = this.cuadras.reduce((s, q) => s + q.ancho, 0) * this.u / e, primera = (this.cuadras[0].ancho + Barrio.puerta) * this.u / e;
+    return primera + Math.ceil((desde - primera) / vuelta) * vuelta;
+  }
+
   // Las tiendas siguen la calle, escalonadas como en una loma de verdad.
   // baja(p): cuántos pixeles baja (o sube, si es negativo) la calle en el punto p de la pantalla.
-  tiendasEnLoma(c, tira, x, y, baja) {
+  tiendasEnLoma(c, tira, cortes, p, y, baja) {
     const { lienzo, ancho, alto } = tira, u = this.u, w = ancho * u, h = alto * u, z = lienzo.width / ancho;
-    for (let p = -(((x % w) + w) % w); p < this.ancho; p += w) {
-      if ([0, .25, .5, .75, 1].every(f => Math.abs(baja(p + w * f)) < .01)) { c.drawImage(lienzo, p, y - h, w + .5, h); continue; }
-      for (let i = 1; i < CORTES.length; i++) {
-        const a = p + CORTES[i - 1] * u, b = p + CORTES[i] * u;
-        if (b < 0 || a > this.ancho) continue;
-        c.drawImage(lienzo, CORTES[i - 1] * z, 0, (CORTES[i] - CORTES[i - 1]) * z, lienzo.height, a, y - h + Math.max(baja(a), baja(b)), b - a + .5, h);
-      }
+    if ([0, .25, .5, .75, 1].every(f => Math.abs(baja(p + w * f)) < .01)) return c.drawImage(lienzo, p, y - h, w + .5, h);
+    for (let i = 1; i < cortes.length; i++) {
+      const a = p + cortes[i - 1] * u, b = p + cortes[i] * u;
+      if (b < 0 || a > this.ancho) continue;
+      c.drawImage(lienzo, cortes[i - 1] * z, 0, (cortes[i] - cortes[i - 1]) * z, lienzo.height, a, y - h + Math.max(baja(a), baja(b)), b - a + .5, h);
     }
   }
 
@@ -73,7 +90,7 @@ class Escenario {
     const baja = p => (camara - altura(x + p / e)) * e, lejos = camara * e * .15; // Lo lejano se mueve menos.
     c.fillStyle = q("#4c8b3c"); c.fillRect(0, base - 40 * u, ancho, alto - base + 40 * u);
     this.mezclar(c, this.casas, tira => this.repetir(c, tira, corrido * .2, base + 6 * u + lejos));
-    this.mezclar(c, this.tiendas, tira => this.tiendasEnLoma(c, tira, corrido, base + 1, baja));
+    this.cadaCuadra(corrido, (q, p) => this.mezclar(c, q.tiras, tira => this.tiendasEnLoma(c, tira, q.cortes, p, base + 1, baja)));
 
     // Acera, calle y tierra
     const calle = []; for (let p = 0; p < ancho + 12; p += 12) calle.push([p, baja(p)]);
@@ -94,6 +111,7 @@ class Escenario {
       const s = p + 76 * u, a = piso + 22 * u + baja(p), b = piso + 22 * u + baja(s);
       c.beginPath(); c.moveTo(p, a); c.lineTo(s, b); c.lineTo(s, b + 8 * u); c.lineTo(p, a + 8 * u); c.fill();
     }
+    this.cadaCuadra(corrido, (q, p) => { if (q.gente) Barrio.gente(c, this, p, base, baja, n, tiempo); });
     const donde = m => (m - x) * e, suelo = m => piso + (camara - sim.altura(m)) * e;
     for (const r of sim.reductores(x - 3, x + ancho / e + AVISO + 1)) {
       this.senal(c, donde(r - AVISO), base + 14 * u + baja(donde(r - AVISO)));

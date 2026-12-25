@@ -30,7 +30,7 @@ function seguirPartida(g) {
     });
     sim.aplicarAjustes(); sim.ponerPista(); sim.guardarAnterior();
     enemigos.reiniciar(); Object.assign(enemigos, g.enemigos);
-    for (const k of ["faltaFoto", "faltaDomi"]) enemigos[k] ??= Infinity; // "Nunca" no se puede guardar como número.
+    for (const k of ["faltaFoto", "faltaDomi", "faltaVieja"]) enemigos[k] ??= Infinity; // "Nunca" no se puede guardar como número.
     partida = g.partida; sobrante = 0; mensajeHasta = 0; ultimoGrito = sim.tiempoRueda; antesX = sim.chasis.getPosition().x;
     sonido.nueva(); espera = 3; // Tres segundos para acomodar los dedos.
     mostrar("jugando");

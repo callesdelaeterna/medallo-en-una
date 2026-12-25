@@ -84,7 +84,7 @@ class Dibujo {
     this.beso = false;
     enemigos?.dibujarAdelante(this, sim, enX);
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    enemigos?.pantalla(c, this.ancho, this.alto, sim, this.tiempo);
+    enemigos?.pantalla(c, this.ancho, this.alto, sim, this.tiempo, this);
   }
 
   // Bolitas de polvo detrás de la llanta cuando sale con toda la fuerza.
@@ -123,6 +123,7 @@ class Dibujo {
     const lado = Math.ceil(.72 * Math.max(this.escala, 60) * this.dpr * 1.5), l = document.createElement("canvas"); l.width = l.height = lado;
     const antes = this.c, c = this.c = l.getContext("2d"); c.translate(lado / 2, lado / 2); c.scale(lado / 440, lado / 440);
     if (est.aspas) { this.ruedaDeAspas(c, est.aro); this.c = antes; return this.ruedas[clave] = l; }
+    if (est.delgada) { this.ruedaDelgada(c, est.aro); this.c = antes; return this.ruedas[clave] = l; }
     c.fillStyle = "#14171a";
     if (est.tacos) for (let i = 0; i < 34; i++) { c.save(); c.rotate(i * Math.PI / 17); c.fillRect(-12, -214, 24, 22); c.restore(); }
     const aro = (r, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); };
@@ -134,6 +135,15 @@ class Dibujo {
     if (tipo === "trasera" && est.tacos) aro(77, COLOR.oscuro, 10);
     this.c = antes;
     return this.ruedas[clave] = l;
+  }
+  // Rin negro de aspas delgadas, por donde se ve el fondo, con disco grande.
+  ruedaDelgada(c, rin) {
+    const aro = (r, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); };
+    aro(170, "#14171a", 62); aro(184, "#2b3036", 5); aro(143, "#3a434b", 5);
+    for (let i = 0; i < 22; i++) { const a = i * Math.PI / 11; this.linea([[Math.cos(a) * 190, Math.sin(a) * 190], [Math.cos(a + .09) * 200, Math.sin(a + .09) * 200]], "#2b3036", 6); }
+    aro(68, COLOR.metalSombra, 24); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; this.circulo(Math.cos(a) * 68, Math.sin(a) * 68, 4, COLOR.oscuro); }
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; this.linea([[Math.cos(a) * 24, Math.sin(a) * 24], [Math.cos(a + .1) * 142, Math.sin(a + .1) * 142]], rin, 11); }
+    this.circulo(0, 0, 40, "#2b3036");
   }
   // Rin de aspas, como el de las scooters: llanta gorda, cinco aspas dobles y disco.
   ruedaDeAspas(c, rin) {

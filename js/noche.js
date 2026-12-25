@@ -61,14 +61,14 @@ const Noche = {
 
   // Reflejos de los letreros en la calle.
   reflejos(c, e, n, corrido, base, baja) {
-    const { u, ancho } = e, w = TIRA_TIENDAS * u;
+    const { u, ancho } = e;
     c.save(); c.globalCompositeOperation = "lighter";
-    for (let p = -(((corrido % w) + w) % w); p < ancho; p += w) e.locales.forEach(([x, largo], i) => {
+    e.cadaCuadra(corrido, (cuadra, p) => cuadra.locales.forEach(([x, largo], i) => {
       const a = p + (x + largo * .1) * u, b = a + largo * .68 * u; if (b < 0 || a > ancho) return;
       const y = base + 30 * u + baja((a + b) / 2), g = c.createLinearGradient(0, y, 0, y + 120 * u), luz = LUCES[i % LUCES.length];
       g.addColorStop(0, this.alfa(luz, .42 * n)); g.addColorStop(1, this.alfa(luz, 0)); c.fillStyle = g;
       c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.lineTo(b + 26 * u, y + 120 * u); c.lineTo(a - 26 * u, y + 120 * u); c.fill();
-    });
+    }));
     c.restore();
   },
 

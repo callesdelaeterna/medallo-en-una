@@ -27,6 +27,7 @@ class Enemigos {
     this.foto = 0; this.faltaFoto = this.proximaFoto(.5); // Calles sacando la cámara: segundos desde que empezó (0 = no).
     this.domi = null; this.faltaDomi = this.proximoDomi(.6);
     this.falta = this.a.primerEnemigo;
+    this.vieja = null; this.viejitas = 0; this.atropello = false; this.faltaVieja = Viejita.proxima(this.a, .8); // La viejita que cruza (viejita.js).
     this.distancia = 12; this.detenido = false; this.volados = 0;
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
     this.noche = false; this.letrero = 0; this.besado = false; this.vinoElla = false; // Premio: una vez por partida.
@@ -71,7 +72,7 @@ class Enemigos {
   proximoDomi(parte = 1) { return this.a.domiCada ? this.a.domiCada * parte * (.5 + Math.random()) : Infinity; }
   pasoDomi(dt, sim) {
     if (this.domi) { this.domi.t += dt; this.domi.x = -8 + 6.2 * this.domi.t; if (this.domi.x > 17) { this.domi = null; this.faltaDomi = this.proximoDomi(); } return; }
-    if (this.tipo || this.fan?.sube === 0 || sim.caido || sim.velocidad < 6 || (this.faltaDomi -= dt) > 0) return;
+    if (this.tipo || this.vieja || this.fan?.sube === 0 || sim.caido || sim.velocidad < 6 || (this.faltaDomi -= dt) > 0) return;
     let frase; do frase = Math.floor(Math.random() * GRITOS_DOMI.length); while (frase === this.ultimaFrase);
     this.ultimaFrase = frase; this.domi = { t: 0, x: -8, frase };
   }
@@ -102,6 +103,7 @@ class Enemigos {
 
   get aviso() {
     if (this.detenido) return "";
+    if (this.vieja?.avisada && !this.vieja.salta && !this.vieja.golpe) return "¡Una viejita! Tocá FRENO";
     if (this.libera > 0) return "¡Liberaste la moto secreta! 🏍️";
     if (this.tipo === "parceros" && this.t < 3) return "¡Llegaron los parceros! 🤘";
     if (this.tipo === "beso" && this.t < 2) return "¡Uy, parce! Te salió admiradora";
@@ -122,6 +124,7 @@ class Enemigos {
     this.letrero -= dt; this.libera = Math.max(0, this.libera - dt);
     this.pasoDomi(dt, sim); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
     if (this.fan) this.pasoFan(dt, sim);
+    const dice = Viejita.paso(this, dt, sim); if (this.vieja || dice) return dice; // Mientras cruza, los demás esperan.
     if (!this.tipo) {
       if (!this.vinoElla && !sim.caido && sim.tiempoRueda >= this.a.premioBeso) { this.vinoElla = true; this.tipo = "beso"; this.t = 0; return; }
       if (!this.fan && !sim.caido && sim.tiempoRueda >= this.a.premioFan) { this.fan = { x: sim.chasis.getPosition().x + 18, sube: 0 }; return; }
@@ -189,6 +192,7 @@ class Enemigos {
      d: el Dibujo, en metros con la "y" hacia arriba. x: dónde va la moto. */
   dibujarAtras(d, sim, x) {
     for (const q of sim.charcos) if (Math.abs(q.x - x) < 25) this.charco(d, q.x, sim.loma(q.x));
+    if (this.vieja && !this.vieja.golpe) Viejita.dibujar(d, this, sim);
     if (this.domi) Gente.domiciliario(d, this, sim, x);
     if (this.fan?.sube === 0) Gente.esperando(d, this, sim);
     if (this.ladron) this.unas(d, x, sim);
@@ -197,6 +201,7 @@ class Enemigos {
   }
   dibujarAdelante(d, sim, x) {
     this.chapuzon(d, sim);
+    if (this.vieja?.golpe) Viejita.dibujar(d, this, sim);
     if (this.tipo === "patrulla" && this.seVa && !sim.caido) this.globo(d, x + .3, sim.loma(x) + 2.75, "¡A mamar, pirobos!", 30);
     if (this.tipo === "beso") Premios.admiradora(d, this, sim, x);
     if (this.tipo === "botellas") Gente.donBotella(d, this, sim, x);
@@ -365,6 +370,7 @@ class Enemigos {
 
   globo(d, x, y, frase, tam = 24) {
     this.enCm(d, x, y, 0, c => {
+      c.translate(0, 36); c.scale(.76, .76); c.translate(0, -36); // Más pequeños, para que no tapen.
       c.font = `900 ${tam}px Lexend, sans-serif`; const w = c.measureText(frase).width / 2 + 14;
       c.fillStyle = "#fff"; c.strokeStyle = "#1b1e23"; c.lineWidth = 4; c.beginPath(); c.roundRect(-w, -22, w * 2, 44, 14); c.stroke(); c.fill();
       d.figura([[-8, 20], [12, 20], [4, 36]], "#fff"); this.texto(c, frase, 0, 1, tam, "#1b1e23");
@@ -372,7 +378,8 @@ class Enemigos {
   }
 
   // Encima de todo, en pixeles: la sirena que se asoma y las gotas en el lente.
-  pantalla(c, ancho, alto, sim, tiempo) {
+  pantalla(c, ancho, alto, sim, tiempo, d) {
+    Viejita.aviso(c, this, d, sim, ancho, alto, tiempo);
     if (this.libera > 0) Parceros.confeti(c, ancho, alto, 4 - this.libera);
     if (this.tipo === "patrulla" && !this.seVa && !this.detenido) {
       const color = Math.floor(tiempo * 7) % 2 ? "230,55,46" : "0,120,255", g = c.createLinearGradient(0, 0, ancho * .16, 0);

@@ -12,6 +12,8 @@ const MOTORES = {
   laCien:       { minimo: 20, maximo: 88,  tonos: [430, 1250], seco: .2,  ruido: .3,  pares: [0],       marchas: 4, truena: 0 },
   la175:        { minimo: 30, maximo: 155, tonos: [560, 1750], seco: .34, ruido: .45, pares: [0],       marchas: 5, truena: 0 }, // Dos tiempos: suena agudita.
   laAutomatica: { minimo: 19, maximo: 66,  tonos: [270, 800],  seco: .4,  ruido: .22, pares: [0],       marchas: 0, truena: 0, nivel: .75 }, // Sin cambios.
+  la250:        { minimo: 16, maximo: 76,  tonos: [340, 1020], seco: .24, ruido: .32, pares: [0],       marchas: 6, truena: .1, nivel: .8 }, // Pareja y suavecita.
+  la650:        { minimo: 11, maximo: 52,  tonos: [170, 560],  seco: .34, ruido: .5,  pares: [0],       marchas: 5, truena: .45, nivel: .9 }, // Un solo pistón grande: ronca.
   laSuper:      { minimo: 9,  maximo: 62,  tonos: [430, 1600], seco: .2,  ruido: .35, pares: [0, .25, .5, .75], marchas: 6, truena: .7, nivel: .62 }, // Cuatro cilindros: chilla.
   cacharro:     { minimo: 24, maximo: 70,  tonos: [520, 1400], seco: .16, ruido: .9,  pares: [0, .43],  marchas: 0, truena: 0 }  // La de los tombos y la de El Uñas.
 };
@@ -178,6 +180,11 @@ class Sonido {
     if (e.seVa && !v.seVa) { for (let i = 0; i < 4; i++) this.soplo(.5, .1, 600, 150, .7, i * .19); this.campanas([659, 784, 1047], .1, .25); }
     if (e.detenido && !v.detenido) { if (e.ladron) this.trombon(); else this.silbato(); }
     if (e.noche && !v.noche) { this.campanas([262, 392, 523, 659, 784, 1047], .1); for (let i = 0; i < 9; i++) { this.soplo(.12, .4, 700, 2600, 3, i * .55); this.nota(.4, .3, 130, 45, "sine", .5 + i * .55); this.soplo(.3, .5, 1900, 350, .6, .5 + i * .55); } } // Pólvora
+    const q = e.vieja, avisa = !!q?.avisada, salta = q?.salta > 0, golpe = q?.golpe > 0; // La viejita
+    if (avisa && !v.avisa) for (const c of [0, .16, .32]) this.nota(.3, .1, 988, 988, "square", c, 3200);
+    if (salta && !v.salta && !sim.caido) { this.nota(.4, .3, 260, 900, "sine"); this.campanas([659, 784, 1047], .08, .3); }
+    if (golpe && !v.golpe) this.trombon();
+    v.avisa = avisa; v.salta = salta; v.golpe = golpe;
     v.noche = e.noche;
     if (e.domi && !v.domi) { this.soplo(.35, 2.6, 260, 620, 1.2); for (const c of [.7, .95, 1.5]) for (const f of [660, 830]) this.nota(.16, .17, f, f, "square", c, 2600); } // Pasa pitando
     v.domi = !!e.domi;

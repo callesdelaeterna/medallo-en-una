@@ -29,6 +29,13 @@ const AJUSTES = {
   botellaGolpe: 3,        // Cuánto baja la rueda un botellazo de Don Botella. Más alto = más duro.
   enemigoInicial: 0,      // Cuál enemigo sale primero: 0 se turnan entre partidas, 1 helicóptero, 2 Don Botella, 3 tombos, 4 El Uñas.
   domiCada: 25,           // Segundos, más o menos, entre domiciliarios. Nunca se sabe exactamente. 0 = no pasa.
+
+  // --- LA VIEJITA que cruza la calle ---
+  viejitaCada: 22,        // Segundos, más o menos, entre una viejita y otra. 0 = no sale.
+  viejitaAviso: 2.4,      // Segundos antes de llegar en que se avisa. Más bajo = más difícil.
+  viejitaFreno: 0.07,     // Cuánto hay que frenar para que salte: 0.07 es un toque. Más alto = hay que frenar más.
+
+  // --- LA AGUAPANELA ---
   resbalon: 4.5,          // Cuánto bambolea la moto la aguapanela. Más alto = más duro.
   agarreCharco: 0.65,     // Agarre que queda en la aguapanela. 1 = normal, más bajo = patina más.
   resbalonDura: 1.3,      // Segundos que dura el resbalón.
@@ -220,6 +227,70 @@ const MOTOS = {
     velocidadMaxima: 20,  // Metros por segundo (20 = 72 km/h).
     equilibrio: 39,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+
+  la250: {
+    nombre: "La Abeja",
+    descripcion: "Multipropósito: cómoda, pareja y rendidora",
+    barras: { velocidad: 80, fuerza: 62, peso: 62, dificultad: 45 }, // Solo para la pantalla de selección (de 0 a 100).
+    peso: 167,            // Kilos, sin piloto.
+    entreEjes: 1.44,      // Distancia entre los centros de las llantas.
+    radioLlanta: 0.31,
+    pesoAdelante: 0.68,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.8,       // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.72, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 550,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.74,       // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 230,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 315,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 980,    // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 65,        // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 780,   // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 26,  // Metros por segundo (26 = 94 km/h).
+    equilibrio: 38,       // Grados donde actúa la ayuda.
+    zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+
+  la650: {
+    nombre: "La Tomba",
+    descripcion: "Doble propósito: ronca, dura y noble",
+    barras: { velocidad: 88, fuerza: 90, peso: 64, dificultad: 60 }, // Solo para la pantalla de selección (de 0 a 100).
+    peso: 170,            // Kilos, sin piloto.
+    entreEjes: 1.49,      // Distancia entre los centros de las llantas.
+    radioLlanta: 0.335,
+    pesoAdelante: 0.69,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.86,      // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.74, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 690,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.7,        // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 240,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 345,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 1060,   // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 100,       // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 860,   // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 28,  // Metros por segundo (28 = 101 km/h).
+    equilibrio: 38,       // Grados donde actúa la ayuda.
+    zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
 
   laSuper: {

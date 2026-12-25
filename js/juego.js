@@ -51,6 +51,9 @@ const lista = m => [
   [AJUSTES, "premioNoche", "Premio de la noche: segundos", 3, 120, 1],
   [AJUSTES, "premioFan", "Premio de la copiloto: segundos", 3, 100, 1],
   [AJUSTES, "enemigoInicial", "Primer enemigo: 0 se turnan, 1 helicóptero, 2 Botella, 3 tombos, 4 Uñas", 0, 4, 1],
+  [AJUSTES, "viejitaCada", "Viejita: cada cuántos segundos", 0, 60, 1],
+  [AJUSTES, "viejitaAviso", "Viejita: segundos de aviso", 1.2, 4, .1],
+  [AJUSTES, "viejitaFreno", "Viejita: cuánto hay que frenar", .03, .6, .01],
   [AJUSTES, "botellaGolpe", "Botellas: qué tanto bajan la rueda", 0, 9, .5],
   [AJUSTES, "domiCada", "Domiciliario: cada cuántos segundos", 0, 60, 5],
   [AJUSTES, "ladronPaciencia", "Ladrón: paciencia", .5, 4, .1],
@@ -77,6 +80,7 @@ for (const id of IDS) lista(MOTOS[id]).forEach(([g, k], i) => {
 const sim = new Simulacion(planck, AJUSTES, m);
 const dibujo = new Dibujo($("lienzo"));
 const enemigos = new Enemigos(AJUSTES);
+enemigos.puerta = x => dibujo.escenario.puerta(x, dibujo.escala); // De dónde sale la viejita.
 const sonido = new Sonido(leer("silencio", false));
 
 let LISTA, entradas;
@@ -178,7 +182,7 @@ function anotarRueda(s) {
 }
 function anotarStoppie({ s, m: metros }) {
   if (s < .4) return;
-  mensaje(`¡Qué stoppie! ${uno(s)} s, ${Math.round(metros)} m`);
+  if (metros > record.stoppie) mensaje(`¡Qué stoppie! ${uno(s)} s, ${Math.round(metros)} m`);
   if (metros > partida.stoppie) partida.stoppie = metros;
   if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); }
 }
@@ -188,16 +192,15 @@ function liberarMoto() { liberada = true; guardar("liberada", true); partida.lib
 
 // Lo que se dice al caer, según cuántos segundos aguantó.
 const comoTeFue = s => s < 2 ? "¡Uy, pa'l piso!" : s < 6 ? "Ahí vas cogiendo, parce" : s < 15 ? "¡Eso, qué nota!" : "¡Puro Bike Life!";
-// Los gritos cuando vas aguantando en una rueda: [segundos, frase].
-const GRITOS = [[3, "¡Eso, parce!"], [6, "¡Qué chimba!"], [10, "¡Puro Bike Life!"], [20, "¡Qué locura!"], [30, "¡Sos una leyenda!"], [60, "¡El Bike Life sos vos!"]];
+// Los gritos cuando vas aguantando en una rueda: [segundos, frase]. Cada uno, una vez por partida.
+const GRITOS = [[10, "¡Puro Bike Life!"], [30, "¡Sos una leyenda!"], [60, "¡El Bike Life sos vos!"]];
 let ultimoGrito = 0, antesX = 0;
 function animar() {
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
-  const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
-  if (s < ultimoGrito) ultimoGrito = 0;
+  const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || enemigos.vieja || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
   // Pasó un policía acostado sin bajar la rueda.
-  if (!callado && s > 1 && x > antesX && sim.reductores(antesX - 3, x - 3).length) mensaje("¡Pasaste el policía en una!");
+  if (!callado && s > 1 && x > antesX && sim.reductores(antesX - 3, x - 3).length) mensajeUnaVez("¡Pasaste el policía en una!");
   antesX = x;
 }
 
@@ -208,11 +211,12 @@ function terminar() {
   const nuevo = partida.nuevoRueda || partida.nuevoStoppie;
   $("finTitulo").textContent = partida.nuevoRueda ? "¡Qué chimba! Nuevo récord" : partida.nuevoStoppie ? "¡Qué chimba de stoppie! Nuevo récord" : comoTeFue(partida.rueda);
   if (enemigos.detenido) $("finTitulo").textContent = enemigos.ladron ? (nuevo ? "¡Te robaron, pero hay récord!" : "¡Te robaron la nave!") : nuevo ? "¡Te agarraron, pero hay récord!" : "¡Te agarraron los tombos!";
+  if (enemigos.atropello) $("finTitulo").textContent = nuevo ? "¡Le diste a la viejita, pero hay récord!" : "¡Atropellaste a la viejita!";
   if (partida.libero) $("finTitulo").textContent = "¡Liberaste a " + MOTOS.laSuper.nombre + "! Tocá Cambiar";
   $("finTitulo").className = nuevo || partida.libero ? "nuevo" : "";
   $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
   // Una sola línea: datos y premios.
-  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (partida.libero ? "🏍️" : "");
+  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (partida.libero ? "🏍️" : "");
   $("finTexto").innerHTML = [`Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
@@ -302,10 +306,25 @@ const vertical = matchMedia("(orientation: portrait) and (pointer: coarse)");
 vertical.addEventListener("change", () => { if (vertical.matches) pausar(); });
 
 /* ---------- PISTAS Y MENSAJES ---------- */
-const hecho = { wheelie: false, stoppie: false };
+// Cada aviso sale una sola vez en la vida y no vuelve: tanta letra distraía. Los ya vistos quedan en la clave "vistos".
+const APRENDER = ["Mantené GAS pa' coger velocidad", "Soltá y pisá GAS rapidito"];
+const vistos = leer("vistos", {});
+function yaVisto(texto) { if (!vistos[texto]) { vistos[texto] = 1; guardar("vistos", vistos); } }
+let avisoActual = "", avisoDesde = 0;
 function pista() {
-  if (sim.tiempoRueda > 1) hecho.wheelie = true;
-  if (sim.tiempoStoppie > .4) hecho.stoppie = true;
+  const texto = textoPista(), ahora = performance.now();
+  if (texto !== avisoActual) { // Se da por visto cuando termina de salir, si alcanzó a leerse.
+    if (avisoActual && ahora - avisoDesde > 1000) yaVisto(avisoActual);
+    avisoActual = texto; avisoDesde = ahora;
+  }
+  return vistos[texto] && !APRENDER.includes(texto) ? "" : texto;
+}
+// Las instrucciones para aprender se quedan hasta que la persona lo logre una vez.
+const hecho = leer("hecho", { wheelie: IDS.some(id => leer("record-" + id, 0) > 1), stoppie: IDS.some(id => leer("record-stoppie-" + id, 0) > 0) });
+function aprendio(que) { if (!hecho[que]) { hecho[que] = true; guardar("hecho", hecho); } }
+function textoPista() {
+  if (sim.tiempoRueda > 1) aprendio("wheelie");
+  if (sim.tiempoStoppie > .4) aprendio("stoppie");
   if (enemigos.detenido) return "";
   if (!sim.caido && enemigos.aviso) return enemigos.aviso;
   if (!sim.caido && sim.gasCortado) return "Con los dos, manda el FRENO";
@@ -318,6 +337,7 @@ function pista() {
   return "";
 }
 let mensajeHasta = 0;
+function mensajeUnaVez(texto) { if (!vistos[texto]) { yaVisto(texto); mensaje(texto); } }
 function mensaje(texto) { $("mensaje").textContent = texto; mensajeHasta = performance.now() + 2200; }
 
 /* ---------- BARRA: blanco (falta), verde (perfecto), rojo (te volteas) ---------- */
@@ -347,7 +367,7 @@ function ciclo(ahora) {
       const preso = enemigos.detenido;
       sim.paso(!preso && dedos.gas.size > 0, !preso && dedos.freno.size > 0); sobrante -= PASO;
       enemigos.fotografo = !!quien.bolso;
-      const frase = enemigos.paso(PASO, sim); if (frase && pantalla === "jugando") mensaje(frase);
+      const frase = enemigos.paso(PASO, sim); if (frase && pantalla === "jugando") mensajeUnaVez(frase);
       if (preso) { // Los tombos le van parando la moto.
         for (const c of [sim.chasis, sim.trasera, sim.delantera]) { const v = c.getLinearVelocity(); c.setLinearVelocity(new planck.Vec2(v.x * .975, v.y)); }
         if (!sim.caido) continue;
@@ -361,14 +381,14 @@ function ciclo(ahora) {
     }
     if (sim.delanteraEnPiso) guardarRueda();
     // Se deja ver la caída un instante antes del resultado.
-    if (sim.caido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.ladron && enemigos.detenido ? 2.6 : enemigos.detenido ? 1.7 : .45)) terminar();
+    if (sim.caido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.atropello ? 2.4 : enemigos.ladron && enemigos.detenido ? 2.6 : enemigos.detenido ? 1.7 : .45)) terminar();
     else if (enemigos.detenido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.ladron ? 2.6 : 1.9)) terminar();
   }
   if (pantalla === "menu" || (pantalla === "ayuda" && antesDeAyuda === "menu")) dibujo.meta = .5 - m.entreEjes / 2 * dibujo.escala / dibujo.ancho;
   // Cuando viene la patrulla o el ladrón, la cámara deja ver más atrás.
   if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" || enemigos.ladron ? .47 : enemigos.tipo === "parceros" ? .42 : .3;
   // La pantalla tiembla al pisar la aguapanela.
-  const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 ? 5 : 0;
+  const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 || (enemigos.vieja?.golpe > 0 && enemigos.vieja.golpe < .35) ? 5 : 0;
   $("lienzo").style.transform = tiembla ? `translate(${Math.sin(ahora * .071) * tiembla}px, ${Math.sin(ahora * .093) * tiembla}px) scale(1.04)` : "";
   dibujo.cuadro(sim, sobrante / PASO, dt, pantalla === "menu" ? null : enemigos);
   if (pantalla === "jugando") {
