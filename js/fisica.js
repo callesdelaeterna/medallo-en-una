@@ -69,6 +69,7 @@ class Simulacion {
 
     this.charcos = []; this.resbalo = 0; this.lado = 1; // Aguapanela en la calle (la riega enemigos.js).
     this.gas = 0; this.freno = 0;
+    this.ambos = 0;                // Segundos seguidos con los dos pedales pisados.
     this.frenoAdelante = 0;        // El freno delantero entra más despacio que el trasero.
     this.puedeStoppie = false; this.pisabaFreno = false;
     this.tiempoStoppie = 0; this.metrosStoppie = 0;
@@ -151,6 +152,7 @@ class Simulacion {
   get inclinacion() { return this.angulo - this.pendiente; }
 
   get angulo() { return this.chasis.getAngle() * 180 / Math.PI; }
+  get gasCortado() { return this.ambos > this.a.tiempoAmbos; }
   get velocidad() { return this.chasis.getLinearVelocity().x; }
 
   // 0 = sin ayuda, 1 = justo en el equilibrio.
@@ -177,7 +179,11 @@ class Simulacion {
     // Pasado el equilibrio, pisar el freno responde más rápido: ahí cada instante cuenta.
     const pasado = Math.min(1, Math.max(0, (this.angulo - m.equilibrio) / (90 - m.equilibrio)));
     const rapido = pideFreno && !this.caido ? 1 + 3 * Math.min(1, pasado * 3) : 1;
-    this.gas = mover(this.gas, pideGas && !this.caido, pideGas ? 1 : rapido);
+    // Con los dos pedales a fondo la moto se sostenía sola. Un toque de freno con el gas pisado
+    // se permite, pero si se dejan los dos, manda el freno.
+    this.ambos = pideGas && pideFreno ? this.ambos + PASO : 0;
+    const daGas = pideGas && !this.gasCortado;
+    this.gas = mover(this.gas, daGas && !this.caido, daGas ? 1 : rapido);
     this.freno = mover(this.freno, pideFreno && !this.caido, rapido);
 
     const golpe = this.revisarClutchazo(pideGas && !this.caido);

@@ -33,6 +33,8 @@ const AJUSTES = {
   // --- PEDALES ---
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
 
+  tiempoAmbos: 0.25,      // Segundos con gas y freno pisados a la vez antes de que el freno corte el gas.
+
   // --- SUSPENSIÓN ---
   suspensionDureza: 4,    // Más alto = más dura. Más bajo = más blanda y rebotona.
   suspensionFreno: 0.7,   // Qué tanto calma el rebote. 0 = rebota mucho, 1 = casi nada.

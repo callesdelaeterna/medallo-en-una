@@ -258,6 +258,7 @@ function pista() {
   if (sim.tiempoStoppie > .4) hecho.stoppie = true;
   if (enemigos.detenido) return "";
   if (!sim.caido && enemigos.aviso) return enemigos.aviso;
+  if (!sim.caido && sim.gasCortado) return "Con los dos pisados manda el FRENO";
   // Aviso del reductor, un segundo y medio antes de llegar.
   const x = sim.chasis.getPosition().x;
   if (!sim.caido && sim.reductores(x + sim.m.entreEjes, x + sim.m.entreEjes + 4 + Math.max(0, sim.velocidad) * 1.5).length) return "¡Ojo, policía acostado!";
