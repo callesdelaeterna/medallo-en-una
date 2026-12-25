@@ -9,9 +9,12 @@ const VOCES = {
   eyamamar: "voces/eyamamar.m4a",       // "Ey, a mamar, pirobo": al salvarse de El Uñas.
   oye: "voces/oye.m4a",                 // "Oye, oye, fuck you...": la viejita, cuando alcanza a saltar.
   metalla: "voces/metalla.m4a",         // "Mor, me talla...": la copiloto, a los 6 segundos de montada.
+  mamahuevo: "voces/mamahuevo.m4a",     // "Chamo, eres un mamahuevo": el domiciliario.
+  quitate: "voces/quitate.m4a",         // "Vergación, quítate, mamahuevo": el domiciliario.
   quegonorrea: "voces/quegonorrea.m4a", // "No, qué gonorrea": al caerse y cuando roban la moto.
   bebe: "voces/bebe.m4a"                // "Pero mi vida, ¿quién le pegó a mi bebé?": al caerse.
 };
+const VOCES_DOMI = ["mamahuevo", "quitate"]; // Una cada vez que pasa. En el mismo orden que GRITOS_DOMI, en enemigos.js.
 const COPILOTO_HABLA = 6;               // Segundos desde que se monta la copiloto.
 
 const Voces = {
@@ -38,6 +41,8 @@ const Voces = {
     if (e.vieja?.salta > 0 && !v.salta && !sim.caido) this.decir(s, "oye", .75);
     if (monta >= COPILOTO_HABLA && v.monta < COPILOTO_HABLA && !sim.caido) this.decir(s, "metalla");
     v.monta = monta;
+    const pasa = e.domi?.t || 0; if (pasa >= 1 && v.pasa < 1 && !sim.caido) this.decir(s, VOCES_DOMI[e.domi.frase % VOCES_DOMI.length]); // Después del pito.
+    v.pasa = pasa;
     if (e.detenido && !v.detenido && e.ladron) this.decir(s, "quegonorrea", 1.1);
     // En las caídas se turnan y no hablan siempre, para que no canse.
     if (sim.caido && !v.yaCayo && !e.detenido && !e.atropello && Math.random() < VOZ.caidas) this.decir(s, (s.turnoCaida = !s.turnoCaida) ? "quegonorrea" : "bebe", .4);

@@ -18,9 +18,9 @@ const AJUSTES = {
   reductorLargo: 2.4,     // Metros de largo. Más corto = golpe más seco.
 
   // --- EL RITMO DE LOS EVENTOS (enemigos, viejita, domiciliario y monedas) ---
-  descansoMin: 15,        // Segundos libres entre un evento y otro: lo mínimo...
-  descansoMax: 20,        // ...y lo máximo. Más alto = partida más tranquila.
-  primerEnemigo: 15,      // Segundos andando antes del primer evento.
+  descansoMin: 10,        // Segundos libres entre un evento y otro: lo mínimo...
+  descansoMax: 14,        // ...y lo máximo. Más alto = partida más tranquila.
+  primerEnemigo: 10,      // Segundos andando antes del primer evento.
 
   // --- MONEDAS ---
   monedas: 10,            // Cuántas salen en cada grupo. 0 = no salen. En una rueda valen doble.
