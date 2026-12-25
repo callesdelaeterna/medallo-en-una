@@ -51,7 +51,7 @@ const Viejita = {
     const z = 1.12, base = pose === "sentada" ? .02 : 0;
     e.enCm(d, px, y + piso + alto + base, 0, c => { c.scale(z, z); if (giro) { c.translate(0, -70); c.rotate(giro); c.translate(0, 70); } this.figura(d, e, pose, t, !v.golpe); });
     if (v.golpe > 1.05) { for (let i = 0; i < 4; i++) { const a = t * 5 + i * 1.571; e.enCm(d, px + Math.cos(a) * .34, y + piso + 1.36 + Math.sin(a) * .07, 0, () => d.figura([...Array(10)].map((_, k) => { const q = k * Math.PI / 5 - 1.571, r = k % 2 ? 4 : 9; return [Math.cos(q) * r, Math.sin(q) * r]; }), "#ffe14d")); } e.globo(d, px, y + 2.1, "¡ATARBÁN!", 30); }
-    else if (v.salta && !v.golpe) e.globo(d, px + .1, y + piso + alto + 1.95, v.salta < SALTA + .15 ? "¡Ay, jueputa!" : "¡Dios lo bendiga, mijo!", 26);
+    else if (v.salta && !v.golpe) e.globo(d, px + .1, y + piso + alto + 1.95, v.salta < SALTA + .15 ? "¡Ay, jueputa!" : "¡Oye, fuck you, gonorrea!", 26);
   },
 
   // El mercado que vuela cuando la estrellan.

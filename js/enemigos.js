@@ -225,6 +225,7 @@ class Enemigos {
     if (this.tipo === "botellas") Gente.donBotella(d, this, sim, x);
     if (this.enAire.length) Gente.botellas(d, this, sim, x);
     const s = this.fan?.sube; if (s > .6 && s < 2.8 && !sim.caido && !this.robada) this.globo(d, x - .5, sim.loma(x) + 2.75, "¡Dale, que yo me agarro!", 25);
+    if (s > 6 && s < 8.4 && !sim.caido && !this.robada) this.globo(d, x - .5, sim.loma(x) + 2.75, "¡Mor, me talla el culo!", 25); // Va con la voz (voces.js).
     if (this.tipo !== "helicoptero") return;
     const h = this.helicoptero, y = sim.loma(x);
     for (const g of this.gotas) {
