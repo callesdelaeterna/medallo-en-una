@@ -30,6 +30,7 @@
   <div id="rec" hidden>REC</div>
   <div id="mensaje" role="status"></div>
   <button id="btnPausa" class="redondo" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="4"/></svg></button>
+  <div id="cuenta"></div>
   <div id="pista"></div>
   <div id="freno" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Freno</span></div>
   <div id="gas" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Gas</span></div>
@@ -50,9 +51,22 @@
     <button class="abreAyuda redondo" aria-label="Cómo se juega"><svg viewBox="0 0 24 24"><path d="M8.6 9a3.5 3.5 0 1 1 5 3.2c-1.1.6-1.6 1.2-1.6 2.3M12 18.6v.1" stroke-width="3"/></svg></button>
   </header>
   <footer>
-    <div class="par"><button id="btnJugar" class="grande">A rodar</button><button id="btnInstalar" hidden>Instalar</button></div>
-    <p id="recordsMenu"></p>
+    <div class="par"><button id="btnJugar" class="grande">A rodar</button><button id="btnGuardadas" hidden>Seguir</button><button id="btnInstalar" hidden>Instalar</button></div>
+    <button id="recordsMenu"></button>
   </footer>
+</section>
+
+<!-- PARTIDAS GUARDADAS Y RÉCORDS -->
+<section id="guardadas" class="pantalla centro">
+  <h2>¿Cuál seguimos?</h2>
+  <div id="cupos"></div>
+  <p>Se guardan las 3 más nuevas. Si te caés, se borra.</p>
+  <button class="alMenu">Menú</button>
+</section>
+<section id="records" class="pantalla centro">
+  <h2>Récords</h2>
+  <div id="tablaRecords"></div>
+  <button class="alMenu grande">¡Listo, parce!</button>
 </section>
 
 <section id="instalar" class="pantalla centro">
@@ -86,7 +100,7 @@
     <button id="btnReiniciar2">Reiniciar</button>
     <button class="abreAyuda">Cómo se juega</button>
     <button id="btnAjustes">Ajustar física</button>
-    <button class="alMenu">Menú</button>
+    <button class="alMenu">Guardar y salir</button>
   </div>
 </section>
 
@@ -125,9 +139,11 @@
 <script src="js/dibujo.js"></script>
 <script src="js/premios.js"></script>
 <script src="js/gente.js"></script>
+<script src="js/parceros.js"></script>
 <script src="js/enemigos.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/juego.js"></script>
+<script src="js/guardar.js"></script>
 <script src="js/instalar.js"></script>
 </body>
 </html>

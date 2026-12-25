@@ -9,7 +9,11 @@ const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(
 /* ---------- SLIDERS: [grupo, valor, nombre, mínimo, máximo, salto] ---------- */
 // Lo último que se eligió. m es siempre la moto que se está usando.
 const IDS = Object.keys(MOTOS);
-let MOTO = IDS.includes(leer("moto", "")) ? leer("moto", "") : "la450";
+// La moto secreta se libera una sola vez y queda para siempre. Un récord viejo que ya pasó la meta también vale.
+let liberada = leer("liberada", false) || IDS.some(id => leer("record-" + id, 0) >= AJUSTES.premioMoto);
+const cerrada = id => !!MOTOS[id].secreta && !liberada;
+const motoGuardada = () => { const id = leer("moto", ""); return IDS.includes(id) && !cerrada(id) ? id : "la450"; };
+let MOTO = motoGuardada();
 let quien = PERSONAJES.find(p => p.id === ({ vale: "lina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
 let m = MOTOS[MOTO];
 const lista = m => [
@@ -105,7 +109,7 @@ $("btnCopiar").onclick = async () => {
 };
 $("btnCerrarPanel").onclick = () => { $("panel").hidden = true; };
 
-/* ---------- PANTALLAS: menu, elegir, jugando, pausa, fin, ayuda ---------- */
+/* ---------- PANTALLAS: menu, elegir, jugando, pausa, fin, ayuda, records, guardadas ---------- */
 let pantalla = "menu", antesDeAyuda = "menu";
 function mostrar(cual) {
   pantalla = document.body.dataset.pantalla = cual;
@@ -130,11 +134,11 @@ addEventListener("keydown", e => {
   else if (tecla === "m") cambiarSonido();
   else if (tecla === "r" && ["jugando", "pausa", "fin"].includes(pantalla)) reiniciar();
   else if (tecla === "p" || tecla === "escape") {
-    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "elegir" || pantalla === "instalar") alMenu();
+    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (["elegir", "instalar", "records", "guardadas"].includes(pantalla)) alMenu();
   }
   else if (tecla === "enter" && document.activeElement === document.body) {
     e.preventDefault();
-    ({ menu: elegir, elegir: reiniciar, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
+    ({ menu: elegir, elegir: reiniciar, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, records: alMenu, guardadas: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
   }
 });
 addEventListener("keyup", e => { if (TECLAS[e.key]) dedos[TECLAS[e.key]].delete("tecla"); });
@@ -144,16 +148,18 @@ addEventListener("contextmenu", e => e.preventDefault());
 const uno = n => n.toFixed(1).replace(".", ","); // En español, los decimales van con coma.
 let claveRecord, claveStoppie, ruedaGuardada;
 const record = { rueda: 0, stoppie: 0 }; // Segundos y metros, de la moto que se está usando.
-let partida, sobrante = 0, listoDesde = 0;
+let partida, sobrante = 0, listoDesde = 0, espera = 0; // espera: la cuenta de 3 al seguir una partida guardada.
 
 function reiniciar() {
+  if (cerrada(MOTO)) return;
+  borrarPartida(partida?.id); espera = 0;
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante;
   // Lo mejor de esta partida.
-  partida = { rueda: 0, stoppie: 0, nuevoRueda: false, nuevoStoppie: false, caida: 0, stoppieActual: null };
+  partida = { id: Date.now(), rueda: 0, stoppie: 0, nuevoRueda: false, nuevoStoppie: false, caida: 0, stoppieActual: null };
   sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); sonido.nueva();
   mostrar("jugando");
 }
-function pausar() { if (pantalla === "jugando" && !sim.caido) mostrar("pausa"); }
+function pausar() { if (pantalla === "jugando" && !sim.caido) { guardarPartida(); mostrar("pausa"); } }
 function otraVez() { if (pantalla === "fin" && performance.now() > listoDesde) reiniciar(); }
 
 function anotarRueda(s) {
@@ -166,7 +172,9 @@ function anotarStoppie({ s, m: metros }) {
   if (metros > partida.stoppie) partida.stoppie = metros;
   if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); }
 }
-function guardarRueda() { if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); } }
+function guardarRueda() { if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { piloto: quien.id, fecha: Date.now() } }); } }
+// Aguantó los segundos de la moto secreta: queda guardada de una vez.
+function liberarMoto() { liberada = true; guardar("liberada", true); partida.libero = true; enemigos.libera = 4; }
 
 // Lo que se dice al caer, según cuántos segundos aguantó.
 const comoTeFue = s => s < 2 ? "¡Uy, pa'l piso!" : s < 6 ? "Ahí vas cogiendo, parce" : s < 15 ? "¡Eso, qué nota!" : "¡Puro Bike Life!";
@@ -175,7 +183,7 @@ const GRITOS = [[3, "¡Eso, parce!"], [6, "¡Qué chimba!"], [10, "¡Puro Bike L
 let ultimoGrito = 0, antesX = 0;
 function animar() {
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
-  const callado = ["patrulla", "ladron", "beso", "botellas"].includes(enemigos.tipo) || enemigos.domi || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
+  const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
   if (s < ultimoGrito) ultimoGrito = 0;
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
   // Pasó un policía acostado sin bajar la rueda.
@@ -186,25 +194,28 @@ function animar() {
 function terminar() {
   sonido.final(partida.nuevoRueda || partida.nuevoStoppie);
   contarPartida();
-  guardarRueda();
+  guardarRueda(); borrarPartida(partida.id);
   const nuevo = partida.nuevoRueda || partida.nuevoStoppie;
   $("finTitulo").textContent = partida.nuevoRueda ? "¡Qué chimba! Nuevo récord" : partida.nuevoStoppie ? "¡Qué chimba de stoppie! Nuevo récord" : comoTeFue(partida.rueda);
   if (enemigos.detenido) $("finTitulo").textContent = enemigos.ladron ? (nuevo ? "¡Te robaron, pero hay récord!" : "¡Te robaron la nave!") : nuevo ? "¡Te agarraron, pero hay récord!" : "¡Te agarraron los tombos!";
-  $("finTitulo").className = nuevo ? "nuevo" : "";
+  if (partida.libero) $("finTitulo").textContent = "¡Liberaste a " + MOTOS.laSuper.nombre + "! Tocá Cambiar";
+  $("finTitulo").className = nuevo || partida.libero ? "nuevo" : "";
   $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
   // Una sola línea: datos y premios.
-  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "");
+  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (partida.libero ? "🏍️" : "");
   $("finTexto").innerHTML = [`Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
 }
 function alMenu() {
-  guardarRueda();
+  guardarRueda(); espera = 0;
+  if (partida) partida.id = 0; // Lo guardado se queda guardado aunque empiece otra.
+  if (cerrada(MOTO)) { MOTO = motoGuardada(); ponerMoto(); }
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
-  verRecords(); mostrar("menu");
+  verRecords(); verGuardadas(); mostrar("menu");
 }
 function verRecords() {
-  $("recordsMenu").textContent = record.rueda ? `Récord ${uno(record.rueda)} s` : "Puro Bike Life";
+  $("recordsMenu").textContent = record.rueda ? `Récord ${uno(record.rueda)} s` : "Récords";
 }
 
 /* ---------- ELEGIR PILOTO Y MOTO ---------- */
@@ -224,15 +235,17 @@ function ponerMoto() {
 }
 function cambiarMoto(salto) {
   MOTO = IDS[(IDS.indexOf(MOTO) + salto + IDS.length) % IDS.length];
-  guardar("moto", MOTO); ponerMoto(); verEleccion();
+  if (!cerrada(MOTO)) guardar("moto", MOTO);
+  ponerMoto(); verEleccion();
 }
 function verEleccion() {
   dibujo.personaje = quien;
   document.querySelectorAll(".tarjeta").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === quien.id));
-  $("motoNombre").textContent = m.nombre;
-  $("motoRecord").textContent = record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
-  for (const k in m.barras) $("barra-" + k).style.width = m.barras[k] + "%";
-  if (pantalla === "elegir") dibujo.miniatura($("motoDibujo"), 0, m, true);
+  const oculta = cerrada(MOTO);
+  $("motoNombre").textContent = oculta ? "???" : m.nombre; $("btnArrancar").disabled = oculta;
+  $("motoRecord").textContent = oculta ? `Aguantá ${AJUSTES.premioMoto} s y es tuya` : record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
+  for (const k in m.barras) $("barra-" + k).style.width = (oculta ? 0 : m.barras[k]) + "%";
+  if (pantalla === "elegir") dibujo.miniatura($("motoDibujo"), 0, m, true, oculta);
 }
 function elegir() { guardarRueda(); mostrar("elegir"); verEleccion(); }
 $("motoAntes").onclick = () => cambiarMoto(-1);
@@ -307,7 +320,9 @@ function rayas(id, valor) {
 let antes = performance.now();
 function ciclo(ahora) {
   const dt = Math.min(.1, Math.max(0, (ahora - antes) / 1000)); antes = ahora;
-  const anda = (pantalla === "jugando" || pantalla === "fin") && !vertical.matches;
+  const anda = (pantalla === "jugando" || pantalla === "fin") && !vertical.matches && espera <= 0;
+  if (espera > 0 && pantalla === "jugando" && !vertical.matches) espera -= dt;
+  $("cuenta").textContent = espera > 0 ? Math.ceil(espera) : "";
   if (anda) {
     sobrante += dt;
     while (sobrante >= PASO) {
@@ -321,6 +336,7 @@ function ciclo(ahora) {
       }
       if (sim.caido) continue;
       anotarRueda(sim.tiempoRueda);
+      if (!liberada && sim.tiempoRueda >= AJUSTES.premioMoto) liberarMoto();
       // El stoppie solo cuenta si la cola vuelve al piso sin caerse.
       if (sim.tiempoStoppie > 0) partida.stoppieActual = { s: sim.tiempoStoppie, m: sim.metrosStoppie };
       else if (partida.stoppieActual && sim.traseraEnPiso) { anotarStoppie(partida.stoppieActual); partida.stoppieActual = null; }
@@ -332,7 +348,7 @@ function ciclo(ahora) {
   }
   if (pantalla === "menu" || (pantalla === "ayuda" && antesDeAyuda === "menu")) dibujo.meta = .5 - m.entreEjes / 2 * dibujo.escala / dibujo.ancho;
   // Cuando viene la patrulla o el ladrón, la cámara deja ver más atrás.
-  if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" || enemigos.ladron ? .47 : .3;
+  if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" || enemigos.ladron ? .47 : enemigos.tipo === "parceros" ? .42 : .3;
   // La pantalla tiembla al pisar la aguapanela.
   const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 ? 5 : 0;
   $("lienzo").style.transform = tiembla ? `translate(${Math.sin(ahora * .071) * tiembla}px, ${Math.sin(ahora * .093) * tiembla}px) scale(1.04)` : "";

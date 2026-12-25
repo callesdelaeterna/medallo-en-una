@@ -11,6 +11,7 @@ const TURNOS = ["helicoptero", "botellas", "patrulla", "ladron"];
 const BOTELLAZOS = [2.6, 4.3, 6, 7.7], VUELO = .8, EMPUJA = .3; // Segundos en que tira cada botella, lo que se demora en llegar y lo que dura el golpe.
 const JALA = .5, AMAGA = .8, CADA_JALON = 3; // Segundos: lo que dura el jalón, el aviso antes, y cada cuánto.
 const FOTO = { bolso: .35, ojo: .75, clic: 1.15, baja: 1.55, guarda: 1.95, fin: 2.3 }; // Segundos: mano al bolso, cámara al ojo, clic, baja, guarda y vuelve al manubrio.
+const LLEGAN = 1.5, SEVAN = 1.8; // Segundos en que los parceros llegan y se van.
 const suave = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
 const LEJOS = 3.6, ATRAPA = 1.75; // Metros entre la patrulla y la moto: persiguiendo, y cuando la alcanza.
 
@@ -29,6 +30,7 @@ class Enemigos {
     this.distancia = 12; this.detenido = false; this.volados = 0;
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
     this.noche = false; this.letrero = 0; this.besado = false; this.vinoElla = false; // Premio: una vez por partida.
+    this.vinieron = false; this.libera = 0;               // Los parceros (una vez por partida) y el confeti de la moto secreta.
     this.salvadas = 0; this.lazo = 0; // lazo: segundos desde que empezó a tirarlo (0 = no lo está tirando).
   }
 
@@ -42,6 +44,12 @@ class Enemigos {
   pasoBeso() {
     if (!this.besado && this.t >= this.llega) this.besado = true;
     if (this.t > 8.3) this.irse();
+  }
+
+  /* ---------- Premio: dos parceros montan un rato al lado ---------- */
+  pasoParceros(sim) {
+    const sale = LLEGAN + this.a.parcerosDura; if (sim.caido) this.t = Math.max(this.t, sale); // Si se cae, siguen derecho.
+    if (this.t > sale + SEVAN) this.irse();
   }
 
   /* ---------- Premio: la fan que se monta de copiloto y ya no se baja ---------- */
@@ -94,6 +102,8 @@ class Enemigos {
 
   get aviso() {
     if (this.detenido) return "";
+    if (this.libera > 0) return "¡Liberaste la moto secreta! 🏍️";
+    if (this.tipo === "parceros" && this.t < 3) return "¡Llegaron los parceros! 🤘";
     if (this.tipo === "beso" && this.t < 2) return "¡Uy, parce! Te salió admiradora";
     if (this.tipo === "beso" && this.besado && this.t < 7) return "¡Te ganaste un beso! 💋";
     if (this.tipo === "helicoptero" && this.t < 6.4) return "¡Ojo, viene aguapanela!";
@@ -109,13 +119,14 @@ class Enemigos {
   paso(dt, sim) {
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }
     if (!this.noche && !sim.caido && sim.tiempoRueda >= this.a.premioNoche) { this.noche = true; this.letrero = 3; }
-    this.letrero -= dt;
+    this.letrero -= dt; this.libera = Math.max(0, this.libera - dt);
     this.pasoDomi(dt, sim); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
     if (this.fan) this.pasoFan(dt, sim);
     if (!this.tipo) {
       if (!this.vinoElla && !sim.caido && sim.tiempoRueda >= this.a.premioBeso) { this.vinoElla = true; this.tipo = "beso"; this.t = 0; return; }
       if (!this.fan && !sim.caido && sim.tiempoRueda >= this.a.premioFan) { this.fan = { x: sim.chasis.getPosition().x + 18, sube: 0 }; return; }
       if (this.domi || this.fan?.sube === 0) return; // De a un invitado a la vez.
+      if (!this.vinieron && !sim.caido && sim.tiempoRueda >= this.a.premioParceros) { this.vinieron = true; this.tipo = "parceros"; this.t = 0; return; }
       // Solo corre el reloj cuando la moto va andando.
       if (!this.a.enemigos || sim.caido || sim.velocidad < 6) return;
       if ((this.falta -= dt) > 0) return;
@@ -125,6 +136,7 @@ class Enemigos {
     }
     this.t += dt;
     if (this.tipo === "beso") return this.pasoBeso();
+    if (this.tipo === "parceros") return this.pasoParceros(sim);
     if (this.tipo === "botellas") return this.pasoBotellas(dt, sim);
     return this.tipo === "helicoptero" ? this.pasoHelicoptero(dt, sim) : this.pasoPatrulla(dt, sim);
   }
@@ -180,6 +192,7 @@ class Enemigos {
     if (this.domi) Gente.domiciliario(d, this, sim, x);
     if (this.fan?.sube === 0) Gente.esperando(d, this, sim);
     if (this.ladron) this.unas(d, x, sim);
+    if (this.tipo === "parceros") Parceros.dibujar(d, this, sim, x);
     if (this.tipo === "patrulla") { const p = x - this.distancia; this.patrulla(d, p, sim); }
   }
   dibujarAdelante(d, sim, x) {
@@ -360,6 +373,7 @@ class Enemigos {
 
   // Encima de todo, en pixeles: la sirena que se asoma y las gotas en el lente.
   pantalla(c, ancho, alto, sim, tiempo) {
+    if (this.libera > 0) Parceros.confeti(c, ancho, alto, 4 - this.libera);
     if (this.tipo === "patrulla" && !this.seVa && !this.detenido) {
       const color = Math.floor(tiempo * 7) % 2 ? "230,55,46" : "0,120,255", g = c.createLinearGradient(0, 0, ancho * .16, 0);
       g.addColorStop(0, `rgba(${color},.5)`); g.addColorStop(1, `rgba(${color},0)`); c.fillStyle = g; c.fillRect(0, 0, ancho * .16, alto);

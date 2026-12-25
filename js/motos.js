@@ -9,10 +9,43 @@ const ESTILO_MOTOS = {
   "La Cien":    { eje: [299, 753], px: 865 / 1.235, tacos: false, aro: "#d2d9dc", cadera: [.24, .74], mano: [.75, .82], pie: [.50, .07] },
   "La Mocha":     { eje: [300, 664], px: 900 / 1.36,  tacos: true,  aro: "#d2d9dc", cadera: [.30, .72], mano: [.70, .76], pie: [.50, .02] },
   "La del Pueblo": { eje: [300, 700], px: 900 / 1.34, tacos: false, aspas: true, aro: "#2b3036", cadera: [.24, .62], mano: [.80, .78], pie: [.68, .03] },
+  "La Cohete":    { eje: [300, 664], px: 900 / 1.42, tacos: false, aspas: true, aro: "#9CC634", cadera: [.26, .77], mano: [.86, .73], pie: [.40, .16] },
 };
 
 // d: el Dibujo. (tx,ty) y (dx,dy): centros de las llantas en las medidas de la imagen.
 const DIBUJO_MOTOS = {
+  // La superbike secreta: diseño propio, con los colores del canal.
+  "La Cohete"(d, tx, ty, dx, dy) {
+    const { negro: N, metal: M, metalSombra: MS, gris: G, oscuro: O, brillo: B, azul: A, verde: V } = COLOR, AO = "#00718c", c = d.c;
+    // Brazo trasero, cadena y amortiguador
+    d.linea([[600, 420], [560, 540]], V, 22); d.linea([[600, 420], [560, 540]], N, 9);
+    d.figura([[tx - 26, ty - 30], [tx + 150, ty - 88], [600, 520], [640, 540], [630, 610], [470, 622], [tx + 10, ty + 32]], M); d.figura([[tx - 10, ty + 20], [470, 602], [632, 588], [630, 610], [470, 622], [tx + 10, ty + 32]], MS);
+    c.setLineDash([12, 14]); d.linea([[tx, ty - 70], [616, 552]], "#757f85", 9); c.setLineDash([]); d.circulo(tx, ty, 30, O); d.circulo(tx, ty, 16, M);
+    // Motor, tubos y mofle corto
+    d.figura([[590, 400], [900, 380], [890, 640], [640, 650], [596, 560]], O); for (let i = 0; i < 4; i++) d.linea([[700, 430 + i * 20], [880, 420 + i * 20]], G, 10);
+    d.circulo(690, 575, 48, G); d.circulo(690, 575, 34, M); d.trazoLinea("M890 470 Q900 640 800 668 L600 672", "#a67849", 28);
+    d.curva("M430 590 L610 640 L606 700 L470 690 Q420 660 430 590 Z", N); d.linea([[446, 612], [470, 676]], M, 12); d.linea([[400, 606], [440, 622]], MS, 24);
+    // Horquilla y guardabarro: siguen a la llanta
+    d.linea([[930, 236], [1050, 470]], V, 30); d.linea([[1040, 450], [dx, dy]], M, 26); d.circulo(dx, dy, 28, O); d.circulo(dx, dy, 14, M);
+    c.save(); c.translate(dx - 1200, dy - 664); d.curva("M1030 520 Q1110 432 1220 444 Q1330 462 1386 560 Q1290 496 1200 500 L1180 600 L1130 590 L1140 508 Q1080 510 1030 520 Z", A); d.curva("M1386 560 Q1290 480 1200 476 L1196 500 Q1290 496 1386 560 Z", AO); c.restore();
+    // Cola afilada y asiento
+    d.curva("M92 176 L330 214 Q470 236 640 330 L610 420 L520 392 Q380 330 250 290 Z", A); d.curva("M92 176 L250 290 Q380 330 520 392 L610 420 L622 386 Q400 290 92 176 Z", AO);
+    d.figura([[84, 172], [176, 190], [168, 218]], "#e6372e"); d.linea([[300, 250], [470, 304]], V, 12);
+    d.curva("M300 200 Q350 184 400 214 L392 236 Z", N); d.curva("M384 236 Q500 300 640 270 L660 330 L560 326 Q450 296 384 236 Z", N);
+    // Chasis y tanque
+    d.figura([[596, 340], [900, 250], [940, 300], [660, 470], [596, 470]], MS); d.figura([[604, 350], [896, 264], [920, 294], [660, 446]], M);
+    d.curva("M596 330 Q640 190 780 176 Q890 176 922 250 L880 330 L660 372 Z", N); d.trazoLinea("M650 280 Q690 206 790 200", B, 12); d.figura([[640, 340], [890, 276], [874, 322], [660, 364]], V);
+    // Carenado
+    d.curva("M900 236 Q1040 228 1150 330 Q1130 400 1060 420 Q1040 560 900 640 L620 706 Q590 700 600 676 L760 560 L820 400 Z", A);
+    d.curva("M620 706 Q590 700 600 676 L760 560 Q900 560 1052 452 Q1020 570 900 640 Z", N); d.figura([[770, 548], [1056, 430], [1052, 456], [900, 540], [744, 574]], V);
+    d.figura([[862, 420], [980, 380], [950, 440], [850, 474]], AO); d.figura([[876, 426], [962, 396], [942, 430], [868, 456]], N);
+    c.save(); c.translate(962, 316); c.rotate(.12); c.fillStyle = "#fff"; c.beginPath(); c.roundRect(-62, -34, 124, 68, 16); c.fill(); d.numero(0, 3, 56, "100"); c.restore();
+    d.figura([[1070, 306], [1148, 332], [1120, 372], [1064, 352]], N); d.figura([[1084, 318], [1138, 336], [1118, 358], [1078, 344]], "#fff3cc");
+    // Vidrio, espejo y manubrio
+    d.curva("M900 240 Q930 150 990 146 Q1060 200 1108 290 Q1000 232 900 240 Z", "rgba(35,42,50,.82)"); d.trazoLinea("M984 164 Q1034 206 1066 250", "rgba(255,255,255,.4)", 8);
+    d.linea([[1010, 210], [1000, 130]], N, 9); d.curva("M960 118 Q1000 92 1046 122 L1030 142 L970 140 Z", N);
+    d.linea([[812, 206], [884, 214]], N, 28);
+  },
   "La Mildo"(d, tx, ty, dx, dy) {
     const { negro: N, metal: M, gris: G, motor, oscuro: O, azul: A, metalSombra: MS } = COLOR, AO = "#007392", ORO = "#c79a3a", c = d.c;
     // Brazo trasero y cadena

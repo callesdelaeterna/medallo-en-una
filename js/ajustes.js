@@ -37,6 +37,9 @@ const AJUSTES = {
   premioBeso: 20,         // Segundos seguidos en una rueda para que salga la admiradora de la moto roja.
   premioFan: 30,          // Segundos seguidos en una rueda para que salga la fan que se monta de copiloto.
   premioNoche: 40,        // Segundos seguidos en una rueda para que se prenda Medallo Neón.
+  premioParceros: 50,     // Segundos seguidos en una rueda para que lleguen los dos parceros.
+  parcerosDura: 10,       // Segundos que montan al lado del piloto.
+  premioMoto: 100,        // Segundos seguidos en una rueda para liberar la moto secreta.
 
   // --- FOTOS ---
   fotoCada: 11,           // Segundos, más o menos, entre las fotos que toma Calles mientras maneja. 0 = no toma.
@@ -217,6 +220,39 @@ const MOTOS = {
     velocidadMaxima: 20,  // Metros por segundo (20 = 72 km/h).
     equilibrio: 39,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+
+  laSuper: {
+    nombre: "La Cohete",
+    descripcion: "Superbike: la secreta, se gana aguantando",
+    barras: { velocidad: 100, fuerza: 98, peso: 72, dificultad: 80 }, // Solo para la pantalla de selección (de 0 a 100).
+    secreta: true,        // Se libera al aguantar "premioMoto" segundos en una rueda.
+    peso: 200,            // Kilos, sin piloto.
+    entreEjes: 1.42,     // Distancia entre los centros de las llantas.
+    radioLlanta: 0.315,
+    pesoAdelante: 0.68,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.78,       // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.72, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 760,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.7,        // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 230,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 375,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 1160,   // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 90,       // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 960,  // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 36,  // Metros por segundo (36 = 130 km/h).
+    equilibrio: 38,       // Grados donde actúa la ayuda.
+    zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
 };
 

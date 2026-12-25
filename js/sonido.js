@@ -12,6 +12,7 @@ const MOTORES = {
   laCien:       { minimo: 20, maximo: 88,  tonos: [430, 1250], seco: .2,  ruido: .3,  pares: [0],       marchas: 4, truena: 0 },
   la175:        { minimo: 30, maximo: 155, tonos: [560, 1750], seco: .34, ruido: .45, pares: [0],       marchas: 5, truena: 0 }, // Dos tiempos: suena agudita.
   laAutomatica: { minimo: 19, maximo: 66,  tonos: [270, 800],  seco: .4,  ruido: .22, pares: [0],       marchas: 0, truena: 0, nivel: .75 }, // Sin cambios.
+  laSuper:      { minimo: 9,  maximo: 62,  tonos: [430, 1600], seco: .2,  ruido: .35, pares: [0, .25, .5, .75], marchas: 6, truena: .7, nivel: .62 }, // Cuatro cilindros: chilla.
   cacharro:     { minimo: 24, maximo: 70,  tonos: [520, 1400], seco: .16, ruido: .9,  pares: [0, .43],  marchas: 0, truena: 0 }  // La de los tombos y la de El Uñas.
 };
 const TOPES = { 4: [.3, .53, .77, 1.05], 5: [.25, .43, .62, .82, 1.05], 6: [.21, .36, .52, .68, .85, 1.05] };
@@ -165,9 +166,9 @@ class Sonido {
     v.charcos = sim.charcos.length; v.pisados = pisados;
 
     // Los que persiguen: su motico y la sirena suenan más duro entre más cerca.
-    const ella = tipo === "beso" ? e.admiradora : null, sigue = tipo === "patrulla" || e.ladron || !!ella;
-    const lejos = ella ? entre(1.2 - Math.abs(ella.x) / 11, 0, .7) : sigue ? entre(1.25 - (e.distancia + (e.robo || 0)) / 12, 0, 1) : 0;
-    this.otra.poner(sigue ? (ella ? .5 + ella.rueda : e.seVa ? Math.max(0, .5 - e.seVa * .4) : .62 + .06 * Math.sin(e.t * 5)) : .3, sigue ? .5 : 0, VOLUMEN.otraMoto * lejos * chasis);
+    const ella = tipo === "beso" ? e.admiradora : null, banda = tipo === "parceros", sigue = tipo === "patrulla" || e.ladron || !!ella || banda;
+    const lejos = banda ? .8 * entre(Math.min(e.t / LLEGAN, (LLEGAN + e.a.parcerosDura + SEVAN - e.t) / SEVAN), 0, 1) : ella ? entre(1.2 - Math.abs(ella.x) / 11, 0, .7) : sigue ? entre(1.25 - (e.distancia + (e.robo || 0)) / 12, 0, 1) : 0;
+    this.otra.poner(sigue ? (banda ? .6 + .08 * Math.sin(e.t * 3) : ella ? .5 + ella.rueda : e.seVa ? Math.max(0, .5 - e.seVa * .4) : .62 + .06 * Math.sin(e.t * 5)) : .3, sigue ? .5 : 0, VOLUMEN.otraMoto * lejos * chasis);
     this.sirena.frequency.setValueAtTime(e.t % .8 < .4 ? 830 : 1110, this.ctx.currentTime);
     ir(this.sirenaVol.gain, tipo === "patrulla" && !e.detenido ? VOLUMEN.sirena * lejos * (e.seVa ? Math.max(0, 1 - e.seVa) : 1) : 0);
     ir(this.lazo.g, e.ladron && !e.lazo && !e.seVa && !e.detenido ? .3 * lejos * (.35 + .65 * Math.max(0, Math.sin(e.t * 9))) : 0, .02);
@@ -188,6 +189,9 @@ class Sonido {
     v.trancazo = e.trancazo;
     if (e.foto > FOTO.clic && !(v.foto > FOTO.clic)) { this.soplo(.45, .035, 5200, 3800, 1.5); this.soplo(.4, .05, 3600, 2400, 1.5, .09); this.nota(.1, .35, 2600, 4200, "sine", .12); } // ¡Clic!
     v.foto = e.foto;
+    if (banda && v.tipo !== "parceros") this.campanas([392, 523, 659, 784, 1047], .09);
+    if (e.libera > 0 && !(v.libera > 0)) { this.campanas([523, 659, 784, 1047, 784, 1047, 1319, 1568], .13); for (let i = 0; i < 4; i++) this.soplo(.3, .4, 1900, 350, .6, .4 + i * .4); } // ¡Fanfarria!
+    v.libera = e.libera;
     if (ella && v.tipo !== "beso") this.campanas([392, 494, 587, 740], .14);
     if (e.vuelo > 0 && !(v.vuelo > 0)) { this.soplo(.5, .05, 1800, 3200, 2); this.nota(.4, .09, 620, 1500, "sine", .03); } // ¡Mua!
     if (e.besado && !v.besado) this.campanas([784, 988, 1175, 1568, 1976], .07);

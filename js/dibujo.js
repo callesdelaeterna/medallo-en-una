@@ -97,17 +97,22 @@ class Dibujo {
   }
 
   // Dibujo quieto de la moto en un ángulo, para "Cómo se juega" y la selección (sola: sin piloto).
-  miniatura(lienzo, grados, moto, sola) {
+  miniatura(lienzo, grados, moto, sola, oculta) {
     const guardado = [this.c, this.inclinacion, this.viento, this.jalon], dpr = Math.min(devicePixelRatio || 1, 2);
     const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = sola ? Math.min(ancho / 2.5, alto / 1.8) : Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr; this.c = c;
-    c.fillStyle = "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height);
+    const fondo = () => { c.fillStyle = oculta ? "#434c54" : "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height); };
+    if (!oculta) fondo();
     c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8) * dpr);
     if (!sola) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
     this.viento = this.jalon = 0;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
     const x = ancho / e / 2 - (a > .1 ? .35 : dx / 2), tr = { x, y: r + Math.max(0, -dy), a: .3 }, de = { x: x + dx, y: tr.y + dy, a: .9 }, ch = { x, y: tr.y, a };
     this.moto(ch, tr, de, moto); if (!sola) this.piloto(ch, { m: moto }, 1);
+    if (oculta) { // La moto secreta: solo se ve la sombra.
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = "#14171a"; c.fillRect(0, 0, lienzo.width, lienzo.height);
+      c.globalCompositeOperation = "destination-over"; fondo();
+    }
     [this.c, this.inclinacion, this.viento, this.jalon] = guardado;
   }
 
@@ -117,7 +122,7 @@ class Dibujo {
     if (this.ruedas[clave]) return this.ruedas[clave];
     const lado = Math.ceil(.72 * Math.max(this.escala, 60) * this.dpr * 1.5), l = document.createElement("canvas"); l.width = l.height = lado;
     const antes = this.c, c = this.c = l.getContext("2d"); c.translate(lado / 2, lado / 2); c.scale(lado / 440, lado / 440);
-    if (est.aspas) { this.ruedaDeAspas(c); this.c = antes; return this.ruedas[clave] = l; }
+    if (est.aspas) { this.ruedaDeAspas(c, est.aro); this.c = antes; return this.ruedas[clave] = l; }
     c.fillStyle = "#14171a";
     if (est.tacos) for (let i = 0; i < 34; i++) { c.save(); c.rotate(i * Math.PI / 17); c.fillRect(-12, -214, 24, 22); c.restore(); }
     const aro = (r, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); };
@@ -131,11 +136,11 @@ class Dibujo {
     return this.ruedas[clave] = l;
   }
   // Rin de aspas, como el de las scooters: llanta gorda, cinco aspas dobles y disco.
-  ruedaDeAspas(c) {
+  ruedaDeAspas(c, rin) {
     this.circulo(0, 0, 201, "#14171a"); this.circulo(0, 0, 134, "#5d656b"); this.circulo(0, 0, 122, "#8fa3ab");
     const aro = (r, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); };
     aro(182, "#2b3036", 5);
-    for (let i = 0; i < 5; i++) for (const s of [-.17, .17]) { const a = i * Math.PI * .4; this.linea([[Math.cos(a + s * 2) * 28, Math.sin(a + s * 2) * 28], [Math.cos(a + s) * 126, Math.sin(a + s) * 126]], "#2b3036", 15); }
+    for (let i = 0; i < 5; i++) for (const s of [-.17, .17]) { const a = i * Math.PI * .4; this.linea([[Math.cos(a + s * 2) * 28, Math.sin(a + s * 2) * 28], [Math.cos(a + s) * 126, Math.sin(a + s) * 126]], rin, 15); }
     aro(66, COLOR.metal, 26); for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; this.circulo(Math.cos(a) * 66, Math.sin(a) * 66, 4.5, COLOR.oscuro); }
     this.circulo(0, 0, 34, "#2b3036");
   }
