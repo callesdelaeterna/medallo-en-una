@@ -22,7 +22,7 @@ const Parceros = {
       const c = d.c; c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse(p + L / 2, sim.loma(p + L / 2) - .03, L / 2 + .3, .07, pendiente, 0, 7); c.fill();
       const noche = d.escenario.noche, falso = { m, caido: false, levantando: false, delanteraEnPiso: false, loma: q => sim.loma(q) };
       if (noche) Noche.debajo(d, falso, noche, tr, de);
-      d.moto(ch, tr, de, m);
+      d.moto(ch, tr, de, m, true);
       if (noche) Noche.moto(d, falso, noche, ch, tr, de);
       d.personaje = banda[i]; d.piloto(ch, falso, 1);
       sitios[i].y = tr.y;

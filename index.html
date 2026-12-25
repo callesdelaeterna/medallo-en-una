@@ -33,6 +33,8 @@
   <button id="btnPausa" class="redondo" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="4"/></svg></button>
   <div id="cuenta"></div>
   <div id="pista"></div>
+  <div id="energia" role="img" aria-label="Barra de energía"><i></i><i></i><i></i></div>
+  <button id="turbo" aria-label="Turbo"><svg viewBox="0 0 24 24"><path d="M13.5 2.5L5 14h6l-1 7.5L19 10h-6.5z" fill="currentColor" stroke-width="1.6"/></svg></button>
   <div id="freno" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Freno</span></div>
   <div id="gas" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Gas</span></div>
 </div>
@@ -89,8 +91,21 @@
       <button id="motoDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
       <p id="motoRecord"></p>
     </div>
-    <div id="acciones"><button id="btnArrancar" class="grande">¡Hágale!</button><button class="alMenu">Menú</button></div>
+    <div id="acciones"><button id="btnArrancar" class="grande">¡Hágale!</button><button id="btnTaller" class="gris">Taller</button><button class="alMenu gris">Menú</button></div>
   </div>
+</section>
+
+<!-- EL TALLER: donde se gastan las monedas -->
+<section id="taller" class="pantalla centro">
+  <h2>El Taller <span id="tallerSaldo"></span></h2>
+  <div id="vitrina">
+    <button id="tallerAntes" class="flecha" aria-label="Moto anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="3"/></svg></button>
+    <canvas id="tallerDibujo"></canvas>
+    <button id="tallerDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
+  </div>
+  <h3 id="tallerMoto"></h3>
+  <div id="pinturas" role="group" aria-label="Pinturas"></div>
+  <div class="par"><button id="btnSalirTaller">Volver</button><button id="btnComprar" class="grande"></button></div>
 </section>
 
 <!-- PAUSA -->
@@ -138,7 +153,9 @@
 <script src="js/noche.js"></script>
 <script src="js/barrio.js"></script>
 <script src="js/escenario.js"></script>
+<script src="js/pinturas.js"></script>
 <script src="js/motos.js"></script>
+<script src="js/motos2.js"></script>
 <script src="js/personajes.js"></script>
 <script src="js/dibujo.js"></script>
 <script src="js/premios.js"></script>
@@ -146,11 +163,13 @@
 <script src="js/parceros.js"></script>
 <script src="js/viejita.js"></script>
 <script src="js/monedas.js"></script>
+<script src="js/energia.js"></script>
 <script src="js/enemigos.js"></script>
 <script src="js/musica.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/guardar.js"></script>
+<script src="js/taller.js"></script>
 <script src="js/instalar.js"></script>
 </body>
 </html>

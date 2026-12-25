@@ -113,7 +113,7 @@ const PERSONAJES = [
     },
   },
   {
-    id: "lina", nombre: "Lina", rol: "La crossera", fondo: "#635346", letra: "#fff",
+    id: "lina", nombre: "Ravilo", rol: "La crossera", fondo: "#635346", letra: "#fff",
     torso: "#9CC634", brillo: "#789a28", brazo: "#9CC634", antebrazo: "#9CC634", guante: "#1b1e23", puno: "#0093B5", franjas: ["#ffffff", "#0093B5"], numero: "27", cinturon: "#1b1e23", busto: "#9CC634",
     muslo: "#1b1e23", pierna: "#ffffff", bota: true, rayasPierna: ["#0093B5", "#0093B5", "#0093B5"], tenis: "#ffffff", suela: "#1b1e23", cordones: "#0093B5",
     cabeza(d, viento, t) {

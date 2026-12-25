@@ -11,7 +11,10 @@ const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(
 const IDS = Object.keys(MOTOS);
 // La moto secreta se libera una sola vez y queda para siempre. Un récord viejo que ya pasó la meta también vale.
 let liberada = leer("liberada", false) || IDS.some(id => leer("record-" + id, 0) >= AJUSTES.premioMoto);
-const cerrada = id => !!MOTOS[id].secreta && !liberada;
+const secreta = id => !!MOTOS[id].secreta && !liberada;
+// Las que tienen precio se compran con monedas en la pantalla de elegir. Quedan en la clave "garaje".
+const garaje = leer("garaje", []), enVenta = id => !!MOTOS[id].precio && !garaje.includes(id);
+const cerrada = id => secreta(id) || enVenta(id);
 const motoGuardada = () => { const id = leer("moto", ""); return IDS.includes(id) && !cerrada(id) ? id : "la450"; };
 let MOTO = motoGuardada();
 let quien = PERSONAJES.find(p => p.id === ({ vale: "lina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
@@ -53,6 +56,11 @@ const lista = m => [
   [AJUSTES, "enemigoInicial", "Primer enemigo: 0 se turnan, 1 helicóptero, 2 Botella, 3 tombos, 4 Uñas", 0, 4, 1],
   [AJUSTES, "descansoMin", "Eventos: descanso mínimo, segundos", 5, 40, 1],
   [AJUSTES, "descansoMax", "Eventos: descanso máximo, segundos", 5, 60, 1],
+  [AJUSTES, "energiaMin", "Energizante: mínimo de segundos", 5, 60, 1],
+  [AJUSTES, "energiaMax", "Energizante: máximo de segundos", 0, 60, 1],
+  [AJUSTES, "turboFuerza", "Turbo: qué tan duro empuja", .3, 2, .1],
+  [AJUSTES, "turboTope", "Turbo: velocidad máxima", 1, 1.6, .05],
+  [AJUSTES, "turboDura", "Turbo: segundos", 1, 6, .5],
   [AJUSTES, "monedas", "Monedas en cada grupo", 0, 20, 1],
   [AJUSTES, "viejita", "Viejita: 1 = sale, 0 = no", 0, 1, 1],
   [AJUSTES, "viejitaAviso", "Viejita: segundos de aviso", 1.2, 4, .1],
@@ -84,6 +92,7 @@ const sim = new Simulacion(planck, AJUSTES, m);
 const dibujo = new Dibujo($("lienzo"));
 const enemigos = new Enemigos(AJUSTES);
 enemigos.puerta = x => dibujo.escenario.puerta(x, dibujo.escala); // De dónde sale la viejita.
+enemigos.regalos = leer("regalos", 2); // Las dos primeras latas de la vida van por la casa, para que se aprenda cómo funciona.
 const sonido = new Sonido(leer("silencio", false), leer("musica", true));
 
 let LISTA, entradas;
@@ -137,19 +146,30 @@ for (const pedal of ["gas", "freno"]) {
   el.addEventListener("pointerdown", e => { e.preventDefault(); dedos[pedal].add(e.pointerId); try { el.setPointerCapture(e.pointerId); } catch {} });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(ev, e => dedos[pedal].delete(e.pointerId));
 }
+// El turbo: un toque gasta una lata.
+function turbo() { if (pantalla === "jugando" && espera <= 0) Energia.soltar(enemigos, sim); }
+$("turbo").addEventListener("pointerdown", e => { e.preventDefault(); turbo(); });
+let energiaVista = "";
+function verEnergia() {
+  const e = enemigos, ver = e.latas + " " + Math.round(40 * e.turbo / AJUSTES.turboDura); if (ver === energiaVista) return; energiaVista = ver;
+  [...$("energia").children].forEach((r, i) => { const lleno = i < e.latas ? 1 : i === e.latas ? e.turbo / AJUSTES.turboDura : 0; r.style.setProperty("--lleno", lleno * 100 + "%"); });
+  $("turbo").classList.toggle("listo", e.latas > 0 && !e.turbo); $("turbo").classList.toggle("prendido", e.turbo > 0);
+  if (e.regalos !== leer("regalos", 2)) guardar("regalos", e.regalos);
+}
 const TECLAS = { ArrowRight: "gas", ArrowLeft: "freno" };
 addEventListener("keydown", e => {
   const tecla = e.key.toLowerCase();
-  if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
+  if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "taller" && !e.repeat) cambiarMotoTaller(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
   else if (e.repeat) return;
+  else if (e.key === "ArrowUp" || e.key === " ") { if (pantalla === "jugando") { e.preventDefault(); turbo(); } }
   else if (tecla === "m") cambiarSonido();
   else if (tecla === "r" && ["jugando", "pausa", "fin"].includes(pantalla)) reiniciar();
   else if (tecla === "p" || tecla === "escape") {
-    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (["elegir", "instalar", "records", "guardadas"].includes(pantalla)) alMenu();
+    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "taller") salirTaller(); else if (["elegir", "instalar", "records", "guardadas"].includes(pantalla)) alMenu();
   }
   else if (tecla === "enter" && document.activeElement === document.body) {
     e.preventDefault();
-    ({ menu: elegir, elegir: reiniciar, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, records: alMenu, guardadas: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
+    ({ menu: elegir, elegir: arrancar, taller: salirTaller, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, records: alMenu, guardadas: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
   }
 });
 addEventListener("keyup", e => { if (TECLAS[e.key]) dedos[TECLAS[e.key]].delete("tecla"); });
@@ -262,16 +282,25 @@ function cambiarMoto(salto) {
 function verEleccion() {
   dibujo.personaje = quien;
   document.querySelectorAll(".tarjeta").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === quien.id));
-  const oculta = cerrada(MOTO);
-  $("motoNombre").textContent = oculta ? "???" : m.nombre; $("btnArrancar").disabled = oculta;
-  $("motoRecord").textContent = oculta ? `Aguantá ${AJUSTES.premioMoto} s y es tuya` : record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
+  const oculta = secreta(MOTO), venta = enVenta(MOTO), falta = venta ? m.precio - monedero : 0;
+  $("motoNombre").textContent = oculta ? "???" : m.nombre; $("btnArrancar").disabled = oculta || falta > 0;
+  $("btnArrancar").innerHTML = !venta ? "¡Hágale!" : falta > 0 ? `Te faltan ${falta}` : "Comprar";
+  if (venta) $("motoRecord").innerHTML = `<i class="moneda"></i>${m.precio}`;
+  else $("motoRecord").textContent = oculta ? `Aguantá ${AJUSTES.premioMoto} s y es tuya` : record.rueda ? `Récord ${uno(record.rueda)} s` : "Sin récord";
   for (const k in m.barras) $("barra-" + k).style.width = (oculta ? 0 : m.barras[k]) + "%";
   if (pantalla === "elegir") dibujo.miniatura($("motoDibujo"), 0, m, true, oculta);
 }
 function elegir() { guardarRueda(); mostrar("elegir"); verEleccion(); }
 $("motoAntes").onclick = () => cambiarMoto(-1);
 $("motoDespues").onclick = () => cambiarMoto(1);
-$("btnArrancar").onclick = reiniciar;
+// Si la moto está en venta, el botón la compra; si ya es suya, arranca.
+function arrancar() {
+  if (!enVenta(MOTO)) return reiniciar();
+  if (monedero < m.precio) return;
+  monedero -= m.precio; guardar("monedero", monedero); garaje.push(MOTO); guardar("garaje", garaje); guardar("moto", MOTO);
+  sonido.compra(); verEleccion();
+}
+$("btnArrancar").onclick = arrancar;
 addEventListener("resize", () => { if (pantalla === "elegir") verEleccion(); });
 document.fonts?.ready.then(() => { if (pantalla === "elegir") verEleccion(); });
 
@@ -283,7 +312,7 @@ function verMusica() { $("btnMusica").setAttribute("aria-pressed", !sonido.conMu
 $("btnMusica").onclick = () => { sonido.ponerMusica(!sonido.conMusica); guardar("musica", sonido.conMusica); verMusica(); }; verMusica();
 // Cualquier toque lo despierta: el iPhone no deja sonar antes, y a veces lo apaga (una llamada, por ejemplo).
 for (const ev of ["pointerup", "touchend", "click", "keydown"]) addEventListener(ev, () => sonido.despertar(), true);
-addEventListener("click", e => { if (e.target.closest("button:not(#btnSonido)")) sonido.tic(); });
+addEventListener("click", e => { if (e.target.closest("button:not(#btnSonido):not(#turbo)")) sonido.tic(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) sonido.dormir(); });
 
 /* ---------- BOTONES ---------- */
@@ -397,7 +426,7 @@ function ciclo(ahora) {
   // Cuando viene la patrulla o el ladrón, la cámara deja ver más atrás.
   if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" || enemigos.ladron ? .47 : enemigos.tipo === "parceros" ? .42 : .3;
   // La pantalla tiembla al pisar la aguapanela.
-  const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 || (enemigos.vieja?.golpe > 0 && enemigos.vieja.golpe < .35) ? 5 : 0;
+  const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 || (enemigos.vieja?.golpe > 0 && enemigos.vieja.golpe < .35) ? 5 : enemigos.turbo > 0 ? 1.6 : 0;
   $("lienzo").style.transform = tiembla ? `translate(${Math.sin(ahora * .071) * tiembla}px, ${Math.sin(ahora * .093) * tiembla}px) scale(1.04)` : "";
   dibujo.cuadro(sim, sobrante / PASO, dt, pantalla === "menu" ? null : enemigos);
   if (pantalla === "jugando") {
@@ -407,7 +436,7 @@ function ciclo(ahora) {
     $("segundos").textContent = uno(stoppie ? sim.tiempoStoppie : sim.tiempoRueda);
     $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h";
     $("monedas").hidden = !enemigos.ganadas; $("cuantas").textContent = enemigos.ganadas;
-    $("pista").textContent = pista();
+    verEnergia(); $("pista").textContent = pista();
     $("mensaje").classList.toggle("ver", performance.now() < mensajeHasta);
     // Marco de cámara: alguien te está grabando.
     const graba = sim.tiempoRueda > 2 && !stoppie && !sim.caido;

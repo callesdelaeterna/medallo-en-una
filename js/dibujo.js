@@ -29,16 +29,17 @@ class Dibujo {
   }
 
   /* ---------- Ayudas para dibujar ---------- */
+  // tinta: mientras se dibuja una moto pintada, qué color cambia por cuál (pinturas.js).
   linea(puntos, color, grosor) {
-    const c = this.c; c.strokeStyle = color; c.lineWidth = grosor; c.lineCap = c.lineJoin = "round";
+    const c = this.c; c.strokeStyle = this.tinta?.[color] ?? color; c.lineWidth = grosor; c.lineCap = c.lineJoin = "round";
     c.beginPath(); puntos.forEach(p => c.lineTo(p[0], p[1])); c.stroke();
   }
-  figura(puntos, color) { const c = this.c; c.fillStyle = color; c.beginPath(); puntos.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); }
-  curva(trazo, color) { this.c.fillStyle = color; this.c.fill(this.trazo(trazo)); }
-  trazoLinea(trazo, color, grosor) { const c = this.c; c.strokeStyle = color; c.lineWidth = grosor; c.lineCap = c.lineJoin = "round"; c.stroke(this.trazo(trazo)); }
+  figura(puntos, color) { const c = this.c; c.fillStyle = this.tinta?.[color] ?? color; c.beginPath(); puntos.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); }
+  curva(trazo, color) { this.c.fillStyle = this.tinta?.[color] ?? color; this.c.fill(this.trazo(trazo)); }
+  trazoLinea(trazo, color, grosor) { const c = this.c; c.strokeStyle = this.tinta?.[color] ?? color; c.lineWidth = grosor; c.lineCap = c.lineJoin = "round"; c.stroke(this.trazo(trazo)); }
   trazo(t) { const g = Dibujo.trazos; return g[t] ??= new Path2D(t); }
-  circulo(x, y, r, color) { const c = this.c; c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
-  numero(x, y, tam, texto = "27", color = COLOR.negro) { const c = this.c; c.fillStyle = color; c.font = `800 ${tam}px Lexend, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, x, y); }
+  circulo(x, y, r, color) { const c = this.c; c.fillStyle = this.tinta?.[color] ?? color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  numero(x, y, tam, texto = "27", color = COLOR.negro) { const c = this.c; c.fillStyle = this.tinta?.["n" + color] ?? this.tinta?.[color] ?? color; c.font = `800 ${tam}px Lexend, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, x, y); }
 
   /* ---------- Un cuadro completo ----------
      sim: la simulación. t: qué tan cerca está del siguiente paso (0 a 1). dt: segundos desde el cuadro anterior. */
@@ -122,6 +123,7 @@ class Dibujo {
     if (this.ruedas[clave]) return this.ruedas[clave];
     const lado = Math.ceil(.72 * Math.max(this.escala, 60) * this.dpr * 1.5), l = document.createElement("canvas"); l.width = l.height = lado;
     const antes = this.c, c = this.c = l.getContext("2d"); c.translate(lado / 2, lado / 2); c.scale(lado / 440, lado / 440);
+    if (est.gorda) { this.ruedaGorda(c, est.aro); this.c = antes; return this.ruedas[clave] = l; }
     if (est.aspas) { this.ruedaDeAspas(c, est.aro); this.c = antes; return this.ruedas[clave] = l; }
     if (est.delgada) { this.ruedaDelgada(c, est.aro); this.c = antes; return this.ruedas[clave] = l; }
     c.fillStyle = "#14171a";
@@ -135,6 +137,14 @@ class Dibujo {
     if (tipo === "trasera" && est.tacos) aro(77, COLOR.oscuro, 10);
     this.c = antes;
     return this.ruedas[clave] = l;
+  }
+  // Llanta gorda de cuatrimoto, con rin pequeño de aluminio.
+  ruedaGorda(c, rin) {
+    c.fillStyle = "#14171a"; for (let i = 0; i < 20; i++) { c.save(); c.rotate(i * Math.PI / 10); c.fillRect(-19, -211, 38, 30); c.restore(); }
+    this.circulo(0, 0, 198, "#1b1e23"); for (let i = 0; i < 20; i++) { const a = (i + .5) * Math.PI / 10; this.linea([[Math.cos(a) * 158, Math.sin(a) * 158], [Math.cos(a) * 182, Math.sin(a) * 182]], "#33393f", 17); }
+    this.circulo(0, 0, 118, "#14171a"); this.circulo(0, 0, 110, rin); this.circulo(0, 0, 92, COLOR.metalSombra); this.circulo(0, 0, 78, rin);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; this.circulo(Math.cos(a) * 55, Math.sin(a) * 55, 12, COLOR.oscuro); }
+    this.circulo(0, 0, 32, COLOR.gris); this.circulo(0, 0, 15, COLOR.oscuro);
   }
   // Rin negro de aspas delgadas, por donde se ve el fondo, con disco grande.
   ruedaDelgada(c, rin) {
@@ -163,12 +173,17 @@ class Dibujo {
   local(ch, p, est) { const x = p.x - ch.x, y = p.y - ch.y, s = Math.sin(ch.a), k = Math.cos(ch.a); return [est.eje[0] + (x * k + y * s) * est.px, est.eje[1] - (-x * s + y * k) * est.px]; }
 
   // Pone las llantas y encima el dibujo de cada moto. Las piezas nuevas están en motos.js.
-  moto(ch, tr, de, m) {
+  // original: va con los colores de fábrica (las motos de los parceros).
+  moto(ch, tr, de, m, original) {
     const c = this.c, est = ESTILO_MOTOS[m.nombre], [tx, ty] = this.local(ch, tr, est), [dx, dy] = this.local(ch, de, est);
+    // El cuatrimoto deja ver un pedacito de las llantas del otro lado.
+    if (est.cuatro) for (const p of [tr, de]) { const s = Math.sin(ch.a), k = Math.cos(ch.a); this.circulo(p.x + .11 * k - .035 * s, p.y + .11 * s + .035 * k, m.radioLlanta * .96, "#0f1113"); }
     this.llanta(tr, m.radioLlanta, "trasera", est); this.llanta(de, m.radioLlanta, "delantera", est);
     c.save(); c.translate(ch.x, ch.y); c.rotate(ch.a); c.scale(1 / est.px, -1 / est.px); c.translate(-est.eje[0], -est.eje[1]);
     const propio = DIBUJO_MOTOS[m.nombre];
+    this.tinta = original ? null : Pintura.de(m.nombre);
     if (propio) propio(this, tx, ty, dx, dy); else this.la450(tx, ty, dx, dy);
+    this.tinta = null;
     c.restore();
   }
 

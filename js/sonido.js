@@ -14,6 +14,11 @@ const MOTORES = {
   laAutomatica: { minimo: 19, maximo: 66,  tonos: [270, 800],  seco: .4,  ruido: .22, pares: [0],       marchas: 0, truena: 0, nivel: .75 }, // Sin cambios.
   la250:        { minimo: 16, maximo: 76,  tonos: [340, 1020], seco: .24, ruido: .32, pares: [0],       marchas: 6, truena: .1, nivel: .8 }, // Pareja y suavecita.
   la650:        { minimo: 11, maximo: 52,  tonos: [170, 560],  seco: .34, ruido: .5,  pares: [0],       marchas: 5, truena: .45, nivel: .9 }, // Un solo pistón grande: ronca.
+  laParcera:    { minimo: 18, maximo: 80,  tonos: [380, 1120], seco: .22, ruido: .28, pares: [0],       marchas: 5, truena: 0, nivel: .9 },
+  laRana:       { minimo: 30, maximo: 165, tonos: [620, 1900], seco: .32, ruido: .45, pares: [0],       marchas: 6, truena: 0 },               // Dos tiempos.
+  la500:        { minimo: 11, maximo: 56,  tonos: [200, 640],  seco: .3,  ruido: .5,  pares: [0],       marchas: 5, truena: .55, nivel: .95 }, // Un pistón grande: tacatá.
+  laPatrona:    { minimo: 7,  maximo: 40,  tonos: [120, 430],  seco: .3,  ruido: .5,  pares: [0, .4],   marchas: 4, truena: .8, nivel: .85 },  // Dos pistones disparejos: potato, potato.
+  laLlorona:    { minimo: 22, maximo: 120, tonos: [520, 1700], seco: .24, ruido: .55, pares: [0, .5],   marchas: 6, truena: 0, nivel: .8 },    // Dos cilindros de dos tiempos: llora.
   laSuper:      { minimo: 9,  maximo: 62,  tonos: [430, 1600], seco: .2,  ruido: .35, pares: [0, .25, .5, .75], marchas: 6, truena: .7, nivel: .62 }, // Cuatro cilindros: chilla.
   cacharro:     { minimo: 24, maximo: 70,  tonos: [520, 1400], seco: .16, ruido: .9,  pares: [0, .43],  marchas: 0, truena: 0 }  // La de los tombos y la de El Uñas.
 };
@@ -127,6 +132,7 @@ class Sonido {
   trombon() { [[233, .26], [220, .26], [208, .26], [185, .8]].reduce((t, [f, d]) => (this.nota(VOLUMEN.musiquitas * .9, d, f, d > .5 ? f * .8 : f * .97, "sawtooth", t, 1100), t + d + .03), .15); }
   campanas(notas, paso = .09, tarde = 0) { notas.forEach((f, i) => this.nota(VOLUMEN.musiquitas, i === notas.length - 1 ? .4 : .13, f, f, "triangle", tarde + i * paso)); }
   tic() { if (this.ctx && !this.callado) this.nota(.12, .05, 700, 420, "triangle"); }
+  compra() { if (this.ctx && !this.callado) { this.soplo(.25, .3, 1400, 4200, .8); this.campanas([784, 988, 1319, 1568], .08, .2); } } // Pistola de pintura y caja registradora.
   final(record) { if (this.ctx && !this.callado && record) this.campanas([523, 659, 784, 1047, 1319], .1, .15); }
 
   /* ---------- Cada imagen ---------- */
@@ -191,6 +197,11 @@ class Sonido {
     if (e.seVa && !v.seVa) { for (let i = 0; i < 4; i++) this.soplo(.5, .1, 600, 150, .7, i * .19); this.campanas([659, 784, 1047], .1, .25); }
     if (e.detenido && !v.detenido) { if (e.ladron) this.trombon(); else this.silbato(); }
     if (e.noche && !v.noche) { this.campanas([262, 392, 523, 659, 784, 1047], .1); for (let i = 0; i < 9; i++) { this.soplo(.12, .4, 700, 2600, 3, i * .55); this.nota(.4, .3, 130, 45, "sine", .5 + i * .55); this.soplo(.3, .5, 1900, 350, .6, .5 + i * .55); } } // Pólvora
+    const lata = !!e.vendedor?.fin, dada = lata && e.vendedor.dada; // Energizante y turbo
+    if (e.vendedor && !v.vende) this.campanas([1319, 1568], .12);
+    if (lata && !v.lata) { if (dada) { this.soplo(.5, .28, 5200, 2600, 1.2); this.campanas([659, 988, 1319], .08, .12); } else this.nota(.25, .35, 330, 190, "triangle"); } // ¡Tsss!
+    if (e.turbos > (v.turbos ??= e.turbos)) { this.soplo(.75, 2.2, 420, 2400, .8); this.nota(.4, .5, 90, 260, "sawtooth", 0, 900); this.porrazo(.5); }
+    v.vende = !!e.vendedor; v.lata = lata; v.turbos = e.turbos;
     const q = e.vieja, avisa = !!q?.avisada, salta = q?.salta > 0, golpe = q?.golpe > 0; // La viejita
     if (avisa && !v.avisa) for (const c of [0, .16, .32]) this.nota(.3, .1, 988, 988, "square", c, 3200);
     if (salta && !v.salta && !sim.caido) { this.nota(.4, .3, 260, 900, "sine"); this.campanas([659, 784, 1047], .08, .3); }

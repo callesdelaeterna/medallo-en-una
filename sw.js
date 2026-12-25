@@ -4,7 +4,7 @@
 const CAJA = "medallo-1";
 const ARCHIVOS = ["./", "index.html", "estilos.css", "manifest.webmanifest",
   "lib/planck.min.js", "lib/lexend.woff2",
-  "js/ajustes.js", "js/fisica.js", "js/noche.js", "js/barrio.js", "js/escenario.js", "js/motos.js", "js/personajes.js", "js/dibujo.js", "js/premios.js", "js/gente.js", "js/parceros.js", "js/viejita.js", "js/monedas.js", "js/enemigos.js", "js/musica.js", "js/sonido.js", "js/juego.js", "js/guardar.js", "js/instalar.js",
+  "js/ajustes.js", "js/fisica.js", "js/noche.js", "js/barrio.js", "js/escenario.js", "js/pinturas.js", "js/motos.js", "js/motos2.js", "js/personajes.js", "js/dibujo.js", "js/premios.js", "js/gente.js", "js/parceros.js", "js/viejita.js", "js/monedas.js", "js/energia.js", "js/enemigos.js", "js/musica.js", "js/sonido.js", "js/juego.js", "js/guardar.js", "js/taller.js", "js/instalar.js",
   "arte/gaviria.png", "arte/reptil.png", "arte/paulina.png", "arte/calles.png", "arte/mateo.png", "arte/santi.png", "arte/lina.png",
   "marca/logo.png", "marca/torre-180.png", "marca/torre-192.png", "marca/torre-512.png"];
 

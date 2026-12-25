@@ -22,7 +22,7 @@ canvas, .pedal, .pedal * { touch-action:none; }
 
 /* Qué se ve en cada momento */
 .pantalla { display:none; position:fixed; inset:0; z-index:5; padding:var(--arr) var(--der) var(--aba) var(--izq); }
-[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas { display:flex; }
+[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas, [data-pantalla=taller] #taller { display:flex; }
 body:not([data-pantalla=jugando]) #partida { display:none; }
 .centro { flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:#fff; background:rgba(27,30,35,.82); }
 .centro button:not(.grande) { background:rgba(255,255,255,.16); }
@@ -69,6 +69,16 @@ button:disabled { opacity:.35; cursor:default; }
 #freno { left:var(--izq); background:rgba(27,30,35,.5); }
 #gas { right:var(--der); background:rgba(0,147,181,.5); }
 
+/* Turbo: el botón va encima del freno y la barra de energía encima del gas, a la misma altura. */
+#turbo { position:fixed; left:calc(var(--izq) + 28px); bottom:calc(var(--aba) + 94px); width:56px; min-height:56px; padding:12px; border-radius:50%; border:3px solid rgba(255,255,255,.35); background:rgba(27,30,35,.5); color:rgba(255,255,255,.4); touch-action:none; z-index:1; }
+#turbo::before { content:""; position:absolute; inset:-14px -22px -4px; }
+#turbo * { pointer-events:none; }
+#turbo.listo { background:var(--verde); border-color:#fff; color:var(--negro); animation:late 1s infinite; }
+#turbo.prendido { background:#ff7a1a; border-color:#fff; color:#fff; }
+@keyframes late { 50% { transform:scale(1.08); } }
+#energia { position:fixed; right:calc(var(--der) + 47px); bottom:calc(var(--aba) + 94px); width:18px; height:min(26vh, 120px); display:flex; flex-direction:column-reverse; gap:3px; pointer-events:none; }
+#energia i { flex:1; border-radius:5px; border:2px solid rgba(255,255,255,.75); background:linear-gradient(to top, var(--verde) var(--lleno, 0%), rgba(27,30,35,.5) var(--lleno, 0%)); }
+
 /* Visor de cámara */
 #visor i { position:fixed; width:38px; height:38px; border:4px solid #fff; pointer-events:none; }
 #visor i:nth-child(1) { top:6px; left:6px; border-right:0; border-bottom:0; }
@@ -105,11 +115,11 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #records, #guardadas { gap:clamp(8px, 3vh, 18px); }
 #records .alMenu { min-height:46px; }
 #guardadas p { font-size:var(--chico); }
-#tablaRecords { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; max-width:860px; }
-#tablaRecords article { background:rgba(255,255,255,.1); border-radius:14px; padding:clamp(6px, 2.2vh, 16px) 6px; line-height:1.2; }
+#tablaRecords { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%; max-width:900px; }
+#tablaRecords article { width:calc((100% - 24px) / 5); background:rgba(255,255,255,.1); border-radius:14px; padding:clamp(3px, 1.2vh, 12px) 4px; line-height:1.15; min-width:0; }
 #tablaRecords h3 { font-size:var(--texto); font-weight:700; }
-#tablaRecords b { display:block; font-size:clamp(21px, 6.8vh, 39px); font-weight:900; line-height:1.15; color:var(--verde); font-variant-numeric:tabular-nums; }
-#tablaRecords small { font-size:clamp(11px, 3vh, 15px); font-weight:500; white-space:nowrap; }
+#tablaRecords b { display:block; font-size:clamp(18px, 5.2vh, 32px); font-weight:900; line-height:1.15; color:var(--verde); font-variant-numeric:tabular-nums; }
+#tablaRecords small { display:block; font-size:clamp(11px, 2.6vh, 14px); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tablaRecords .cerrada { background:none; outline:2px dashed rgba(255,255,255,.3); outline-offset:-2px; }
 #cupos { display:flex; justify-content:center; gap:12px; width:100%; }
 #cupos .cupo { width:min(210px, 31%); padding:0 0 10px; overflow:hidden; display:grid; justify-items:center; gap:1px; line-height:1.25; }
@@ -149,7 +159,23 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #motoRecord { font-size:var(--chico); font-weight:600; color:var(--verde); }
 #acciones { justify-self:center; width:100%; max-width:240px; display:grid; gap:10px; }
 #acciones button { padding:0 8px; }
-#acciones .alMenu { background:rgba(255,255,255,.14); }
+#acciones { grid-template-columns:1fr 1fr; }
+#btnArrancar { grid-column:1 / 3; }
+#acciones .gris { background:rgba(255,255,255,.14); }
+
+/* El Taller: la moto en la mitad, los colores debajo y dos botones iguales. */
+#taller { background:var(--negro); gap:clamp(5px, 2vh, 14px); }
+#tallerSaldo { margin-left:.5em; font-size:var(--texto); font-weight:700; }
+#vitrina { display:grid; grid-template-columns:48px auto 48px; align-items:center; gap:6px; }
+#vitrina .flecha { width:48px; min-height:64px; padding:9px; background:none; }
+#tallerDibujo { width:min(52vw, 520px); height:clamp(104px, 36vh, 280px); border-radius:14px; }
+#tallerMoto { font-size:var(--texto); font-weight:700; }
+#pinturas { display:flex; justify-content:center; gap:clamp(2px, 1vw, 12px); }
+#pinturas .pintura { width:clamp(52px, 8.6vw, 74px); min-height:0; padding:5px 0; display:grid; justify-items:center; gap:3px; background:none; border-radius:12px; }
+.pintura > i { width:clamp(28px, 9vh, 42px); aspect-ratio:1; border-radius:50%; border:2px solid rgba(255,255,255,.35); }
+.pintura small { font-size:clamp(11px, 2.9vh, 13px); font-weight:600; white-space:nowrap; }
+#pinturas .pintura[aria-pressed=true] { background:rgba(255,255,255,.16); }
+.pintura[aria-pressed=true] > i { border-color:#fff; }
 
 /* Pausa, resultado y ayuda */
 #pausa { padding-bottom:calc(var(--aba) + 56px); gap:10px; }
@@ -176,5 +202,5 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #girar svg { width:96px; }
 @media (orientation:portrait) and (pointer:coarse) { #girar { display:flex; } }
 @media (max-height:350px) { #menu footer { gap:4px; padding-bottom:max(8px, env(safe-area-inset-bottom)); } .par button { min-height:46px; } }
-@media (max-width:640px) { #finTexto { gap:16px; } .trio { grid-template-columns:126px auto 126px; } .pedal { width:100px; height:72px; } #pista { left:calc(var(--izq) + 112px); right:calc(var(--der) + 112px); font-size:12px; } #trucos p { padding:2px 6px 0; } }
+@media (max-width:640px) { #finTexto { gap:16px; } .trio { grid-template-columns:126px auto 126px; } .pedal { width:100px; height:72px; } #turbo { left:calc(var(--izq) + 22px); bottom:calc(var(--aba) + 88px); } #energia { right:calc(var(--der) + 41px); bottom:calc(var(--aba) + 88px); } #pista { left:calc(var(--izq) + 112px); right:calc(var(--der) + 112px); font-size:12px; } #trucos p { padding:2px 6px 0; } }
 

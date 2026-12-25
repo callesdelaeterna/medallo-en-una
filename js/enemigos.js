@@ -28,6 +28,7 @@ class Enemigos {
     this.domi = null;
     // Un solo reloj para todos. vez: va uno que molesta y uno que pasa (viejita o domiciliario), por turnos.
     this.falta = this.a.primerEnemigo; this.vez = this.a.enemigoInicial ? 0 : this.vez || 0;
+    this.vendedor = null; this.latas = 0; this.turbo = 0; this.turbos = 0; this.sinRueda = 9; this.faltaEnergia = 8; this.regalos ??= 0; // energia.js. regalos: latas que se dan sin tener que ir en una rueda.
     this.monedas = []; this.ganadas = 0; this.faltaMonedas = 5; // monedas.js
     this.vieja = null; this.viejitas = 0; this.atropello = false; // La viejita que cruza (viejita.js).
     this.distancia = 12; this.detenido = false; this.volados = 0;
@@ -118,6 +119,8 @@ class Enemigos {
     if (this.tipo === "botellas" && this.t < 10) return this.t < 2.6 ? "¡Ojo, vienen botellazos!" : "Si te baja la rueda, tocá GAS";
     if (this.fan && !this.fan.sube) return "¡Una fan! Pasá a recogerla";
     if (this.fan && this.fan.sube < 2.8) return "¡Se te montó la fan! 💃";
+    if (this.latas > 0 && !this.turbos) return "Tocá el rayo: ¡turbo!";
+    if (this.vendedor && !this.vendedor.fin) return "Cogé el energizante en una rueda";
     if (this.letrero > 0) return "¡Se prendió Medallo Neón! 🌃";
     return "";
   }
@@ -141,7 +144,7 @@ class Enemigos {
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }
     if (!this.noche && !sim.caido && sim.tiempoRueda >= this.a.premioNoche) { this.noche = true; this.letrero = 3; }
     this.letrero -= dt; this.libera = Math.max(0, this.libera - dt);
-    const moneda = Monedas.paso(this, dt, sim); this.pasoDomi(dt); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
+    Energia.paso(this, dt, sim); const moneda = Monedas.paso(this, dt, sim); this.pasoDomi(dt); this.pasoFoto(dt, sim); this.volarBotellas(dt, sim);
     if (this.fan) this.pasoFan(dt, sim);
     const dice = Viejita.paso(this, dt, sim); if (this.vieja || dice || moneda) return dice || moneda; // Mientras cruza, los demás esperan.
     if (!this.tipo) {
@@ -185,7 +188,7 @@ class Enemigos {
     if (this.seVa) { this.seVa += dt; this.distancia += dt * 7 * this.seVa; if (this.seVa > 1.8) this.irse(); return; }
     if (this.t < 2.4) { this.distancia = 12 - (12 - LEJOS) * Math.max(0, (this.t - .8) / 1.6); return; }
     // Al ladrón no lo engañas con un stoppie: solo sirve en una rueda.
-    const L = this.ladron, enUna = sim.tiempoRueda > 0 || (!L && sim.tiempoStoppie > 0);
+    const L = this.ladron, enUna = sim.tiempoRueda > 0 || this.turbo > 0 || (!L && sim.tiempoStoppie > 0); // Con turbo tampoco te alcanzan.
     this.distancia = enUna ? Math.min(LEJOS, this.distancia + dt * (L ? .6 : .9)) : this.distancia - dt * (LEJOS - ATRAPA) / (L ? this.a.ladronPaciencia : this.a.patrullaPaciencia);
     if (L) this.jalar(dt, sim);
     if (sim.caido || this.distancia <= ATRAPA) { this.detenido = true; this.t = 0; this.lazo = 0; return L ? "¡Te robaron la nave!" : sim.caido ? "" : "¡Quieto ahí, papeles!"; }
@@ -208,16 +211,18 @@ class Enemigos {
   /* ======================= DIBUJO =======================
      d: el Dibujo, en metros con la "y" hacia arriba. x: dónde va la moto. */
   dibujarAtras(d, sim, x) {
+    Energia.dibujar(d, this, sim, x);
     for (const q of sim.charcos) if (Math.abs(q.x - x) < 25) this.charco(d, q.x, sim.loma(q.x));
     if (this.vieja && !this.vieja.golpe) Viejita.dibujar(d, this, sim);
     if (this.domi) Gente.domiciliario(d, this, sim, x);
+    Energia.fuego(d, this, sim, x);
     if (this.fan?.sube === 0) Gente.esperando(d, this, sim);
     if (this.ladron) this.unas(d, x, sim);
     if (this.tipo === "parceros") Parceros.dibujar(d, this, sim, x);
     if (this.tipo === "patrulla") { const p = x - this.distancia; this.patrulla(d, p, sim); }
   }
   dibujarAdelante(d, sim, x) {
-    Monedas.dibujar(d, this, sim, x);
+    Monedas.dibujar(d, this, sim, x); Energia.brinca(d, this, sim, x);
     this.chapuzon(d, sim);
     if (this.vieja?.golpe) Viejita.dibujar(d, this, sim);
     if (this.tipo === "patrulla" && this.seVa && !sim.caido) this.globo(d, x + .3, sim.loma(x) + 2.75, "¡A mamar, pirobos!", 30);
@@ -397,6 +402,7 @@ class Enemigos {
 
   // Encima de todo, en pixeles: la sirena que se asoma y las gotas en el lente.
   pantalla(c, ancho, alto, sim, tiempo, d) {
+    Energia.aviso(c, this, d, sim, ancho, alto, tiempo);
     Viejita.aviso(c, this, d, sim, ancho, alto, tiempo);
     if (this.libera > 0) Parceros.confeti(c, ancho, alto, 4 - this.libera);
     if (this.tipo === "patrulla" && !this.seVa && !this.detenido) {

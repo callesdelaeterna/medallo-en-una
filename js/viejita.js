@@ -8,7 +8,7 @@ const ACERA = .27, MITAD = -.04;            // Metros: qué tan arriba se dibuja
 const Viejita = {
   // Le toca salir: aparece en la puerta de la tienda que siga, lejos de los policías acostados. Devuelve si pudo.
   sale(e, sim) {
-    const rapidez = sim.velocidad; if (rapidez < 8 || e.enAire.length) return false;
+    const rapidez = sim.velocidad; if (rapidez < 8 || e.enAire.length || e.vendedor) return false;
     let x = sim.delantera.getPosition().x + sim.m.radioLlanta + Math.max(20, rapidez * (e.a.viejitaAviso + .3));
     for (let i = 0; i < 5; i++) { x = e.puerta ? e.puerta(x) : x; if (!sim.reductores(x - 14, x + 5).length) break; x += 5; }
     e.vieja = { x, t: 0, avisada: false, frena: 0, salta: 0, golpe: 0, cuenta: false }; return true;
