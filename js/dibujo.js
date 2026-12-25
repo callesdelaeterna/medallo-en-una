@@ -42,7 +42,7 @@ class Dibujo {
 
   /* ---------- Un cuadro completo ----------
      sim: la simulación. t: qué tan cerca está del siguiente paso (0 a 1). dt: segundos desde el cuadro anterior. */
-  cuadro(sim, t, dt) {
+  cuadro(sim, t, dt, enemigos) {
     const c = this.c, e = this.escala;
     const [ch, tr, de] = [sim.chasis, sim.trasera, sim.delantera].map((b, i) => {
       const a = sim.anterior[i], p = b.getPosition(), mix = (u, v) => u + (v - u) * t;
@@ -61,10 +61,14 @@ class Dibujo {
     c.setTransform(this.dpr * e, 0, 0, -this.dpr * e, -izquierda * e * this.dpr, (piso + camara * e) * this.dpr);
     const desde = Math.min(tr.x, de.x), hasta = Math.max(tr.x, de.x);
     c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, altura((desde + hasta) / 2) - .03, (hasta - desde) / 2 + .32, .075, Math.atan2(altura(hasta + .1) - altura(desde), hasta + .1 - desde), 0, 7); c.fill();
+    enemigos?.dibujarAtras(this, sim, ch.x);
     this.polvo(sim, tr, dt);
     this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
     this.moto(ch, tr, de, sim.m);
     if (sim.caido) this.pilotoCaido(ch, sim); else this.piloto(ch, sim, dt);
+    enemigos?.dibujarAdelante(this, sim, ch.x);
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    enemigos?.pantalla(c, this.ancho, this.alto, sim, this.tiempo);
   }
 
   // Bolitas de polvo detrás de la llanta cuando sale con toda la fuerza.

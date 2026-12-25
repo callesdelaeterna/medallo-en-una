@@ -67,6 +67,7 @@ class Simulacion {
     this.ejeT = union(this.trasera, true);
     this.ejeD = union(this.delantera, true);
 
+    this.charcos = []; this.resbalo = 0; this.lado = 1; // Aguapanela en la calle (la riega enemigos.js).
     this.gas = 0; this.freno = 0;
     this.frenoAdelante = 0;        // El freno delantero entra más despacio que el trasero.
     this.puedeStoppie = false; this.pisabaFreno = false;
@@ -99,10 +100,28 @@ class Simulacion {
       eje.setSpringFrequencyHz(a.suspensionDureza * Math.sqrt(mc / 2 / efectiva));
       eje.setSpringDampingRatio(a.suspensionFreno);
     }
+    this.ponerAgarre(this.resbalo > 0 ? this.a.agarreCharco : 1);
+  }
+
+  ponerAgarre(parte) {
+    const g = this.a.agarre * parte;
     for (const c of [this.trasera, this.delantera])
-      for (let f = c.getFixtureList(); f; f = f.getNext()) f.setFriction(a.agarre * a.agarre);
+      for (let f = c.getFixtureList(); f; f = f.getNext()) f.setFriction(g * g);
     // Los contactos ya abiertos guardan el agarre viejo: se refresca.
     for (let c = this.mundo.getContactList(); c; c = c.getNext()) c.resetFriction();
+  }
+
+  // Al pisar un charco la llanta patina y la moto se bambolea, cada vez menos.
+  pisarCharcos() {
+    const x = this.trasera.getPosition().x, { a } = this;
+    for (const q of this.charcos) if (!q.pisado && this.traseraEnPiso && !this.caido && Math.abs(x - q.x) < q.medio) {
+      q.pisado = true; this.resbalo = a.resbalonDura; this.lado = -this.lado; this.ponerAgarre(a.agarreCharco);
+    }
+    if (this.resbalo <= 0) return;
+    this.resbalo -= PASO;
+    const f = this.resbalo / a.resbalonDura;
+    this.chasis.applyTorque(this.lado * a.resbalon * (this.m.peso + a.pesoPiloto) * Math.sin((1 - f) * 11) * Math.max(0, f), true);
+    if (this.resbalo <= 0) this.ponerAgarre(1);
   }
 
   // Va poniendo pista adelante y quitando la que ya quedó atrás.
@@ -152,7 +171,7 @@ class Simulacion {
   // Avanza 1/120 de segundo. pideGas y pideFreno: true si el pedal está pisado.
   paso(pideGas, pideFreno) {
     const { a, m } = this;
-    this.guardarAnterior(); this.ponerPista();
+    this.guardarAnterior(); this.ponerPista(); this.pisarCharcos();
     const cambio = PASO / Math.max(a.tiempoPedal, PASO);
     const mover = (v, on, veces) => Math.min(1, Math.max(0, v + (on ? cambio : -cambio) * veces));
     // Pasado el equilibrio, pisar el freno responde más rápido: ahí cada instante cuenta.

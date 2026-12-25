@@ -225,6 +225,10 @@ class Escenario {
       c.fillStyle = fondo === VERDE ? NEGRO : "#fff"; c.font = "800 24px Lexend, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
       c.fillText(texto, x + util * .5, H - 100, util * .8);
     }
+    // Grafiti en la pared de ladrillo
+    c.save(); c.translate(620, H - 152); c.rotate(-.06); c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.font = "900 50px Lexend, sans-serif";
+    for (const [texto, y, color] of [["BIKE", -24, VERDE], ["LIFE", 24, "#fff"]]) { c.strokeStyle = NEGRO; c.lineWidth = 13; c.strokeText(texto, 0, y); c.fillStyle = color; c.fillText(texto, 0, y); }
+    c.restore();
     // Mural con el logo real, sobre fondo claro y sin deformarlo.
     pared(1260, 420, 262, LADRILLO);
     c.fillStyle = "#fff"; c.beginPath(); c.roundRect(1340, H - 236, 236, 216, 10); c.fill();

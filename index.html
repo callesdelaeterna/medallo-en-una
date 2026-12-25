@@ -43,7 +43,8 @@
 <section id="menu" class="pantalla">
   <img id="logo" src="marca/logo.png" alt="Calles de la Eterna">
   <h1>Medallo en una rueda</h1>
-  <button id="btnJugar" class="grande">Jugar</button>
+  <p id="lema">Puro Bike Life</p>
+  <button id="btnJugar" class="grande">A rodar</button>
   <button class="abreAyuda">Cómo se juega</button>
   <p id="recordsMenu"></p>
 </section>
@@ -60,14 +61,14 @@
       <dl><dt>Velocidad</dt><dd><i id="barra-velocidad"></i></dd><dt>Fuerza</dt><dd><i id="barra-fuerza"></i></dd><dt>Peso</dt><dd><i id="barra-peso"></i></dd><dt>Dificultad</dt><dd><i id="barra-dificultad"></i></dd></dl>
       <p id="motoRecord"></p>
     </div>
-    <div id="acciones"><button id="btnArrancar" class="grande">Arrancar</button><button class="alMenu">Menú</button></div>
+    <div id="acciones"><button id="btnArrancar" class="grande">¡Hágale!</button><button class="alMenu">Menú</button></div>
   </div>
 </section>
 
 <!-- PAUSA -->
 <section id="pausa" class="pantalla centro">
-  <h2>Pausa</h2>
-  <button id="btnSeguir" class="grande">Seguir</button>
+  <h2>Suave, parce</h2>
+  <button id="btnSeguir" class="grande">Sigamos</button>
   <div class="fila">
     <button id="btnReiniciar2">Reiniciar</button>
     <button class="abreAyuda">Cómo se juega</button>
@@ -82,23 +83,23 @@
   <p id="finTitulo"></p>
   <div id="finNumero"></div>
   <p id="finTexto"></p>
-  <button id="btnOtra" class="grande">Otra vez</button>
-  <div class="fila"><button id="btnCambiar">Cambiar moto</button><button class="alMenu">Menú</button></div>
+  <button id="btnOtra" class="grande">¡Hágale otra vez!</button>
+  <div class="fila"><button id="btnCambiar">Cambiar de nave</button><button class="alMenu">Menú</button></div>
 </section>
 
 <!-- CÓMO SE JUEGA -->
 <section id="ayuda" class="pantalla centro">
-  <h2>Cómo se juega</h2>
+  <h2>¿Cómo es la vuelta?</h2>
   <div id="trucos">
-    <article><canvas data-angulo="0"></canvas><h3>Rodar</h3><p>Mantén <b>Gas</b> para coger velocidad.</p></article>
-    <article><canvas data-angulo="24"></canvas><h3>Levantar</h3><p>Suelta <b>Gas</b> y písalo otra vez, rápido.</p></article>
-    <article><canvas data-angulo="42"></canvas><h3>Sostener</h3><p>Toques de <b>Gas</b> y <b>Freno</b>. Busca el verde.</p></article>
-    <article><canvas data-angulo="-34"></canvas><h3>Stoppie</h3><p>Con velocidad, mantén <b>Freno</b>. Suelta para bajar.</p></article>
+    <article><canvas data-angulo="0"></canvas><h3>Rodar</h3><p>Mantené <b>Gas</b> pa' coger velocidad.</p></article>
+    <article><canvas data-angulo="24"></canvas><h3>Levantar</h3><p>Soltá <b>Gas</b> y pisalo otra vez, rapidito.</p></article>
+    <article><canvas data-angulo="42"></canvas><h3>Sostener</h3><p>Toquecitos de <b>Gas</b> y <b>Freno</b>. Buscá el verde.</p></article>
+    <article><canvas data-angulo="-34"></canvas><h3>Stoppie</h3><p>Con velocidad, mantené <b>Freno</b>. Soltá pa' bajar.</p></article>
   </div>
-  <button id="btnEntendido" class="grande">Entendido</button>
+  <button id="btnEntendido" class="grande">¡Listo, parce!</button>
 </section>
 
-<div id="girar"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="5"/><path d="M22 10a24 24 0 0 1 22 0M44 4v7h-7"/></svg><h2>Gira el celular</h2><p>El juego va en horizontal.</p></div>
+<div id="girar"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="5"/><path d="M22 10a24 24 0 0 1 22 0M44 4v7h-7"/></svg><h2>Girá el celular, parce</h2><p>Esto se juega en horizontal.</p></div>
 
 <script src="lib/planck.min.js"></script>
 <script src="js/ajustes.js"></script>
@@ -107,6 +108,7 @@
 <script src="js/motos.js"></script>
 <script src="js/personajes.js"></script>
 <script src="js/dibujo.js"></script>
+<script src="js/enemigos.js"></script>
 <script src="js/juego.js"></script>
 </body>
 </html>

@@ -13,9 +13,19 @@ const AJUSTES = {
   lomasDesde: 80,         // Metros planos antes de la primera loma.
   lomaAlta: 2.6,          // Altura de las lomas más grandes, en metros. 0 = todo plano.
 
-  // --- REDUCTORES DE VELOCIDAD ---
+  // --- POLICÍAS ACOSTADOS (reductores de velocidad) ---
   reductorAlto: 0.08,     // Altura en metros. Más alto = desestabiliza más. 0 = sin reductores.
   reductorLargo: 2.4,     // Metros de largo. Más corto = golpe más seco.
+
+  // --- LOS TOMBOS (helicóptero y patrulla) ---
+  enemigos: 1,            // 1 = salen, 0 = no salen.
+  primerEnemigo: 14,      // Segundos andando antes del primero.
+  entreEnemigos: 13,      // Segundos de descanso entre uno y otro.
+  patrullaDura: 8,        // Segundos que te persigue la patrulla.
+  patrullaPaciencia: 1.8, // Segundos con la rueda abajo antes de que te agarren. Más bajo = más difícil.
+  resbalon: 3,            // Cuánto bambolea la moto la aguapanela. Más alto = más duro.
+  agarreCharco: 0.6,      // Agarre que queda en la aguapanela. 1 = normal, más bajo = patina más.
+  resbalonDura: 1.1,      // Segundos que dura el resbalón.
 
   // --- PEDALES ---
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
@@ -35,7 +45,7 @@ const AJUSTES = {
 const MOTOS = {
   la450: {
     nombre: "La 450",
-    descripcion: "Motocross: explosiva, se voltea fácil",
+    descripcion: "Motocross: una chimba, pero se voltea fácil",
     barras: { velocidad: 76, fuerza: 95, peso: 30, dificultad: 60 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 110,            // Kilos, sin piloto.
     entreEjes: 1.475,     // Distancia entre los centros de las llantas.
@@ -67,7 +77,7 @@ const MOTOS = {
 
   laGigante: {
     nombre: "La Gigante",
-    descripcion: "Doble propósito: pesada, sube lento",
+    descripcion: "Doble propósito: pesada, sube suavecito",
     barras: { velocidad: 95, fuerza: 80, peso: 95, dificultad: 70 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 231,            // Kilos, sin piloto.
     entreEjes: 1.575,     // Distancia entre los centros de las llantas.
@@ -99,7 +109,7 @@ const MOTOS = {
 
   laCien: {
     nombre: "La Cien",
-    descripcion: "Urbana: solo levanta con clutchazo",
+    descripcion: "Urbana: la del barrio, pura maña",
     barras: { velocidad: 57, fuerza: 35, peso: 28, dificultad: 90 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 109,            // Kilos, sin piloto.
     entreEjes: 1.235,     // Distancia entre los centros de las llantas.
@@ -163,7 +173,7 @@ const MOTOS = {
 
   laAutomatica: {
     nombre: "La Automática",
-    descripcion: "Scooter: suave, le cuesta levantar",
+    descripcion: "Scooter: relajada, le da pereza levantar",
     barras: { velocidad: 63, fuerza: 45, peso: 42, dificultad: 75 }, // Solo para la pantalla de selección (de 0 a 100).
     peso: 128,            // Kilos, sin piloto.
     entreEjes: 1.34,     // Distancia entre los centros de las llantas.
