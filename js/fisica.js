@@ -1,0 +1,210 @@
+/* FÍSICA: la moto, las llantas y el piso. No dibuja nada.
+   El motor solo empuja la llanta trasera; su reacción es la que levanta la moto. */
+
+const PASO = 1 / 120; // Siempre igual, sin importar si la pantalla es de 60 o 120 Hz.
+const MASA_TRASERA = 12, MASA_DELANTERA = 10; // Incluidas en el peso de la moto.
+
+class Simulacion {
+  constructor(pl, ajustes, moto) {
+    this.pl = pl; this.a = ajustes; this.m = moto;
+    this.reiniciar();
+  }
+
+  reiniciar() {
+    const { pl, m } = this, V = (x, y) => new pl.Vec2(x, y), r = m.radioLlanta;
+    this.mundo = new pl.World({ gravity: V(0, -this.a.gravedad), allowSleep: false });
+    this.piso = this.mundo.createBody();
+    this.piso.createFixture({ shape: new pl.Edge(V(-1000, 0), V(200000, 0)), friction: 1 });
+
+    // El punto (0,0) del chasis es el eje trasero.
+    this.chasis = this.mundo.createBody({ type: "dynamic", position: V(0, r) });
+    const pieza = { density: 0, friction: 0.5, filterGroupIndex: -1 };
+    this.chasis.createFixture({ ...pieza, shape: new pl.Polygon([V(0, .55), V(1.05, .55), V(1.05, .8), V(0, .72)]) });
+    this.chasis.createFixture({ ...pieza, shape: new pl.Polygon([V(.5, -.08), V(.95, -.08), V(1, .3), V(.5, .3)]) });
+    // Piloto: cabeza y espalda. Solo avisan cuando tocan el piso.
+    this.zonasPiloto = [[.55, 1.5, .15], [.3, 1.05, .12]].map(([x, y, radio]) =>
+      this.chasis.createFixture({ ...pieza, shape: new pl.Circle(V(x, y), radio), isSensor: true }));
+
+    const llanta = (x, masa) => {
+      const c = this.mundo.createBody({ type: "dynamic", position: V(x, r) });
+      c.createFixture({ shape: new pl.Circle(r), density: masa / (Math.PI * r * r), friction: 1, filterGroupIndex: -1 });
+      return c;
+    };
+    this.trasera = llanta(0, MASA_TRASERA);
+    this.delantera = llanta(m.entreEjes, MASA_DELANTERA);
+    const union = (c, motor) => this.mundo.createJoint(new pl.WheelJoint(
+      { enableMotor: motor, maxMotorTorque: 0, motorSpeed: 0 }, this.chasis, c, c.getPosition(), V(0, 1)));
+    this.ejeT = union(this.trasera, true);
+    this.ejeD = union(this.delantera, true);
+
+    this.gas = 0; this.freno = 0;
+    this.frenoAdelante = 0;        // El freno delantero entra más despacio que el trasero.
+    this.puedeStoppie = false; this.pisabaFreno = false;
+    this.tiempoStoppie = 0; this.metrosStoppie = 0;
+    this.levantando = false;       // true desde el clutchazo hasta que la rueda vuelve al piso.
+    this.pisabaGas = false; this.desdeSoltarGas = 9; this.desdeGolpe = 9; this.desdeCaer = 9;
+    this.caido = false;
+    this.tiempoRueda = 0;    // Segundos del wheelie actual.
+    this.traseraEnPiso = true; this.delanteraEnPiso = true; this.delanteraAire = 0;
+    this.aplicarAjustes();
+    this.guardarAnterior();
+  }
+
+  // Se llama al empezar y cada vez que se mueve un slider.
+  aplicarAjustes() {
+    const { a, m } = this, V = (x, y) => new this.pl.Vec2(x, y);
+    this.mundo.setGravity(V(0, -a.gravedad));
+    const total = m.peso + a.pesoPiloto, mc = total - MASA_TRASERA - MASA_DELANTERA;
+    // Se acomoda el chasis para que el conjunto completo quede con el centro de peso pedido.
+    const cx = (total * m.pesoAdelante - MASA_DELANTERA * m.entreEjes) / mc;
+    const cy = total * (m.pesoAlto - m.radioLlanta) / mc;
+    this.chasis.setMassData({
+      mass: mc, center: V(cx, cy),
+      I: mc * (m.resistenciaGiro ** 2 + cx * cx + cy * cy),
+    });
+    // Planck calcula los Hz solo con el peso de la llanta. Se corrige para que
+    // sean los Hz de la moto completa apoyada (si no, se hunde 10 cm en reposo).
+    for (const [eje, masa] of [[this.ejeT, MASA_TRASERA], [this.ejeD, MASA_DELANTERA]]) {
+      const efectiva = 1 / (1 / masa + 1 / mc);
+      eje.setSpringFrequencyHz(a.suspensionDureza * Math.sqrt(mc / 2 / efectiva));
+      eje.setSpringDampingRatio(a.suspensionFreno);
+    }
+    for (const c of [this.trasera, this.delantera])
+      for (let f = c.getFixtureList(); f; f = f.getNext()) f.setFriction(a.agarre * a.agarre);
+    // Los contactos ya abiertos guardan el agarre viejo: se refresca.
+    for (let c = this.mundo.getContactList(); c; c = c.getNext()) c.resetFriction();
+  }
+
+  get angulo() { return this.chasis.getAngle() * 180 / Math.PI; }
+  get velocidad() { return this.chasis.getLinearVelocity().x; }
+
+  // 0 = sin ayuda, 1 = justo en el equilibrio.
+  get cercania() {
+    if (this.caido || this.delanteraEnPiso || !this.traseraEnPiso) return 0;
+    return Math.max(0, 1 - Math.abs(this.angulo - this.m.equilibrio) / this.m.zonaAyuda);
+  }
+
+  // En el stoppie la llanta delantera da brinquitos de milésimas al dosificar el freno.
+  // Esos no cuentan como despegar: el stoppie sigue.
+  get delanteraApoyada() { return this.delanteraEnPiso || (this.angulo < -2 && this.delanteraAire < .1); }
+
+  guardarAnterior() {
+    this.anterior = [this.chasis, this.trasera, this.delantera].map(c =>
+      ({ x: c.getPosition().x, y: c.getPosition().y, a: c.getAngle() }));
+  }
+
+  // Avanza 1/120 de segundo. pideGas y pideFreno: true si el pedal está pisado.
+  paso(pideGas, pideFreno) {
+    const { a, m } = this;
+    this.guardarAnterior();
+    const cambio = PASO / Math.max(a.tiempoPedal, PASO);
+    const mover = (v, on, veces) => Math.min(1, Math.max(0, v + (on ? cambio : -cambio) * veces));
+    // Pasado el equilibrio, pisar el freno responde más rápido: ahí cada instante cuenta.
+    const pasado = Math.min(1, Math.max(0, (this.angulo - m.equilibrio) / (90 - m.equilibrio)));
+    const rapido = pideFreno && !this.caido ? 1 + 3 * Math.min(1, pasado * 3) : 1;
+    this.gas = mover(this.gas, pideGas && !this.caido, pideGas ? 1 : rapido);
+    this.freno = mover(this.freno, pideFreno && !this.caido, rapido);
+
+    const golpe = this.revisarClutchazo(pideGas && !this.caido);
+
+    const c = this.cercania;
+    const pedales = 1 - (1 - a.ayudaPedales) * c;
+
+    // El aire frena más entre más rápido se va, y es lo que pone la velocidad máxima.
+    // Así el gas conserva su fuerza y la moto se deja levantar a cualquier velocidad.
+    const v = this.velocidad / m.velocidadMaxima;
+    // En el stoppie pesa menos, para que la velocidad que traes se convierta en un stoppie más largo.
+    const aire = this.tiempoStoppie > 0 ? m.aireStoppie : 1;
+    this.chasis.applyForceToCenter(new this.pl.Vec2(-m.gas * m.gasEnDos / m.radioLlanta * v * Math.abs(v) * aire, 0), true);
+    // Límite de revoluciones: solo actúa si la llanta gira en falso (patinando o en el aire).
+    const vLlanta = -this.trasera.getAngularVelocity() * m.radioLlanta / m.velocidadMaxima;
+    const quedaFuerza = Math.min(1, Math.max(0, (1.3 - vLlanta) / .2));
+    // Freno de motor: al soltar el gas la moto retiene, más entre más rápido va.
+    const retiene = m.frenoMotor * (1 - this.gas) * Math.min(1, Math.max(0, vLlanta));
+    // La ayuda suaviza los dos pedales en el equilibrio, pero al pasarse suelta el freno: es el que salva.
+    // Pasado el equilibrio, el freno va ganando fuerza hasta el máximo a los 90 grados.
+    const freno = m.freno + (m.frenoSalvador - m.freno) * pasado;
+    // Y mientras la moto siga yéndose hacia atrás, frenar también le corta ese giro.
+    const seVaAtras = !this.delanteraEnPiso && this.chasis.getAngularVelocity() > 0;
+    const corte = seVaAtras ? m.frenoCorte * this.freno * Math.min(1, pasado * 3) : 0;
+    const ayudaStoppie = this.frenarAdelante(pideFreno && !this.caido);
+    this.chasis.setAngularDamping(Math.max(a.ayudaFreno * c, corte, ayudaStoppie));
+    // En dos llantas el gas acelera sin levantar. Con el clutchazo sale toda la fuerza.
+    const fuerzaGas = this.levantando ? m.gas + golpe : m.gas * m.gasEnDos;
+    const neto = this.gas * fuerzaGas * quedaFuerza * pedales - this.freno * freno * (pedales + (1 - pedales) * Math.min(1, pasado * 3)) - retiene;
+    this.ejeT.setMotorSpeed(neto > 0 ? -1000 : 0);
+    this.ejeT.setMaxMotorTorque(Math.abs(neto));
+
+    this.mundo.step(PASO, 10, 8);
+    this.revisarContactos();
+    this.delanteraAire = this.delanteraEnPiso ? 0 : this.delanteraAire + PASO;
+    if (!this.caido) this.tiempoRueda = this.traseraEnPiso && !this.delanteraEnPiso ? this.tiempoRueda + PASO
+      : this.delanteraEnPiso ? 0 : this.tiempoRueda;
+    // Stoppie: cola arriba más de 4 grados, para no contar brincos.
+    if (!this.caido) this.tiempoStoppie = this.delanteraApoyada && !this.traseraEnPiso && this.angulo < -4 ? this.tiempoStoppie + PASO : 0;
+    this.metrosStoppie = this.tiempoStoppie > 0 ? this.metrosStoppie + this.delantera.getLinearVelocity().x * PASO : 0;
+  }
+
+  // Clutchazo: soltar el gas y volverlo a pisar rápido. Es como se decide levantar la moto.
+  // Devuelve la fuerza extra del golpe.
+  revisarClutchazo(pisa) {
+    const { m } = this;
+    if (pisa && !this.pisabaGas && this.desdeSoltarGas < m.tiempoClutchazo && this.delanteraEnPiso) {
+      this.levantando = true; this.desdeGolpe = 0;
+    }
+    this.desdeSoltarGas = pisa ? 0 : this.desdeSoltarGas + PASO;
+    this.pisabaGas = pisa;
+    this.desdeGolpe += PASO;
+    // Cuando la rueda vuelve al piso, el gas vuelve a ser el normal.
+    if (this.delanteraEnPiso && this.desdeGolpe > .5) this.levantando = false;
+    return this.desdeGolpe < .2 ? m.golpe : 0;
+  }
+
+  // Freno delantero: es el que más frena, y el que levanta la cola en el stoppie.
+  // Devuelve cuánta ayuda de equilibrio toca dar.
+  frenarAdelante(pisa) {
+    const { m } = this;
+    // El stoppie se pide pisando el freno con la llanta delantera en el piso.
+    // Si vienes frenando desde un wheelie, al caer hay medio segundo en que solo frena.
+    this.desdeCaer = this.delanteraEnPiso ? this.desdeCaer + PASO : 0;
+    if (!this.delanteraApoyada) this.puedeStoppie = false;
+    else if (pisa && (!this.pisabaFreno || this.desdeCaer > .5)) this.puedeStoppie = true;
+    this.pisabaFreno = pisa;
+
+    // En el stoppie el freno también afloja suave: con toques se puede dejar "a medias".
+    const sube = PASO / m.tiempoStoppie, baja = PASO / (this.tiempoStoppie > 0 ? m.soltarStoppie : .1);
+    this.frenoAdelante = !this.delanteraApoyada ? 0
+      : Math.min(1, Math.max(0, this.frenoAdelante + (pisa ? sube : -baja)));
+
+    // Despacio no hay impulso para levantar la cola: la moto solo se detiene.
+    const impulso = Math.min(1, Math.max(0, this.velocidad / m.velocidadStoppie));
+    const fuerza = this.puedeStoppie ? .6 + .4 * impulso : .6;
+
+    // Con la cola arriba hace falta menos freno para sostenerla: la ayuda lo suaviza.
+    const cola = this.delanteraApoyada && !this.traseraEnPiso && !this.caido ? Math.max(0, -this.angulo) : 0;
+    const cerca = Math.min(1, cola / m.equilibrioStoppie);
+    this.ejeD.setMotorSpeed(0);
+    this.ejeD.setMaxMotorTorque(m.frenoDelantero * this.frenoAdelante * fuerza * (1 - (1 - m.pedalStoppie) * cerca));
+    // Refuerzo de frenado: representa al piloto echando el cuerpo atrás para frenar más duro.
+    // Empuja en el centro de peso, así que frena sin levantar ni bajar la cola.
+    const refuerzo = m.frenadoExtra * this.frenoAdelante * Math.max(0, 1 - 2 * cerca) * Math.min(1, Math.max(0, this.velocidad / 2));
+    this.chasis.applyForceToCenter(new this.pl.Vec2(-refuerzo * (m.peso + this.a.pesoPiloto), 0), true);
+    // La ayuda es máxima en el equilibrio y desaparece si te pasas demasiado.
+    return m.ayudaStoppie * Math.max(0, 1 - Math.abs(cola - m.equilibrioStoppie) / m.equilibrioStoppie);
+  }
+
+  revisarContactos() {
+    this.traseraEnPiso = this.delanteraEnPiso = false;
+    for (let c = this.mundo.getContactList(); c; c = c.getNext()) {
+      if (!c.isTouching()) continue;
+      const fa = c.getFixtureA(), fb = c.getFixtureB();
+      if (fa.getBody() !== this.piso && fb.getBody() !== this.piso) continue;
+      const otra = fa.getBody() === this.piso ? fb : fa;
+      if (otra.getBody() === this.trasera) this.traseraEnPiso = true;
+      else if (otra.getBody() === this.delantera) this.delanteraEnPiso = true;
+      else if (this.zonasPiloto.includes(otra)) this.caido = true;
+    }
+  }
+}
+
+if (typeof module !== "undefined") module.exports = { Simulacion, PASO };

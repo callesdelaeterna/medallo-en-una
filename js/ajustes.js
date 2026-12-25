@@ -1,0 +1,59 @@
+/* ============================================================
+   AJUSTES: aquí se cambia cómo se SIENTE el juego.
+   Cambia un número, guarda el archivo y recarga la página.
+   Medidas: metros, kilos y segundos. Fuerzas de giro en Nm.
+   ============================================================ */
+
+const AJUSTES = {
+  // --- MUNDO ---
+  gravedad: 7.8,          // Más alto = todo cae más rápido y pesa más. (La real es 9.8)
+  agarre: 1.3,            // Agarre de las llantas. Más bajo = patina.
+
+  // --- PEDALES ---
+  tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
+
+  // --- SUSPENSIÓN ---
+  suspensionDureza: 4,    // Más alto = más dura. Más bajo = más blanda y rebotona.
+  suspensionFreno: 0.7,   // Qué tanto calma el rebote. 0 = rebota mucho, 1 = casi nada.
+
+  // --- AYUDA DE EQUILIBRIO (solo actúa con la rueda arriba, cerca del equilibrio) ---
+  ayudaFreno: 10,         // Cuánto calma el giro de la moto. 0 = sin ayuda, muy difícil.
+  ayudaPedales: 0.6,      // Fuerza de los pedales en el equilibrio. 0.6 = 60%.
+
+  // --- PILOTO ---
+  pesoPiloto: 75,         // Se suma al peso de la moto.
+};
+
+const MOTOS = {
+  la450: {
+    nombre: "La 450",
+    peso: 110,            // Kilos, sin piloto.
+    entreEjes: 1.475,     // Distancia entre los centros de las llantas.
+    radioLlanta: 0.335,
+    pesoAdelante: 0.68,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.86,       // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.7, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 499,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.7,        // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 150,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 250,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 800,   // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 60,       // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 640,  // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 24,  // Metros por segundo (24 = 86 km/h).
+    equilibrio: 38,       // Grados donde actúa la ayuda.
+    zonaAyuda: 20,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+};
+
+if (typeof module !== "undefined") module.exports = { AJUSTES, MOTOS };

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0093B5">
+<title>Medallo en una rueda</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-pantalla="menu">
+<canvas id="lienzo"></canvas>
+
+<!-- PARTIDA -->
+<div id="partida">
+  <div id="visor" hidden><i></i><i></i><i></i><i></i></div>
+  <div id="datos">
+    <div id="queHace">En una rueda</div>
+    <div id="tiempo"><b id="segundos">0.0</b> s</div>
+    <div id="detalle"></div>
+  </div>
+  <div id="barra" role="img" aria-label="Barra de equilibrio"><i id="zona"></i><i id="rojo"></i><b id="marca"></b></div>
+  <div id="rec" hidden>REC <span id="recTiempo">00:00</span></div>
+  <div id="mensaje" role="status"></div>
+  <div id="botones">
+    <button id="btnReiniciar" class="redondo" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/></svg></button>
+    <button id="btnPausa" class="redondo" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="4"/></svg></button>
+  </div>
+  <div id="pista"></div>
+  <div id="freno" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Freno</span></div>
+  <div id="gas" class="pedal"><div class="rayas"><i></i><i></i><i></i><i></i></div><span>Gas</span></div>
+</div>
+
+<!-- AJUSTES DE FÍSICA (se oculta en la etapa final) -->
+<div id="panel" hidden>
+  <header><b>Física</b><button id="btnCerrarPanel">Cerrar</button></header>
+  <div id="sliders"></div>
+  <button id="btnOriginales">Volver a los originales</button>
+  <button id="btnCopiar">Copiar valores</button>
+</div>
+
+<!-- MENÚ DE INICIO -->
+<section id="menu" class="pantalla">
+  <img id="logo" src="marca/logo.png" alt="Calles de la Eterna">
+  <h1>Medallo en una rueda</h1>
+  <button id="btnJugar" class="grande">Jugar</button>
+  <button class="abreAyuda">Cómo se juega</button>
+  <p id="recordsMenu"></p>
+</section>
+
+<!-- PAUSA -->
+<section id="pausa" class="pantalla centro">
+  <h2>Pausa</h2>
+  <button id="btnSeguir" class="grande">Seguir</button>
+  <div class="fila">
+    <button id="btnReiniciar2">Reiniciar</button>
+    <button class="abreAyuda">Cómo se juega</button>
+    <button id="btnAjustes">Ajustar física</button>
+    <button class="alMenu">Menú</button>
+  </div>
+</section>
+
+<!-- RESULTADO -->
+<section id="fin" class="pantalla centro">
+  <img class="logoFin" src="marca/logo.png" alt="Calles de la Eterna">
+  <p id="finTitulo"></p>
+  <div id="finNumero"></div>
+  <p id="finTexto"></p>
+  <button id="btnOtra" class="grande">Otra vez</button>
+  <button class="alMenu">Menú</button>
+</section>
+
+<!-- CÓMO SE JUEGA -->
+<section id="ayuda" class="pantalla centro">
+  <h2>Cómo se juega</h2>
+  <div id="trucos">
+    <article><canvas data-angulo="0"></canvas><h3>Rodar</h3><p>Mantén <b>Gas</b> para coger velocidad.</p></article>
+    <article><canvas data-angulo="24"></canvas><h3>Levantar</h3><p>Suelta <b>Gas</b> y písalo otra vez, rápido.</p></article>
+    <article><canvas data-angulo="42"></canvas><h3>Sostener</h3><p>Toques de <b>Gas</b> y <b>Freno</b>. Busca el verde.</p></article>
+    <article><canvas data-angulo="-34"></canvas><h3>Stoppie</h3><p>Con velocidad, mantén <b>Freno</b>. Suelta para bajar.</p></article>
+  </div>
+  <button id="btnEntendido" class="grande">Entendido</button>
+</section>
+
+<div id="girar"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="5"/><path d="M22 10a24 24 0 0 1 22 0M44 4v7h-7"/></svg><h2>Gira el celular</h2><p>El juego va en horizontal.</p></div>
+
+<script src="lib/planck.min.js"></script>
+<script src="js/ajustes.js"></script>
+<script src="js/fisica.js"></script>
+<script src="js/escenario.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Medallo en una rueda
+Juego 2D de wheelies del canal Calles de la Eterna. Las reglas completas están en `referencias/PROMPT.md`: léelo antes de cada etapa.
+
+## Reglas clave
+- Explicar todo simple, en español y sin tecnicismos. La persona es principiante.
+- Que se sienta bien gana sobre que se vea bonito.
+- Trabajar por etapas: al terminar una, parar y esperar aprobación. No adelantar cosas.
+- HTML, CSS y JavaScript sin paso de build. Rutas relativas (GitHub Pages).
+- Física: Planck.js en `lib/`, paso fijo de 1/120. No girar el chasis a mano en el suelo.
+- Los valores que cambian la sensación van en `js/ajustes.js`, con comentarios en español.
+- Todo original, sin marcas reales. No inventar ni redibujar el logo.
+- Preguntar antes de subir a GitHub o instalar algo en el PC (Windows, PowerShell).
+- Al final de cada etapa: probar, contar qué se hizo, cómo probar en el celular y 3 valores para mover.
+
+## Estado
+- Etapa 1 aprobada en mecánica ("me gusta la mecánica de la moto").
+- Etapa 2 cerrada: la física quedó aprobada por ahora ("dejemos las físicas así"). No tocar `fisica.js` ni `ajustes.js` sin que lo pida.
+- Interfaz hecha (menú, partida, pausa, resultado, cómo se juega). Falta que la persona la pruebe.
+- Siguiente: etapa 3 (La Gigante, La Cien, sonidos, marco de REC).
+- Logo real en `marca/logo.png` (copia exacta de `referencias/logo.png`). Falta un archivo con solo la torre para el ícono de la app: pedirlo, no recortarlo ni inventarlo.
+
+## Decisiones
+- La dureza de suspensión se corrige en `fisica.js`: Planck la calcula solo con el peso de la llanta y la moto se hundía 10 cm.
+- `resistenciaGiro` (0.7) no venía en el PROMPT; se escogió probando en simulación.
+- Si la llanta delantera toca el piso, el contador vuelve a cero pero la partida sigue. Solo termina al caer.
+- Etapa 2: pidió que el freno salve la moto aun llegando a 90 grados. Freno de La 450 de 202 a 250; `frenoSalvador` y `frenoCorte` lo refuerzan pasado el equilibrio. La ayuda suaviza el freno solo cerca del equilibrio, no al pasarse.
+- Etapa 2: a alta velocidad la moto no levantaba. Cambia la regla del PROMPT ("si llega al tope, la rueda se cae"): el gas ya no pierde fuerza; la velocidad máxima de cada moto la pone el aire. `frenoMotor` retiene al soltar el gas. El wheelie debe poder hacerse a cualquier velocidad, en cualquier moto.
+- Etapa 2: se agregaron freno delantero y stoppies (cambia la regla "FRENO: solo llanta trasera"). Un solo pedal: en dos llantas usa los dos frenos; en wheelie solo el trasero. Si viene frenando desde un wheelie, al caer solo frena durante medio segundo antes de permitir stoppie. `frenadoExtra` para en menos metros sin mover la cola.
+- Etapa 2: la moto se levantaba siempre al pisar gas. Ahora, manteniendo el gas acelera en dos llantas (`gasEnDos`) y se levanta con el clutchazo: soltar y volver a pisar rápido. La persona quiere decidir cuándo levantar. Se adelantó el clutchazo de la etapa 3 por esto.
+- Probar siempre con solo los pedales y desde quieto, no poniendo la velocidad a mano: así se escapó que los stoppies no salían.
+- Etapa 2: la duración del stoppie depende de la velocidad y del control. Cerca del equilibrio (`equilibrioStoppie`, 40 grados) hace falta poco freno y se rueda más lejos.
+- Interfaz: `body[data-pantalla]` dice qué pantalla se ve (menu, jugando, pausa, fin, ayuda) y `mostrar()` en `juego.js` la cambia. Los sliders están en Pausa > Ajustar física. Letra Lexend en `lib/` (licencia libre OFL).
+- Récord de stoppie en metros; solo cuenta si la cola vuelve al piso sin caerse.
+- Arte: calcado de las referencias porque la persona pidió que se vea igual. `js/escenario.js` dibuja el barrio (medidas de juego-3) y `js/dibujo.js` La 450 (juego-5) y a Mateo (juego-3). Antes de dibujar algo nuevo, mirar y medir la imagen de referencia. Se adelantaron el marco de REC y el mural; faltan dron, camarógrafo, las otras motos y los otros personajes.
