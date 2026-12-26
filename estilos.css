@@ -179,6 +179,14 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 .muneco.vestido { transform:scale(.93); transform-origin:50% 100%; } /* Para que el sombrero no tape el letrero. */
 .titila { animation:titila 1.6s infinite; }
 @keyframes titila { 50% { opacity:.35; } }
+/* Quitar y poner las gafitas: sale en la tarjeta del elegido. La zona que se toca es más grande que el botón. */
+.gafas { display:none; position:relative; z-index:3; align-self:end; justify-self:center; margin:0 0 6px; padding:0; min-height:0; width:56px; height:30px; border-radius:15px; background:#fff; place-items:center; }
+.gafas::before { content:""; position:absolute; inset:-8px -10px -6px; }
+.tarjeta[aria-pressed=true] + .gafas { display:grid; }
+.gafas svg { width:40px; height:20px; fill:none; stroke:#e6372e; stroke-width:3.4; stroke-linecap:round; }
+.gafas .raya { stroke:var(--negro); stroke-width:3; }
+.gafas[aria-pressed=true] .raya { display:none; }
+.gafas[aria-pressed=false] svg { stroke:#8f9aa1; }
 /* El elegido queda a todo color; los demás, apagados. */
 .tarjeta::before { content:""; position:absolute; inset:0; z-index:1; background:var(--negro); opacity:0; transition:opacity .2s; }
 .tarjeta[aria-pressed=false]::before { opacity:.55; }

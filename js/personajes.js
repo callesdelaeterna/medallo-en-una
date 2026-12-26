@@ -137,6 +137,8 @@ const PERSONAJES = [
     muslo: "#3f5876", pierna: "#3f5876", tenis: "#ffffff", suela: "#cfd3d6", cordones: "#aab3b8", pata: true,
     // Ladra en vez de hablar: qué sonido de voces.js va en lugar de cada voz, y lo que dice el globo al volarse de los tombos.
     voz: { energia: "ladrido", amamar: "ladridos", eyamamar: "ladridos", quegonorrea: "ladrido" }, grito: "¡GUAU, GUAU, GUAU!",
+    // Las gafitas rojas: gratis, y se ponen o se quitan con el botón de su tarjeta (Pintas.conGafas).
+    gafas: "#e6372e",
     // La cola: negra con la punta blanca. La bate siempre, y más rápido con velocidad.
     cola(d, { k, entre }) {
       const o = Math.sin(d.tiempo * (9 + 9 * d.viento)) * .07, a = k(1.02, -.1), b = [a[0] - .26, a[1] + .02], f = [a[0] - .36, a[1] + .32 + o], m = entre(b, f, .5);
@@ -161,6 +163,10 @@ const PERSONAJES = [
       for (const [x, y] of [[340, 226], [358, 236], [356, 214]]) d.circulo(x, y, 5, "#b9c1c5");
       d.circulo(272, 150, 20, "#fff"); d.circulo(278, 150, 14, "#7a451c"); d.circulo(280, 150, 8, "#1b1e23"); d.circulo(283, 145, 4, "#fff"); d.curva("M246 146 Q252 122 276 124 Q294 128 298 142 Q270 132 246 146 Z", "#3a434b"); // Ojo
       d.curva("M190 314 Q262 372 348 312 L356 344 Q312 380 276 400 Q222 380 184 344 Z", "#0093B5"); d.curva(`M196 330 L${140 - 50 * v} ${352 - 20 * v + o} L${166 - 40 * v} ${378 - 20 * v + o * .6} Z`, "#007a96"); // Pañoleta
+      if (Pintas.conGafas) {
+        const c = d.c, r = "#e6372e", aro = (x, y, w, h) => { c.beginPath(); c.ellipse(x, y, w, h, .06, 0, 7); c.fillStyle = "#14171a"; c.fill(); c.strokeStyle = r; c.lineWidth = 11; c.stroke(); };
+        aro(327, 138, 10, 25); d.linea([[240, 146], [180, 138]], r, 11); aro(276, 148, 37, 35); d.trazoLinea("M309 134 Q314 126 320 130", r, 9); d.linea([[258, 148], [272, 130]], "rgba(255,255,255,.55)", 8);
+      }
       for (const [x, y] of [[222, 350], [262, 366], [306, 354]]) d.circulo(x, y, 6, "#fff");
       oreja(186, 116, "#2b3036", "#434c54");
     },

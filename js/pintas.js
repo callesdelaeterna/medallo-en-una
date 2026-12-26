@@ -96,6 +96,7 @@ const PINTAS = {
 const Pintas = {
   puestas: {},   // Qué pinta lleva cada muñeco. Lo llena pintar.js con lo guardado.
   probando: {},  // Lo que se está mirando sin comprar.
+  conGafas: true, // Las gafitas del Sr. Bosch. Lo llena pintar.js con lo guardado.
   de(p) { return PINTAS[this.probando[p.id] ?? this.puestas[p.id]] || null; },
   // Devuelve el muñeco ya vestido, o el mismo si va con su ropa.
   vestir(p) {
@@ -104,5 +105,10 @@ const Pintas = {
     q.cabeza = (d, viento, t) => { p.cabeza.call({ sinGorra: true }, d, viento, t); x.gorro(d, viento, t); };
     return q;
   },
-  retrato(p) { const x = this.de(p); return x ? `<svg viewBox="0 0 644 1528" aria-hidden="true">${x.retrato()}</svg>` : ""; }
+  retrato(p) {
+    const x = this.de(p), svg = dentro => `<svg viewBox="0 0 644 1528" aria-hidden="true">${dentro}</svg>`;
+    return (x ? svg(x.retrato()) : "") + (p.gafas && this.conGafas ? svg(this.gafas(p.gafas)) : "");
+  },
+  // De frente, en las medidas de arte/bosch.png.
+  gafas: color => `<g fill="#14171a" stroke="${color}" stroke-width="13"><circle cx="264" cy="186" r="41"/><circle cx="380" cy="186" r="41"/><path d="M304 178 Q322 164 340 178 M224 178 L204 170 M420 178 L440 170" fill="none" stroke-linecap="round"/></g><path d="M244 188 L262 164 M360 188 L378 164" stroke="#fff" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>`
 };

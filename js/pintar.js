@@ -23,7 +23,7 @@ const puesto = () => (pestana === "pintas" ? Pintas.puestas[quien.id] : esColor(
 // Viste al muñeco que maneja y a los retratos de la pantalla de elegir.
 function vestirTodos() {
   dibujo.personaje = Pintas.vestir(quien);
-  for (const b of document.querySelectorAll(".tarjeta")) { const p = PERSONAJES.find(p => p.id === b.dataset.id), s = b.querySelector(".muneco"); s.querySelector("svg")?.remove(); s.insertAdjacentHTML("beforeend", Pintas.retrato(p)); s.classList.toggle("vestido", !!Pintas.de(p)); }
+  for (const b of document.querySelectorAll(".tarjeta")) { const p = PERSONAJES.find(p => p.id === b.dataset.id), s = b.querySelector(".muneco"); s.querySelectorAll("svg").forEach(v => v.remove()); s.insertAdjacentHTML("beforeend", Pintas.retrato(p)); s.classList.toggle("vestido", !!Pintas.de(p)); }
 }
 // Cuánto lleva de lo que se gana jugando.
 const avance = q => Math.min(q.meta, q.gana === "escapes" ? leer("escapes", 0) : Math.floor(Math.max(record.rueda, ...IDS.map(id => leer("record-" + id, 0)))));
@@ -89,6 +89,16 @@ function salirPintar() { dejarDeProbar(); elegir(); }
 Placa.texto = $("placaTexto").value = Placa.limpiar(String(leer("placaTexto", ""))); $("placaTexto").maxLength = PLACA_LETRAS;
 $("placaTexto").oninput = e => { Placa.texto = Placa.limpiar(e.target.value); guardar("placaTexto", Placa.texto.trim()); };
 $("placaTexto").onblur = e => { e.target.value = Placa.texto = Placa.texto.trim(); };
+// Las gafitas: un botón en la tarjeta del que las tenga. Son gratis.
+Pintas.conGafas = leer("gafas", true) !== false;
+PERSONAJES.forEach((p, i) => {
+  if (!p.gafas) return;
+  const tarjeta = $("personajes").querySelector(`[data-id=${p.id}]`), b = document.createElement("button"), ver = () => b.setAttribute("aria-pressed", Pintas.conGafas);
+  b.className = "gafas"; b.setAttribute("aria-label", `Gafas de ${p.nombre}`); b.innerHTML = `<svg viewBox="0 0 48 24"><g fill="#14171a"><circle cx="13" cy="13" r="8"/><circle cx="35" cy="13" r="8"/></g><path d="M21 11q3-3 6 0M5 11L2 8M43 11l3-3"/><path class="raya" d="M8 23L40 1"/></svg>`;
+  tarjeta.style.gridArea = b.style.gridArea = `1 / ${i + 1}`;
+  b.onclick = () => { Pintas.conGafas = !Pintas.conGafas; guardar("gafas", Pintas.conGafas); ver(); vestirTodos(); };
+  tarjeta.after(b); ver();
+});
 Equipo.poner(leerSuya("equipo")); vestirTodos();
 $("btnPintar").onclick = abrirPintar;
 $("btnComprar").onclick = comprar;
