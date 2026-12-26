@@ -1,6 +1,7 @@
 /* NUBE: la cuenta de cada jugador, con Firebase (proyecto "medallo-en-una"). Se entra con Google y es opcional.
    - jugadores/{id}: todo lo del jugador (récords, monedas, compras). Solo lo lee y lo cambia su dueño.
    - tabla/{id}: el apodo y la mejor partida, para el Top 100. Lo ve todo el mundo.
+   - endos/{id}: el apodo y el endo más largo, para la otra lista del Top 100. También lo ve todo el mundo.
    El juego sigue guardando en el celular como siempre; esto sube una copia y la baja en los otros celulares.
    Los datos de NUBE no son una contraseña: siempre quedan a la vista. Lo que protege son las reglas (referencias/firestore.rules). */
 const NUBE = {
@@ -10,7 +11,7 @@ const NUBE = {
 const FIREBASE = "https://www.gstatic.com/firebasejs/12.12.0/firebase-";
 
 /* ---------- Qué se guarda en la cuenta ---------- */
-const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "escapes", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
+const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "escapes", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
 const esDelJugador = k => DEL_JUGADOR.includes(k) || k.startsWith("record-");
 const Progreso = {
   leer() { const p = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (esDelJugador(k)) { const v = leer(k, null); if (v !== null) p[k] = v; } } return p; },
@@ -30,6 +31,7 @@ const Progreso = {
       else if (k === "mejoras") { r[k] = {}; for (const m of new Set([...Object.keys(x), ...Object.keys(y)])) { r[k][m] = { ...y[m] }; for (const q in x[m]) r[k][m][q] = Math.max(x[m][q] || 0, y[m]?.[q] || 0); } }
       else if (k === "registro") { r[k] = { ...x, ...y }; for (const m in x) if (!y[m] || (a["record-" + m] || 0) >= (b["record-" + m] || 0)) r[k][m] = x[m]; }
       else if (k === "mejor") r[k] = x.puntos >= y.puntos ? x : y;
+      else if (k === "mejorEndo") r[k] = x.metros >= y.metros ? x : y;
       else if (k === "regalo") r[k] = dia(x) >= dia(y) ? x : y;
       else if (k === "misiones") {
         if (dia(x) !== dia(y)) r[k] = dia(x) > dia(y) ? x : y;
@@ -61,8 +63,9 @@ function conectar() {
         t.set(doc("jugadores", id), { datos: JSON.stringify(datos), rev: hay + 1, cuando: fs.serverTimestamp() }); return { rev: hay + 1 };
       }),
       ponerTabla: (id, fila) => fs.setDoc(doc("tabla", id), { ...fila, cuando: fs.serverTimestamp() }),
-      pagina: async (cuantos, ultimo) => { const s = await fs.getDocs(fs.query(fs.collection(db, "tabla"), fs.orderBy("puntos", "desc"), ...(ultimo ? [fs.startAfter(ultimo)] : []), fs.limit(cuantos))); return { filas: s.docs.map(d => ({ id: d.id, ...d.data() })), ultimo: s.docs.at(-1) }; },
-      borrarTodo: async id => { await au.reauthenticateWithPopup(auth.currentUser, google); await fs.deleteDoc(doc("tabla", id)); await fs.deleteDoc(doc("jugadores", id)); await au.deleteUser(auth.currentUser); }
+      ponerEndo: (id, fila) => fs.setDoc(doc("endos", id), { ...fila, cuando: fs.serverTimestamp() }),
+      pagina: async (cuantos, ultimo, cual = "puntos") => { const s = await fs.getDocs(fs.query(fs.collection(db, cual === "endo" ? "endos" : "tabla"), fs.orderBy(cual === "endo" ? "metros" : "puntos", "desc"), ...(ultimo ? [fs.startAfter(ultimo)] : []), fs.limit(cuantos))); return { filas: s.docs.map(d => ({ id: d.id, ...d.data() })), ultimo: s.docs.at(-1) }; },
+      borrarTodo: async id => { await au.reauthenticateWithPopup(auth.currentUser, google); await fs.deleteDoc(doc("tabla", id)); await fs.deleteDoc(doc("endos", id)); await fs.deleteDoc(doc("jugadores", id)); await au.deleteUser(auth.currentUser); }
     };
   })().catch(e => { puente = null; throw e; });
 }
@@ -86,7 +89,7 @@ const Nube = {
   },
   async bajar(f) {
     const hay = await f.leer(this.cuenta.id);
-    if (!hay) this.anotar({ ...this.cuenta, sucio: true, enviado: "" }); // La nube está vacía: se vuelve a subir.
+    if (!hay) this.anotar({ ...this.cuenta, sucio: true, enviado: "", enviadoEndo: "" }); // La nube está vacía: se vuelve a subir.
     if (hay && hay.rev !== this.cuenta.rev) this.recibir(hay); else if (this.cuenta.sucio) this.luego(0); else this.ver("lista");
   },
   // Llegó algo de otro celular. Se aplica solo en los menús, para no dañar una partida.
@@ -127,7 +130,9 @@ const Nube = {
         catch (e) { this.anotar({ ...this.cuenta, sucio: true }); throw e; }
       }
       const g = leer("mejor", null), apodo = leer("apodo", ""), fila = g?.puntos > 0 && apodo && { apodo, puntos: g.puntos, segundos: g.segundos, piloto: g.piloto, moto: g.moto }, envio = fila ? apodo + "|" + g.puntos : "";
-      if (fila && envio !== this.cuenta.enviado) { await f.ponerTabla(this.cuenta.id, fila); this.anotar({ ...this.cuenta, enviado: envio }); globalThis.Tabla && (Tabla.cuando = 0); }
+      if (fila && envio !== this.cuenta.enviado) { await f.ponerTabla(this.cuenta.id, fila); this.anotar({ ...this.cuenta, enviado: envio }); Tabla.vencer("puntos"); }
+      const n = leer("mejorEndo", null), envioEndo = n?.metros > 0 && apodo ? apodo + "|" + n.metros : "";
+      if (envioEndo && envioEndo !== this.cuenta.enviadoEndo) { await f.ponerEndo(this.cuenta.id, { apodo, metros: n.metros, piloto: n.piloto, moto: n.moto }); this.anotar({ ...this.cuenta, enviadoEndo: envioEndo }); Tabla.vencer("endo"); }
       this.ver("lista");
     } catch (e) { this.ver("sinRed"); this.luego(60); throw e; } finally { this.ocupada = false; }
   },

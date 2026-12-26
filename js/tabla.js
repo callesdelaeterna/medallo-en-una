@@ -2,33 +2,43 @@
    El apodo lo escribe cada quien: siempre va con textContent, nunca como HTML. */
 const TOP = 100, DE_A = 25; // Se van trayendo de a 25 al bajar, para no gastar las lecturas gratis de Firebase.
 
+// Dos listas: por puntos de la mejor partida y por el endo más largo, en metros. Cada una se trae solo cuando la abren.
+const vacia = () => ({ filas: [], ultimo: null, cuando: 0, completa: false, trayendo: false });
 const Tabla = {
-  filas: [], ultimo: null, cuando: 0, completa: false, trayendo: false,
-  async abrir() {
-    mostrar("tabla"); $("miPuesto").textContent = this.mia();
-    if (Date.now() - this.cuando < 6e5 && this.filas.length) return this.pintar(); // Lo que se trajo sirve por diez minutos.
-    this.filas = []; this.ultimo = null; this.completa = false; $("listaTabla").replaceChildren(); await this.traer();
+  cual: "puntos", listas: { puntos: vacia(), endo: vacia() },
+  get filas() { return this.listas[this.cual].filas; },
+  vencer(cual) { this.listas[cual].cuando = 0; }, // Subió algo nuevo: la próxima vez se vuelve a traer.
+  async abrir(cual = this.cual) {
+    this.cual = cual; const l = this.listas[cual]; mostrar("tabla"); $("miPuesto").textContent = this.mia(); $("cajaTabla").scrollTop = 0;
+    for (const b of $("listas").children) b.setAttribute("aria-pressed", b.dataset.lista === cual);
+    if (Date.now() - l.cuando < 6e5 && l.filas.length) return this.pintar(); // Lo que se trajo sirve por diez minutos.
+    if (!l.trayendo) this.listas[cual] = vacia(); $("listaTabla").replaceChildren(); $("avisoTabla").textContent = "Cargando…"; await this.traer();
   },
-  mia() { const g = leer("mejor", null); return g ? `Tu mejor partida: ${Puntos.texto(g.puntos)} puntos${Nube.cuenta ? "" : ". Entrá a tu cuenta pa' salir en la lista"}` : "Jugá una partida y salís en la lista"; },
+  mia() {
+    const endo = this.cual === "endo", g = leer(endo ? "mejorEndo" : "mejor", null); if (!g) return endo ? "Hacé un endo y salís en la lista" : "Jugá una partida y salís en la lista";
+    return (endo ? `Tu endo más largo: ${uno(g.metros)} m` : `Tu mejor partida: ${Puntos.texto(g.puntos)} puntos`) + (Nube.cuenta ? "" : ". Entrá a tu cuenta pa' salir en la lista");
+  },
   async traer() {
-    if (this.trayendo || this.completa) return; this.trayendo = true; $("avisoTabla").textContent = "Cargando…";
+    const cual = this.cual, l = this.listas[cual], viendo = () => this.cual === cual; if (l.trayendo || l.completa) return; l.trayendo = true; $("avisoTabla").textContent = "Cargando…";
     try {
-      const f = await conectar(), { filas, ultimo } = await f.pagina(Math.min(DE_A, TOP - this.filas.length), this.ultimo);
-      this.filas.push(...filas); this.ultimo = ultimo; this.completa = filas.length < DE_A || this.filas.length >= TOP; this.cuando = Date.now(); this.pintar();
-    } catch { $("avisoTabla").textContent = "No se pudo cargar. Revisá el internet, parce."; } finally { this.trayendo = false; }
+      const f = await conectar(), { filas, ultimo } = await f.pagina(Math.min(DE_A, TOP - l.filas.length), l.ultimo, cual);
+      l.filas.push(...filas); l.ultimo = ultimo; l.completa = filas.length < DE_A || l.filas.length >= TOP; l.cuando = Date.now(); if (viendo()) this.pintar();
+    } catch { if (viendo()) $("avisoTabla").textContent = "No se pudo cargar. Revisá el internet, parce."; } finally { l.trayendo = false; }
   },
   pintar() {
+    const endo = this.cual === "endo";
     $("avisoTabla").textContent = this.filas.length ? "" : "Todavía no hay nadie. ¡Sé el primero!";
     $("listaTabla").replaceChildren(...this.filas.map((q, i) => {
-      const li = document.createElement("li"), p = PERSONAJES.find(p => p.id === q.piloto) || PERSONAJES[0], pon = (que, texto) => { const e = document.createElement(que); e.textContent = texto; li.append(e); return e; };
+      const li = document.createElement("li"), p = PERSONAJES.find(p => p.id === q.piloto) || PERSONAJES[0], pon = (que, texto) => { const e = document.createElement(que); e.textContent = texto; li.append(e); return e; }, moto = Object.hasOwn(MOTOS, q.moto) ? MOTOS[q.moto].nombre : "moto";
       if (q.id === Nube.cuenta?.id) { li.className = "yo"; $("miPuesto").textContent = `¡Vas de ${i + 1}, parce!`; }
       pon("b", i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1);
       const cara = pon("i", ""); cara.style.background = p.fondo; const foto = new Image(); foto.src = `arte/${p.id}.png`; foto.alt = ""; foto.loading = "lazy"; cara.append(foto);
-      pon("strong", String(q.apodo).slice(0, 14)); pon("small", `${uno(Number(q.segundos) || 0)} s en ${Object.hasOwn(MOTOS, q.moto) ? MOTOS[q.moto].nombre : "moto"}`); pon("span", Puntos.texto(Number(q.puntos) || 0));
+      pon("strong", String(q.apodo).slice(0, 14)); pon("small", endo ? `en ${moto}` : `${uno(Number(q.segundos) || 0)} s en ${moto}`); pon("span", endo ? `${uno(Number(q.metros) || 0)} m` : Puntos.texto(Number(q.puntos) || 0));
       return li;
     }));
   }
 };
+for (const b of $("listas").children) b.onclick = () => Tabla.abrir(b.dataset.lista);
 $("cajaTabla").addEventListener("scroll", e => { const c = e.target; if (c.scrollTop + c.clientHeight > c.scrollHeight - 160) Tabla.traer(); }, { passive: true });
 $("btnTabla").onclick = () => { guardarRueda(); Tabla.abrir(); };
 

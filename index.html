@@ -6,6 +6,19 @@
 <meta name="theme-color" content="#0093B5">
 <title>Medallo en una rueda</title>
 <meta name="description" content="Puro Bike Life. Un juego de Calles de la Eterna.">
+<!-- Lo que se ve al compartir el link (WhatsApp, Facebook...) -->
+<meta property="og:title" content="Medallo en una rueda 🏍️">
+<meta property="og:description" content="¿Cuántos segundos aguantás en una rueda? Un regalo de Calles de la Eterna para vos. Gratis y sin descargar nada.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Calles de la Eterna">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="https://callesdelaeterna.github.io/medallo-en-una/">
+<meta property="og:image" content="https://callesdelaeterna.github.io/medallo-en-una/marca/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calles en una rueda por Medellín">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Medallo">
@@ -23,7 +36,7 @@
   <div id="visor" hidden><i></i><i></i><i></i><i></i></div>
   <div id="datos">
     <div id="queHace">En una rueda</div>
-    <div id="tiempo"><b id="segundos">0,0</b> s</div>
+    <div id="tiempo"><b id="segundos">0,0</b> <span id="unidad">s</span></div>
     <div id="detalle"></div>
     <div id="monedas" hidden><i class="moneda"></i><b id="cuantas">0</b></div>
     <div id="casco" hidden><svg viewBox="0 0 24 24"><path d="M3 14a9 9 0 0 1 17.5-3L21 13h-9l-1 4H4.5A9 9 0 0 1 3 14z" fill="#9CC634" stroke="#1b1e23" stroke-width="1.6"/><path d="M12 13h9l-.8 4H11z" fill="#1b1e23" stroke="#1b1e23" stroke-width="1.6"/></svg></div>
@@ -92,6 +105,7 @@
 <!-- TOP 100 Y MI CUENTA -->
 <section id="tabla" class="pantalla centro">
   <h2>Los 100 más duros</h2>
+  <div id="listas" role="group" aria-label="Qué lista ver"><button data-lista="puntos">Puntos</button><button data-lista="endo">Endo más largo</button></div>
   <p id="miPuesto"></p>
   <div id="cajaTabla"><ol id="listaTabla"></ol><p id="avisoTabla" role="status"></p></div>
   <button class="alMenu">Menú</button>
@@ -179,7 +193,7 @@
     <article><canvas data-angulo="0"></canvas><h3>Rodar</h3><p>Mantené <b>Gas</b> pa' coger velocidad</p></article>
     <article><canvas data-angulo="24"></canvas><h3>Levantar</h3><p>Soltá <b>Gas</b> y pisalo otra vez rapidito</p></article>
     <article><canvas data-angulo="42"></canvas><h3>Sostener</h3><p>Toques de <b>Gas</b> y <b>Freno</b>, en lo verde</p></article>
-    <article><canvas data-angulo="-34"></canvas><h3>Stoppie</h3><p>Con velocidad, mantené <b>Freno</b></p></article>
+    <article><canvas data-angulo="-34"></canvas><h3>Endo</h3><p>Con velocidad, mantené <b>Freno</b></p></article>
   </div>
   <button id="btnEntendido" class="grande">¡Listo, parce!</button>
 </section>

@@ -32,5 +32,24 @@ service cloud.firestore {
       allow update: if esMio(id) && filaBuena(request.resource.data)
         && request.resource.data.puntos >= resource.data.puntos;
     }
+
+    // El endo más largo de cada jugador, en metros. Funciona igual que el Top 100.
+    function endoBueno(d) {
+      return d.keys().hasOnly(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
+        && d.keys().hasAll(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
+        && d.apodo is string && d.apodo.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{3,14}$')
+        && d.metros is number && d.metros > 0 && d.metros <= 1000
+        && d.piloto is string && d.piloto.size() <= 20
+        && d.moto is string && d.moto.size() <= 20
+        && d.cuando == request.time;
+    }
+    match /endos/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow delete: if esMio(id);
+      allow create: if esMio(id) && endoBueno(request.resource.data);
+      allow update: if esMio(id) && endoBueno(request.resource.data)
+        && request.resource.data.metros >= resource.data.metros;
+    }
   }
 }

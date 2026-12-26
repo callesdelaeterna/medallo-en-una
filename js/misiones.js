@@ -10,7 +10,7 @@ const MISIONES = {
   escapes:   ["Volate de # enemigos", 2, 80],
   aguante:   ["Aguantá # s seguidos en una rueda", 15, 80],
   rueda:     ["Sumá # s en una rueda", 60, 70],
-  stoppie:   ["Hacé un stoppie de # m", 12, 70],
+  stoppie:   ["Hacé un endo de # m", 12, 70],
   latas:     ["Cogé # energizantes", 3, 60],
   turbo:     ["Gastá # turbos", 3, 60],
   viejitas:  ["Dejá pasar a # viejitas", 2, 70],

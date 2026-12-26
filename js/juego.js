@@ -58,13 +58,13 @@ const lista = m => [
   [m, "frenoCorte", "Freno: corta la volteada", 0, 40, 1],
   [m, "frenoDelantero", "Freno delantero", 200, 1500, 10],
   [m, "frenadoExtra", "Refuerzo de frenado", 0, 8, .5],
-  [m, "tiempoStoppie", "Stoppie: suavidad", .1, 1, .05],
-  [m, "pedalStoppie", "Stoppie: qué tan fácil voltea", .3, 1, .05],
-  [m, "ayudaStoppie", "Stoppie: ayuda", 0, 20, 1],
-  [m, "equilibrioStoppie", "Stoppie: ángulo de equilibrio", 20, 55, 1],
-  [m, "aireStoppie", "Stoppie: freno del aire", 0, 1, .05],
-  [m, "soltarStoppie", "Stoppie: suavidad al soltar", .05, .5, .05],
-  [m, "velocidadStoppie", "Stoppie: velocidad mínima", 0, 20, 1],
+  [m, "tiempoStoppie", "Endo: suavidad", .1, 1, .05],
+  [m, "pedalStoppie", "Endo: qué tan fácil voltea", .3, 1, .05],
+  [m, "ayudaStoppie", "Endo: ayuda", 0, 20, 1],
+  [m, "equilibrioStoppie", "Endo: ángulo de equilibrio", 20, 55, 1],
+  [m, "aireStoppie", "Endo: freno del aire", 0, 1, .05],
+  [m, "soltarStoppie", "Endo: suavidad al soltar", .05, .5, .05],
+  [m, "velocidadStoppie", "Endo: velocidad mínima", 0, 20, 1],
   [m, "frenoMotor", "Freno de motor", 0, 200, 5],
   [AJUSTES, "gravedad", "Gravedad", 4, 12, .1],
   [m, "resistenciaGiro", "Resistencia al giro", .3, 1.2, .01],
@@ -236,8 +236,8 @@ function anotarRueda(s) {
 }
 function anotarStoppie({ s, m: metros }) {
   if (s < .4) return;
-  Misiones.poner("stoppie", metros); Puntos.stoppie(partida, metros);
-  if (metros > record.stoppie) mensaje(`¡Qué stoppie! ${uno(s)} s, ${Math.round(metros)} m`);
+  Misiones.poner("stoppie", metros); Puntos.stoppie(partida, metros); Puntos.endo(metros);
+  if (metros > record.stoppie) mensaje(`¡Qué endo! ${uno(metros)} m`);
   if (metros > partida.stoppie) partida.stoppie = metros;
   if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); guardar("registro", { ...leer("registro", {}), [MOTO]: { ...leer("registro", {})[MOTO], stoppieTuneado: tuneada(MOTO) } }); }
 }
@@ -274,7 +274,7 @@ function terminar() {
   contarPartida(); const mejorPartida = Puntos.cerrar(partida);
   guardarRueda(); borrarPartida(partida.id);
   const nuevo = partida.nuevoRueda || partida.nuevoStoppie;
-  $("finTitulo").textContent = partida.nuevoRueda ? "¡Qué chimba! Nuevo récord" : partida.nuevoStoppie ? "¡Qué chimba de stoppie! Nuevo récord" : comoTeFue(partida.rueda);
+  $("finTitulo").textContent = partida.nuevoRueda ? "¡Qué chimba! Nuevo récord" : partida.nuevoStoppie ? "¡Qué chimba de endo! Nuevo récord" : comoTeFue(partida.rueda);
   if (enemigos.detenido) $("finTitulo").textContent = enemigos.ladron ? (nuevo ? "¡Te robaron, pero hay récord!" : "¡Te robaron la nave!") : nuevo ? "¡Te agarraron, pero hay récord!" : "¡Te agarraron los tombos!";
   if (enemigos.atropello) $("finTitulo").textContent = nuevo ? "¡Le diste a la viejita, pero hay récord!" : "¡Atropellaste a la viejita!";
   if (partida.libero) $("finTitulo").textContent = "¡Liberaste a " + MOTOS.laSuper.nombre + "! Tocá Cambiar";
@@ -282,7 +282,7 @@ function terminar() {
   $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
   // Una sola línea: datos y premios.
   const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (enemigos.cambio ? enemigos.poder?.icono || "" : "") + (partida.libero ? "🏍️" : "") + (Misiones.cumplidas ? "🎯" : "");
-  $("finTexto").innerHTML = [`${mejorPartida ? "⭐ " : ""}${Puntos.texto(partida.puntos || 0)} puntos`, `Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, enemigos.ganadas && `<i class="moneda"></i>${enemigos.ganadas}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
+  $("finTexto").innerHTML = [`${mejorPartida ? "⭐ " : ""}${Puntos.texto(partida.puntos || 0)} puntos`, `Récord ${uno(record.rueda)} s`, partida.stoppie && `Endo ${uno(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, enemigos.ganadas && `<i class="moneda"></i>${enemigos.ganadas}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
   invitarFin(mejorPartida);
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
@@ -416,7 +416,7 @@ function textoPista() {
   if (!sim.caido && sim.reductores(x + sim.m.entreEjes, x + sim.m.entreEjes + 4 + Math.max(0, sim.velocidad) * 1.5).length) return "¡Ojo, policía acostado!";
   if (!sim.delanteraEnPiso || !sim.traseraEnPiso || sim.caido) return "";
   if (!hecho.wheelie) return sim.velocidad < 6 ? "Mantené GAS pa' coger velocidad" : "Soltá y pisá GAS rapidito";
-  if (!hecho.stoppie) return sim.velocidad < 10 ? "Cogé velocidad pa'l stoppie" : "Mantené FRENO pa'l stoppie";
+  if (!hecho.stoppie) return sim.velocidad < 10 ? "Cogé velocidad pa'l endo" : "Mantené FRENO pa'l endo";
   return "";
 }
 let mensajeHasta = 0;
@@ -478,8 +478,8 @@ function ciclo(ahora) {
   if (pantalla === "jugando") {
     const stoppie = sim.inclinacion < -4 && !sim.caido;
     barra(stoppie); if (!sim.caido) animar();
-    $("queHace").textContent = stoppie ? "Stoppie" : "En una rueda";
-    $("segundos").textContent = uno(stoppie ? sim.tiempoStoppie : sim.tiempoRueda);
+    $("queHace").textContent = stoppie ? "Endo" : "En una rueda";
+    $("segundos").textContent = uno(stoppie ? sim.metrosStoppie : sim.tiempoRueda); $("unidad").textContent = stoppie ? "m" : "s"; // El endo (stoppie) se mide en metros.
     $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h";
     $("monedas").hidden = !enemigos.ganadas; $("cuantas").textContent = enemigos.ganadas;
     $("casco").hidden = !Equipo.mio.casco || (partida.casco && $("casco").className !== "salvo");

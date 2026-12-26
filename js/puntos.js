@@ -17,6 +17,11 @@ const Puntos = {
     partida.visto = ahora;
   },
   stoppie(partida, metros) { partida.puntos = (partida.puntos || 0) + metros * PUNTOS.metroStoppie; },
+  // El endo más largo de la vida, para su propia lista en el Top 100. Solo llega aquí si la cola volvió al piso sin caerse.
+  endo(metros) {
+    const m = Math.round(metros * 10) / 10; if (creador || m <= leer("mejorEndo", { metros: 0 }).metros) return;
+    guardar("mejorEndo", { metros: m, piloto: quien.id, moto: MOTO, fecha: Date.now() });
+  },
   // Al terminar. Devuelve true si es la mejor partida de la vida. En modo creador no cuenta.
   cerrar(partida) {
     const puntos = Math.round(partida.puntos || 0); if (creador || puntos <= leer("mejor", { puntos: 0 }).puntos) return false;
