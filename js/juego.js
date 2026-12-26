@@ -6,6 +6,14 @@ const $ = id => document.getElementById(id);
 const guardar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch {} };
 const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch { return defecto; } };
 
+/* ---------- MODO CREADOR: siete toques seguidos en el logo del menú lo prenden y lo apagan ---------- */
+// Sale "Ajustar física", valen los sliders movidos y todo es gratis: motos, tuning, pintas, placa, mejoras y equipo.
+const creador = leer("creador", false) === true;
+// Lo que se pone en modo creador se guarda aparte, para que al apagarlo quede todo como estaba.
+const suya = clave => creador ? "creador-" + clave : clave;
+const leerSuya = clave => leer(suya(clave), leer(clave, {}));
+const saldo = () => conMoneda(creador ? "∞" : monedero);
+
 /* ---------- SLIDERS: [grupo, valor, nombre, mínimo, máximo, salto] ---------- */
 // Lo último que se eligió. m es siempre la moto que se está usando.
 const IDS = Object.keys(MOTOS);
@@ -17,9 +25,9 @@ if (!compradas) {
   const usadas = leer("guardadas", []), ya = id => leer("record-" + id, 0) > 0 || leer("record-stoppie-" + id, 0) > 0 || leer("moto", "") === id || (Array.isArray(usadas) && usadas.some(p => p?.moto === id));
   compradas = Object.fromEntries(IDS.filter(id => MOTOS[id].precio && ya(id)).map(id => [id, true])); guardar("compradas", compradas);
 }
-const cerrada = id => MOTOS[id].secreta ? !liberada : !!MOTOS[id].precio && !compradas[id];
+const cerrada = id => creador ? false : MOTOS[id].secreta ? !liberada : !!MOTOS[id].precio && !compradas[id];
 // Las mejoras de cada moto (mejoras.js y tunear.js).
-const mejoras = leer("mejoras", {}), tuneada = id => Object.values(mejoras[id] || {}).some(n => n > 0);
+const mejoras = leerSuya("mejoras"), tuneada = id => Object.values(mejoras[id] || {}).some(n => n > 0);
 const motoGuardada = () => { const id = leer("moto", ""); return IDS.includes(id) && !cerrada(id) ? id : "la450"; };
 let MOTO = motoGuardada();
 let quien = PERSONAJES.find(p => p.id === ({ vale: "lina" })[leer("personaje", "")] || p.id === leer("personaje", "")) || PERSONAJES[0];
@@ -80,8 +88,7 @@ const lista = m => [
   [m, "velocidadMaxima", "Velocidad máxima", 10, 40, 1],
 ];
 // Se recuerda lo movido en cada moto. Si luego cambia ajustes.js, manda ajustes.js.
-// Modo creador: solo ahí sale "Ajustar física" y valen los sliders movidos. Los demás juegan con los valores de ajustes.js.
-const creador = leer("creador", false) === true;
+// Los que no son el creador juegan con los valores de ajustes.js.
 $("btnAjustes").hidden = !creador;
 const movidos = leer("sliders", {});
 const clave = (id, g, k) => g === AJUSTES || id === "la450" ? k : id + "." + k;
@@ -163,6 +170,7 @@ function verEnergia() {
 }
 const TECLAS = { ArrowRight: "gas", ArrowLeft: "freno" };
 addEventListener("keydown", e => {
+  if (e.target.id === "placaTexto") { if (e.key === "Enter" || e.key === "Escape") e.target.blur(); return; } // Está escribiendo la placa.
   const tecla = e.key.toLowerCase();
   if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "pintar" && !e.repeat) cambiarMotoPintar(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
   else if (e.repeat) return;
@@ -331,7 +339,7 @@ let toques = 0, ultimoToque = 0;
 $("logo").onclick = () => {
   const t = performance.now(); toques = t - ultimoToque < 700 ? toques + 1 : 1; ultimoToque = t;
   if (toques !== 7) return;
-  guardar("creador", !creador); $("recordsMenu").textContent = creador ? "Modo creador apagado" : "Modo creador prendido";
+  guardar("creador", !creador); $("recordsMenu").textContent = creador ? "Modo creador apagado" : "¡Todo gratis, patrón! 😎";
   setTimeout(() => location.reload(), 1200);
 };
 $("btnJugar").onclick = $("btnCambiar").onclick = elegir;

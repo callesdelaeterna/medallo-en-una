@@ -202,7 +202,7 @@ class Dibujo {
     const propio = DIBUJO_MOTOS[m.nombre];
     this.tinta = original ? null : Pintura.de(m.nombre, c, ch.a);
     if (propio) propio(this, tx, ty, dx, dy); else this.la450(tx, ty, dx, dy);
-    this.tinta = null;
+    this.tinta = null; if (!original) Placa.enMoto(this, est, m, ch.a);
     c.restore();
   }
 

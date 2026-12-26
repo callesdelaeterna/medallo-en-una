@@ -205,6 +205,11 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 /* Pintar: la moto en la mitad, los colores debajo y dos botones iguales. */
 #pintar { background:var(--negro); gap:clamp(5px, 2vh, 14px); }
 #pintarSaldo { margin-left:.5em; font-size:var(--texto); font-weight:700; }
+#placaTexto { display:none; width:min(230px, 40vw); height:34px; padding:0 10px; border:2px solid rgba(255,255,255,.4); border-radius:10px; background:rgba(255,255,255,.1); color:#fff; font:800 17px Lexend, system-ui, sans-serif; text-align:center; text-transform:uppercase; -webkit-user-select:text; user-select:text; } /* 17 px: con menos de 16 el iPhone agranda la pantalla al escribir. */
+#placaTexto::placeholder { color:rgba(255,255,255,.6); font-weight:600; text-transform:none; }
+#placaTexto:focus { outline:none; border-color:var(--verde); }
+#pintar[data-pestana=placa] #placaTexto { display:inline-block; }
+#pintar[data-pestana=placa] #pintarMoto { display:none; }
 #pintarVista { display:grid; grid-template-columns:48px auto 48px; align-items:center; gap:6px; }
 #pintarVista .flecha { width:48px; min-height:64px; padding:9px; background:none; }
 #pintarDibujo { width:min(52vw, 520px); height:clamp(96px, 35vh, 320px); border-radius:14px; }

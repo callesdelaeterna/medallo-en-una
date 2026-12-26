@@ -20,7 +20,7 @@ function comprarMoto(id, refrescar) {
 const textoCompra = id => porConfirmar === id ? "¿Seguro? Tocá otra vez" : `Comprar ${conMoneda(MOTOS[id].precio)}`;
 
 function verTaller() {
-  $("plata").innerHTML = conMoneda(monedero);
+  $("plata").innerHTML = saldo();
   $("vitrina").replaceChildren(...EN_VENTA.map(id => {
     const mia = !cerrada(id), falta = MOTOS[id].precio - monedero, a = document.createElement("article"), b = document.createElement("button");
     a.innerHTML = `<canvas></canvas><h3>${MOTOS[id].nombre}</h3><p>${MOTOS[id].descripcion}</p>`;
@@ -35,7 +35,7 @@ function abrirTaller() { guardarRueda(); mostrar("taller"); verTaller(); }
 
 // El botón del menú: muestra las monedas y se pone verde cuando alcanza para una moto.
 function verBotonTaller() {
-  $("btnTaller").innerHTML = `Taller ${conMoneda(monedero)}`;
+  $("btnTaller").innerHTML = `Taller ${saldo()}`;
   $("btnTaller").classList.toggle("alcanza", EN_VENTA.some(id => cerrada(id) && monedero >= MOTOS[id].precio));
 }
 $("btnTaller").onclick = abrirTaller;

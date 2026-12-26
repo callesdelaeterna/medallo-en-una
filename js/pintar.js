@@ -3,8 +3,9 @@
    - "compras" y "puestas": los colores normales, por moto. En "puestas" también va el exclusivo que lleve cada una.
    - "pintasPuestas": la pinta de cada muñeco. Las compradas van en "lujos".
    - "lujos" y "lujosPuestos": exclusivos, neón y humo. Se compran una vez y sirven para todas las motos. */
+// En modo creador todo es de uno (juego.js).
 const compras = leer("compras", {}), lujos = leer("lujos", {});
-Pintura.puestas = leer("puestas", {}); Lujos.puestos = leer("lujosPuestos", {}); Pintas.puestas = leer("pintasPuestas", {});
+Pintura.puestas = leerSuya("puestas"); Lujos.puestos = leerSuya("lujosPuestos"); Pintas.puestas = leerSuya("pintasPuestas");
 let pestana = "colores", mirando = "original";
 
 // Lo que hay en cada pestaña: lo que se vende, y el botón para quedarse sin nada.
@@ -13,6 +14,7 @@ const CATALOGO = {
   exclusivos: { cosas: EXCLUSIVAS },
   neon:       { cosas: Object.fromEntries(Object.entries(NEONES).map(([k, n]) => [k, { ...n, muestra: n.muestra || `radial-gradient(circle, #fff 12%, hsl(${n.tono},100%,60%) 42%, hsl(${n.tono},90%,32%))` }])) },
   pintas:     { cosas: PINTAS },
+  placa:      { cosas: PLACAS },
   humo:       { cosas: Object.fromEntries(Object.entries(HUMOS).map(([k, h]) => [k, { ...h, muestra: h.muestra || `radial-gradient(circle at 38% 34%, #ffffff99, transparent 42%), rgb(${h.colores[0]})` }])) }
 };
 const esColor = () => pestana === "colores" || pestana === "exclusivos";
@@ -26,7 +28,7 @@ function vestirTodos() {
 // Cuánto lleva de lo que se gana jugando.
 const avance = q => Math.min(q.meta, q.gana === "escapes" ? leer("escapes", 0) : Math.floor(Math.max(record.rueda, ...IDS.map(id => leer("record-" + id, 0)))));
 function esMia(k) {
-  const q = CATALOGO[pestana].cosas[k]; if (k === "original" || !q) return true;
+  const q = CATALOGO[pestana].cosas[k]; if (creador || k === "original" || !q) return true;
   return q.gana ? avance(q) >= q.meta : pestana === "colores" ? !!compras[MOTO]?.includes(k) : !!lujos[pestana]?.includes(k);
 }
 
@@ -34,20 +36,22 @@ function abrirPintar() { guardarMonedas(); if (cerrada(MOTO)) cambiarMotoPintar(
 function verPestana(cual) {
   pestana = cual; parteLista = ""; $("pintar").dataset.pestana = cual;
   for (const b of $("pestanas").children) b.setAttribute("aria-pressed", b.dataset.ver === cual);
-  dejarDeProbar(); mirando = enTarjetas() ? "original" : puesto(); verPintar();
+  dejarDeProbar(); mirando = enTarjetas() ? "original" : puesto();
+  if (cual === "placa" && !lujos.placa && !creador) return mirar("amarilla"); // Si todavía no tiene ninguna, se le muestra una.
+  verPintar();
 }
 function dejarDeProbar() { Pintura.probando = {}; Lujos.probando = {}; Pintas.probando = {}; vestirTodos(); }
 // Se ve en la moto de una vez. Si ya es suya, queda puesta.
 function mirar(k) {
   mirando = k; if (pestana === "pintas") Pintas.probando = { [quien.id]: k }; else if (esColor()) Pintura.probando = { [MOTO]: k }; else Lujos.probando = { [pestana]: k };
   if (esMia(k)) {
-    if (pestana === "pintas") { Pintas.puestas[quien.id] = k; guardar("pintasPuestas", Pintas.puestas); } else if (esColor()) { Pintura.puestas[MOTO] = k; guardar("puestas", Pintura.puestas); } else { Lujos.puestos[pestana] = k; guardar("lujosPuestos", Lujos.puestos); }
+    if (pestana === "pintas") { Pintas.puestas[quien.id] = k; guardar(suya("pintasPuestas"), Pintas.puestas); } else if (esColor()) { Pintura.puestas[MOTO] = k; guardar(suya("puestas"), Pintura.puestas); } else { Lujos.puestos[pestana] = k; guardar(suya("lujosPuestos"), Lujos.puestos); }
   }
   if (pestana === "pintas") vestirTodos();
   verPintar();
 }
 function verPintar() {
-  $("pintarMoto").textContent = pestana === "pintas" ? quien.nombre : m.nombre; $("pintarSaldo").innerHTML = conMoneda(monedero);
+  $("pintarMoto").textContent = pestana === "pintas" ? quien.nombre : m.nombre; $("pintarSaldo").innerHTML = saldo();
   const boton = $("btnComprar"); boton.disabled = false; boton.innerHTML = "¡Listo!";
   if (pestana === "mejoras") { verMejoras(); return verGaraje(); }
   if (pestana === "equipo") { verEquipo(); return verGaraje(); }
@@ -63,7 +67,7 @@ function verPintar() {
   boton.classList.toggle("larga", !!q?.gana && !esMia(mirando));
   verGaraje();
 }
-function verGaraje() { dibujo.miniatura($("pintarDibujo"), 0, m, pestana !== "pintas", false, true); }
+function verGaraje() { dibujo.miniatura($("pintarDibujo"), 0, m, pestana !== "pintas", false, true); if (pestana === "placa") Placa.grande($("pintarDibujo")); }
 // Mientras se está en Tunear, la moto se mueve: brilla, bota humo y alumbra.
 let ultimoGaraje = 0;
 function moverGaraje(t = 0) { if (pantalla !== "pintar") return; if (t - ultimoGaraje > 30) { ultimoGaraje = t; verGaraje(); } requestAnimationFrame(moverGaraje); }
@@ -81,7 +85,11 @@ function cambiarMotoPintar(salto) {
   do cambiarMoto(salto); while (cerrada(MOTO)); if (pantalla === "pintar") verPestana(pestana); }
 function salirPintar() { dejarDeProbar(); elegir(); }
 
-Equipo.poner(leer("equipo", {})); vestirTodos();
+// Lo que se escribe en la placa se ve de una vez y queda guardado.
+Placa.texto = $("placaTexto").value = Placa.limpiar(String(leer("placaTexto", ""))); $("placaTexto").maxLength = PLACA_LETRAS;
+$("placaTexto").oninput = e => { Placa.texto = Placa.limpiar(e.target.value); guardar("placaTexto", Placa.texto.trim()); };
+$("placaTexto").onblur = e => { e.target.value = Placa.texto = Placa.texto.trim(); };
+Equipo.poner(leerSuya("equipo")); vestirTodos();
 $("btnPintar").onclick = abrirPintar;
 $("btnComprar").onclick = comprar;
 $("btnSalirPintar").onclick = salirPintar;
