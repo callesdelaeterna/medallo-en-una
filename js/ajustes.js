@@ -58,6 +58,7 @@ const AJUSTES = {
   premioBeso: 20,         // Segundos seguidos en una rueda para que salga la admiradora de la moto roja.
   premioFan: 30,          // Segundos seguidos en una rueda para que salga la fan que se monta de copiloto.
   premioNoche: 40,        // Segundos seguidos en una rueda para que se prenda Medallo Neón.
+  premioAguila: 50,       // Segundos seguidos en una rueda para que El Águila se transforme.
   premioParceros: 50,     // Segundos seguidos en una rueda para que lleguen los dos parceros.
   parcerosDura: 10,       // Segundos que montan al lado del piloto.
   premioMoto: 100,        // Segundos seguidos en una rueda para liberar la moto secreta.

@@ -79,6 +79,7 @@ class Dibujo {
     this.moto(ch, tr, de, sim.m);
     if (neon) Lujos.tubo(this, neon, ch, tr, de, sim.m);
     if (noche) Noche.moto(this, sim, noche, ch, tr, de);
+    this.aguila = enemigos?.aguila || 0; this.nervio = enemigos?.nervio || 0; // El Águila (aguila.js)
     this.beso = enemigos?.besado; // La marca de los labios queda en el cachete hasta que se acabe la partida.
     this.copiloto = enemigos?.fan?.sube || 0; this.foto = enemigos?.foto || 0;
     const cs = Math.cos(ch.a), sn = Math.sin(ch.a), gx = sim.m.entreEjes - .05, gy = .3; this.golpeEn = [ch.x + gx * cs - gy * sn, ch.y + gx * sn + gy * cs]; // Donde pegan las botellas: la llanta de adelante.
@@ -119,7 +120,7 @@ class Dibujo {
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr; this.c = c;
     const fondo = () => { c.fillStyle = oculta ? "#434c54" : "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height); };
     if (garaje) { c.setTransform(dpr, 0, 0, dpr, 0, 0); Lujos.garaje(c, ancho, alto, alto - 8 - .04 * e); c.setTransform(1, 0, 0, 1, 0, 0); } else if (!oculta) fondo();
-    c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8) * dpr);
+    c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8 - (sola && !garaje ? Math.max(0, alto - 1.8 * e) / 2 : 0)) * dpr); // Si el recuadro es alto, la moto va en la mitad.
     if (!sola && !garaje) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
     this.viento = garaje && !sola ? .3 : 0; this.jalon = 0;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
@@ -290,6 +291,7 @@ class Dibujo {
     const cs = Math.cos(ch.a), sn = Math.sin(ch.a);
     this.cabezaMundo = [ch.x + hombro[0] * cs - hombro[1] * sn + .06, ch.y + hombro[0] * sn + hombro[1] * cs + .24]; // El cachete, para el beso.
     const giro = -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4));
+    this.personaje.alas?.(this, hombro, cadera);
     const montada = this.copiloto && Gente.copiloto(this, this.copiloto, cadera, hombro, pie, giro);
     this.cuerpo(cadera, hombro, pie, mano, giro, 0);
     if (montada === 1) Gente.abrazo(this, cadera);
@@ -329,7 +331,7 @@ class Dibujo {
     if (p.pecho) this.linea([k(.02, .1), k(.98, .1)], p.pecho, .11); // Camiseta debajo de la chaqueta abierta.
     (p.franjas || []).forEach((color, i) => cruza(hombro, cadera, (p.busto ? .58 : .34) + i * .1, p.busto ? .15 : .165, color, i ? .045 : .085));
     if (p.cinturon) cruza(hombro, cadera, 1.08, .16, p.cinturon, .06);
-    if (p.numero) { const [x, y] = k(.74, -.02); c.save(); c.translate(x, y); c.rotate(Math.atan2(ty, tx) + Math.PI / 2); c.scale(.01, -.01); this.numero(0, 0, 17, p.numero); c.restore(); }
+    if (p.numero) { const [x, y] = k(.74, -.02); c.save(); c.translate(x, y); c.rotate(Math.atan2(ty, tx) + Math.PI / 2); c.scale(.01, -.01); this.numero(0, 0, 17, p.numero, p.colorNumero); c.restore(); }
     if (p.broche) this.linea([k(.3, .09), k(.42, .09)], p.broche, .025);
     if (p.capota) {
       c.save(); c.translate(hombro[0], hombro[1]); c.rotate(Math.atan2(ty, tx) + Math.PI / 2 - .26);
@@ -385,6 +387,7 @@ class Dibujo {
     sim.sentadoX = Math.max(sim.sentadoX ?? ch.x - .9, ch.x - 1.9);
     const c = this.c; c.save(); c.translate(sim.sentadoX, sim.altura(sim.sentadoX));
     if (this.copiloto) { c.save(); c.translate(-.62, 0); Gente.como(this, FAN, () => this.cuerpo([0, .16], [-.05, .68], [.72, .06], [.26, .34], -.2 + .1 * Math.sin(this.tiempo * 12), .5)); c.restore(); }
+    this.personaje.alas?.(this, [-.06, .7], [0, .16]);
     this.cuerpo([0, .16], [-.06, .7], [.78, .06], [.28, .34], -.25 + .12 * Math.sin(this.tiempo * 14), .5);
     c.restore();
   }

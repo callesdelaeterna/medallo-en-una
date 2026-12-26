@@ -166,49 +166,50 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #pasos { margin:0; padding-left:1.4em; max-width:560px; font-size:var(--texto); line-height:1.35; text-align:left; }
 #pasos li { margin-bottom:6px; padding-left:4px; }
 
-/* Elegir piloto y moto */
-#elegir { flex-direction:column; padding:0; background:var(--negro); }
-#personajes { flex:1; min-height:0; padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left); display:grid; grid-template-columns:repeat(8, 1fr); }
-.tarjeta { position:relative; min-width:0; min-height:0; border-radius:0; padding:8px 2px 7px; display:grid; grid-template-rows:auto auto minmax(0, 1fr); justify-items:center; text-align:center; overflow:hidden; transition:opacity .2s; }
+/* Elegir piloto y moto. Tres columnas: las caras, el escogido en la mitad y la moto. Los lados miden lo mismo, y cada botón va debajo de su columna. */
+#elegir { padding:max(10px, env(safe-area-inset-top)) var(--der) max(10px, env(safe-area-inset-bottom)) var(--izq); background:var(--negro); color:#fff; grid-template:minmax(0, 1fr) auto / minmax(0, 1fr) clamp(130px, 25vw, 300px) minmax(0, 1fr); gap:clamp(8px, 2.6vh, 16px) clamp(10px, 2vw, 28px); }
+[data-pantalla=elegir] #elegir { display:grid; }
+#elegir > button { width:100%; padding:0 8px; }
+#elegir > .gris { min-height:52px; background:rgba(255,255,255,.14); }
+/* Las caras: tres por fila. Si entra otro piloto, se arma otra fila sola. */
+#personajes { min-height:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-auto-rows:minmax(0, 1fr); gap:clamp(5px, 1.6vh, 10px); }
+.tarjeta { position:relative; min-width:0; min-height:0; padding:0; border-radius:12px; overflow:hidden; }
 .tarjeta:active { transform:none; }
-.tarjeta strong, .tarjeta small { white-space:nowrap; }
-.tarjeta strong { font-size:clamp(13px, 2.15vw, 29px); font-weight:800; line-height:1.1; }
-.tarjeta small { font-size:clamp(11px, 1.3vw, 15px); font-weight:500; line-height:1.3; }
+.tarjeta strong { position:absolute; inset:auto 0 0; z-index:2; padding:2px 0 3px; background:rgba(27,30,35,.8); color:#fff; font-size:clamp(11px, 3vh, 15px); font-weight:700; line-height:1.15; white-space:nowrap; }
 .muneco { position:relative; width:100%; height:100%; min-height:0; pointer-events:none; }
 .muneco img, .muneco svg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; overflow:visible; stroke-linecap:butt; stroke:none; }
-.muneco.vestido { transform:scale(.93); transform-origin:50% 100%; } /* Para que el sombrero no tape el letrero. */
+.tarjeta .muneco { position:absolute; inset:5% -200% auto; margin:0 auto; width:auto; height:285%; aspect-ratio:644 / 1528; } /* El mismo dibujo de cuerpo entero, pero solo se asoma la cara. */
+.tarjeta .vestido { top:14%; } /* Para que quepa el sombrero. */
+/* El escogido queda a todo color y con marco; los demás, un poco apagados. */
+.tarjeta::before { content:""; position:absolute; inset:0; z-index:1; background:var(--negro); opacity:0; transition:opacity .2s; }
+.tarjeta[aria-pressed=false]::before { opacity:.4; }
+.tarjeta[aria-pressed=true]::after { content:""; position:absolute; inset:0; z-index:3; border:3px solid #fff; border-radius:inherit; }
+.tarjeta:focus-visible { outline-offset:-3px; }
+#piloto { position:relative; min-height:0; padding:8px 4px 6px; border-radius:16px; display:grid; grid-template-rows:auto auto minmax(0, 1fr); justify-items:center; text-align:center; overflow:hidden; }
+#piloto strong { font-size:var(--titulo); font-weight:800; line-height:1.1; white-space:nowrap; }
+#piloto small { font-size:var(--texto); font-weight:500; line-height:1.3; }
+#piloto .vestido { transform:scale(.93); transform-origin:50% 100%; } /* Para que el sombrero no tape el letrero. */
 .titila { animation:titila 1.6s infinite; }
 @keyframes titila { 50% { opacity:.35; } }
-/* Quitar y poner las gafitas: sale en la tarjeta del elegido. La zona que se toca es más grande que el botón. */
-.gafas { display:none; position:relative; z-index:3; align-self:end; justify-self:center; margin:0 0 6px; padding:0; min-height:0; width:56px; height:30px; border-radius:15px; background:#fff; place-items:center; }
-.gafas::before { content:""; position:absolute; inset:-8px -10px -6px; }
-.tarjeta[aria-pressed=true] + .gafas { display:grid; }
-.gafas svg { width:40px; height:20px; fill:none; stroke:#e6372e; stroke-width:3.4; stroke-linecap:round; }
-.gafas .raya { stroke:var(--negro); stroke-width:3; }
-.gafas[aria-pressed=true] .raya { display:none; }
-.gafas[aria-pressed=false] svg { stroke:#8f9aa1; }
-/* El elegido queda a todo color; los demás, apagados. */
-.tarjeta::before { content:""; position:absolute; inset:0; z-index:1; background:var(--negro); opacity:0; transition:opacity .2s; }
-.tarjeta[aria-pressed=false]::before { opacity:.55; }
-.tarjeta[aria-pressed=false] { color:#fff !important; }
-.tarjeta strong, .tarjeta small { position:relative; z-index:2; }
-.tarjeta:focus-visible { outline-offset:-5px; }
-/* Tres columnas: datos, moto en la mitad y botones. Los lados miden lo mismo. */
-#garaje { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:clamp(12px, 3vw, 40px); color:#fff; padding:10px var(--der) max(10px, env(safe-area-inset-bottom)) var(--izq); }
-#garaje dl { justify-self:center; width:100%; max-width:240px; margin:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:clamp(7px, 2.4vh, 16px) 12px; align-items:center; font-weight:600; font-size:var(--chico); line-height:1.15; }
+/* Quitar y poner las gafitas. La zona que se toca es más grande que el botón. */
+#btnGafas { position:absolute; right:8px; bottom:8px; padding:0; min-height:0; width:52px; height:30px; border-radius:15px; background:#fff; display:grid; place-items:center; }
+#btnGafas::before { content:""; position:absolute; inset:-12px -8px -8px; }
+#btnGafas svg { width:38px; height:19px; stroke:#e6372e; stroke-width:3.4; }
+#btnGafas .raya { stroke:var(--negro); stroke-width:3; }
+#btnGafas[aria-pressed=true] .raya { display:none; }
+#btnGafas[aria-pressed=false] svg { stroke:#8f9aa1; }
+/* La moto, con sus flechas y sus barras. */
+#garaje { min-height:0; display:flex; flex-direction:column; justify-content:space-between; gap:6px; }
+#garaje dl { margin:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:clamp(3px, 1.5vh, 12px) 12px; align-items:center; font-weight:600; font-size:var(--chico); line-height:1.15; }
 #garaje dd { margin:0; height:6px; border-radius:3px; background:#434c54; overflow:hidden; }
 #garaje dd i { display:block; height:100%; border-radius:3px; background:var(--verde); transition:width .25s; }
-#moto { display:grid; grid-template-columns:44px auto 44px; align-items:center; justify-items:center; gap:2px 4px; text-align:center; }
+#moto { flex:1; min-height:0; display:grid; grid-template:auto minmax(0, 1fr) auto / 34px minmax(0, 1fr) 34px; align-items:center; justify-items:center; gap:3px 2px; text-align:center; }
 #moto h2, #moto p { grid-column:1 / 4; }
 #moto h2 { line-height:1.1; }
-#garaje .flecha { width:44px; min-height:56px; padding:8px; background:none; }
-#motoDibujo { width:clamp(150px, 25vw, 330px); height:clamp(72px, 22vh, 180px); border-radius:12px; }
-#motoRecord { font-size:var(--chico); font-weight:600; color:var(--verde); }
-#acciones { justify-self:center; width:100%; max-width:240px; display:grid; gap:10px; }
-#acciones button { padding:0 8px; }
-#acciones { grid-template-columns:1fr 1fr; }
-#btnArrancar { grid-column:1 / 3; }
-#acciones .gris { background:rgba(255,255,255,.14); }
+#garaje .flecha { position:relative; width:34px; min-height:64px; padding:4px; background:none; }
+#garaje .flecha::before { content:""; position:absolute; inset:-10px -7px; }
+#motoDibujo { width:100%; height:100%; min-height:0; border-radius:12px; }
+#motoRecord { font-size:var(--chico); font-weight:600; line-height:1.2; color:var(--verde); }
 
 /* Pintar: la moto en la mitad, los colores debajo y dos botones iguales. */
 #pintar { background:var(--negro); gap:clamp(5px, 2vh, 14px); }

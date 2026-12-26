@@ -99,8 +99,11 @@
 <!-- ELEGIR PILOTO Y MOTO -->
 <section id="elegir" class="pantalla">
   <div id="personajes" role="group" aria-label="Elige piloto"></div>
+  <div id="piloto" aria-live="polite">
+    <strong></strong><small></small><span class="muneco"></span>
+    <button id="btnGafas" aria-label="Poner o quitar las gafas"><svg viewBox="0 0 48 24"><g fill="#14171a"><circle cx="13" cy="13" r="8"/><circle cx="35" cy="13" r="8"/></g><path d="M21 11q3-3 6 0M5 11L2 8M43 11l3-3"/><path class="raya" d="M8 23L40 1"/></svg></button>
+  </div>
   <div id="garaje">
-    <dl><dt>Velocidad</dt><dd><i id="barra-velocidad"></i></dd><dt>Fuerza</dt><dd><i id="barra-fuerza"></i></dd><dt>Peso</dt><dd><i id="barra-peso"></i></dd><dt>Dificultad</dt><dd><i id="barra-dificultad"></i></dd></dl>
     <div id="moto" aria-live="polite">
       <h2 id="motoNombre"></h2>
       <button id="motoAntes" class="flecha" aria-label="Moto anterior"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="3"/></svg></button>
@@ -108,8 +111,9 @@
       <button id="motoDespues" class="flecha" aria-label="Moto siguiente"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3"/></svg></button>
       <p id="motoRecord"></p>
     </div>
-    <div id="acciones"><button id="btnArrancar" class="grande">¡Hágale!</button><button id="btnPintar" class="gris">Tunear</button><button class="alMenu gris">Menú</button></div>
+    <dl><dt>Velocidad</dt><dd><i id="barra-velocidad"></i></dd><dt>Fuerza</dt><dd><i id="barra-fuerza"></i></dd><dt>Peso</dt><dd><i id="barra-peso"></i></dd><dt>Dificultad</dt><dd><i id="barra-dificultad"></i></dd></dl>
   </div>
+  <button class="alMenu gris">Menú</button><button id="btnArrancar" class="grande">¡Hágale!</button><button id="btnPintar" class="gris">Tunear</button>
 </section>
 
 <!-- EL TALLER: donde se gastan las monedas -->
@@ -178,6 +182,7 @@
 <script src="js/motos.js"></script>
 <script src="js/motos2.js"></script>
 <script src="js/personajes.js"></script>
+<script src="js/aguila.js"></script>
 <script src="js/pintas.js"></script>
 <script src="js/dibujo.js"></script>
 <script src="js/premios.js"></script>

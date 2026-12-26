@@ -171,4 +171,20 @@ const PERSONAJES = [
       oreja(186, 116, "#2b3036", "#434c54");
     },
   },
+  {
+    // Le gustan las carreras. En una rueda se vuelve águila: js/aguila.js.
+    id: "aguila", nombre: "El Águila", rol: "Pura pista", fondo: "#e0a92e", letra: "#1b1e23",
+    torso: "#1b1e23", brillo: "#3a434b", brazo: "#1b1e23", antebrazo: "#1b1e23", guante: "#14171a", puno: "#e0a92e", franjas: ["#e0a92e", "#fff3cf"], numero: "50", colorNumero: "#ffffff", cinturon: "#e0a92e",
+    muslo: "#1b1e23", pierna: "#23272d", bota: true, rayasPierna: ["#e0a92e", "#e0a92e"], tenis: "#23272d", suela: "#e0a92e", cordones: "#e0a92e",
+    vozAguila: { energia: "aguila", amamar: "aguila", eyamamar: "aguila", quegonorrea: "aguila" }, gritoAguila: "¡KIIAAAA!",
+    alas: (d, hombro, cadera) => Aguila.alas(d, hombro, cadera),
+    cabeza(d, viento, t) {
+      if (d.aguila > 0) return Aguila.cabeza(d, viento, t);
+      const n = d.nervio || 0; // Ya casi: los ojos se le ponen de oro y le brillan.
+      caraBase(d, { piel: "#cd9368", sombra: "#a8714a", oreja: "#b87d55", iris: n > 0 ? "#ffb81f" : "#7a4a14", ceja: "#15100e", boca: "#7c3c2c" });
+      d.curva("M182 226 L206 214 Q214 258 246 262 Q284 254 306 226 Q330 214 352 212 L360 246 Q364 292 340 312 L300 326 Q236 326 192 304 Z", "#15100e"); d.curva("M306 240 Q330 242 348 228 Q344 250 324 252 Q312 250 306 240 Z", "#8c4a3a"); // Barba cuadrada
+      d.curva("M188 236 Q160 214 152 170 Q146 74 240 58 Q306 52 316 118 Q318 134 304 146 Q276 122 236 132 Q210 160 208 214 Z", "#15100e"); d.trazoLinea("M176 122 Q196 88 246 78 M196 146 Q212 114 262 102", "#3d3431", 7); // Pelo corto
+      if (n > 0) { const c = d.c, g = c.createRadialGradient(286, 175, 4, 286, 175, 64); g.addColorStop(0, "rgba(255,214,90,.95)"); g.addColorStop(1, "rgba(255,190,40,0)"); c.save(); c.globalAlpha = n * (.6 + .4 * Math.sin(t * 16)); c.fillStyle = g; c.beginPath(); c.arc(286, 175, 64, 0, 7); c.fill(); c.restore(); }
+    },
+  },
 ];

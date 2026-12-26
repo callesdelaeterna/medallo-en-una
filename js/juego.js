@@ -66,6 +66,7 @@ const lista = m => [
   [AJUSTES, "premioBeso", "Premio del beso: segundos", 3, 90, 1],
   [AJUSTES, "premioNoche", "Premio de la noche: segundos", 3, 120, 1],
   [AJUSTES, "premioFan", "Premio de la copiloto: segundos", 3, 100, 1],
+  [AJUSTES, "premioAguila", "El Águila se transforma: segundos", 3, 120, 1],
   [AJUSTES, "enemigoInicial", "Primer enemigo: 0 se turnan, 1 helicóptero, 2 Botella, 3 tombos, 4 Uñas", 0, 4, 1],
   [AJUSTES, "descansoMin", "Eventos: descanso mínimo, segundos", 5, 40, 1],
   [AJUSTES, "descansoMax", "Eventos: descanso máximo, segundos", 5, 60, 1],
@@ -264,7 +265,7 @@ function terminar() {
   $("finTitulo").className = nuevo || partida.libero ? "nuevo" : "";
   $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
   // Una sola línea: datos y premios.
-  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (partida.libero ? "🏍️" : "") + (Misiones.cumplidas ? "🎯" : "");
+  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (enemigos.aguila ? "🦅" : "") + (partida.libero ? "🏍️" : "") + (Misiones.cumplidas ? "🎯" : "");
   $("finTexto").innerHTML = [`Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, enemigos.ganadas && `<i class="moneda"></i>${enemigos.ganadas}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
@@ -282,8 +283,8 @@ function verRecords() {
 
 /* ---------- ELEGIR PILOTO Y MOTO ---------- */
 for (const p of PERSONAJES) {
-  const b = document.createElement("button"); b.className = "tarjeta"; b.dataset.id = p.id; b.style.background = p.fondo; b.style.color = p.letra;
-  b.innerHTML = `<strong>${p.nombre}</strong><small>${p.rol}</small><span class="muneco"><img src="arte/${p.id}.png" alt=""></span>`;
+  const b = document.createElement("button"); b.className = "tarjeta"; b.dataset.id = p.id; b.style.background = p.fondo; b.setAttribute("aria-label", p.nombre + ". " + p.rol);
+  b.innerHTML = `<span class="muneco"><img src="arte/${p.id}.png" alt=""></span><strong>${p.nombre}</strong>`;
   b.onclick = () => { quien = p; guardar("personaje", p.id); verEleccion(); };
   $("personajes").append(b);
 }
@@ -302,8 +303,15 @@ function cambiarMoto(salto) {
 }
 // Las mejoras también se notan en las barras.
 function barraDe(k) { const { motor = 0, suspension = 0 } = mejoras[MOTO] || {}; return Math.max(5, Math.min(100, m.barras[k] + (k === "velocidad" ? 5 * motor : k === "fuerza" ? 3 * motor : k === "dificultad" ? -6 * suspension : 0))); }
+// El piloto escogido, en grande y de cuerpo entero.
+function verPiloto() {
+  const caja = $("piloto"), [nombre, rol, muneco] = caja.children;
+  caja.style.background = quien.fondo; caja.style.color = quien.letra; nombre.textContent = quien.nombre; rol.textContent = quien.rol;
+  muneco.innerHTML = `<img src="arte/${quien.id}.png" alt="">` + Pintas.retrato(quien); muneco.classList.toggle("vestido", !!Pintas.de(quien));
+  $("btnGafas").hidden = !quien.gafas; $("btnGafas").setAttribute("aria-pressed", Pintas.conGafas);
+}
 function verEleccion() {
-  dibujo.personaje = Pintas.vestir(quien);
+  dibujo.personaje = Pintas.vestir(quien); verPiloto();
   document.querySelectorAll(".tarjeta").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === quien.id));
   const oculta = cerrada(MOTO) && !!m.secreta, seVende = cerrada(MOTO) && !oculta, falta = seVende ? m.precio - monedero : 0;
   $("motoNombre").textContent = oculta ? "???" : m.nombre; $("btnArrancar").disabled = oculta || falta > 0;
@@ -425,7 +433,7 @@ function ciclo(ahora) {
       const preso = enemigos.detenido;
       sim.paso(!preso && dedos.gas.size > 0, !preso && dedos.freno.size > 0); sobrante -= PASO;
       if (sim.caido && !preso && pantalla === "jugando" && Equipo.salva(sim, partida, enemigos)) { $("casco").className = "salvo"; if (sonido.ctx && !sonido.callado) sonido.campanas([392, 523, 784], .08); mensajeUnaVez("¡El casco te salvó!"); }
-      enemigos.fotografo = !!dibujo.personaje.bolso;
+      enemigos.esAguila = quien.id === "aguila"; enemigos.fotografo = !!dibujo.personaje.bolso;
       const frase = enemigos.paso(PASO, sim); if (frase && pantalla === "jugando") mensajeUnaVez(frase);
       if (preso) { // Los tombos le van parando la moto.
         for (const c of [sim.chasis, sim.trasera, sim.delantera]) { const v = c.getLinearVelocity(); c.setLinearVelocity(new planck.Vec2(v.x * .975, v.y)); }

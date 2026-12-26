@@ -37,6 +37,7 @@ class Enemigos {
     this.gotas = []; this.tiradas = 0; this.seVa = 0;
     this.noche = false; this.letrero = 0; this.besado = false; this.vinoElla = false; // Premio: una vez por partida.
     this.vinieron = false; this.libera = 0;               // Los parceros (una vez por partida) y el confeti de la moto secreta.
+    this.aguila = 0; this.nervio = 0;                     // El Águila: segundos desde que se transformó, y cuánto le falta (0 a 1).
     this.salvadas = 0; this.lazo = 0; // lazo: segundos desde que empezó a tirarlo (0 = no lo está tirando).
   }
 
@@ -112,6 +113,7 @@ class Enemigos {
     if (this.detenido) return "";
     if (this.vieja?.avisada && !this.vieja.salta && !this.vieja.golpe) return "¡Una viejita! Tocá FRENO";
     if (this.libera > 0) return "¡Liberaste la moto secreta! 🏍️";
+    if (this.aguila > 0 && this.aguila < 3) return "¡Se despertó El Águila! 🦅";
     if (this.tipo === "parceros" && this.t < 3) return "¡Llegaron los parceros! 🤘";
     if (this.tipo === "beso" && this.t < 2) return "¡Uy, parce! Te salió admiradora";
     if (this.tipo === "beso" && this.besado && this.t < 7) return "¡Te ganaste un beso! 💋";
@@ -142,7 +144,14 @@ class Enemigos {
     this.t = 0; this.tiradas = 0; this.seVa = 0; this.distancia = 12;
   }
 
+  // El Águila se transforma una vez y se queda así hasta el final de la partida.
+  pasoAguila(dt, sim) {
+    const meta = this.a.premioAguila, seg = sim.caido ? 0 : sim.tiempoRueda;
+    if (this.aguila > 0) this.aguila += dt; else if (seg >= meta) { this.aguila = .001; this.nervio = 0; } else this.nervio = Math.max(0, (seg - meta + 5) / 5);
+  }
+
   paso(dt, sim) {
+    if (this.esAguila) this.pasoAguila(dt, sim);
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }
     if (!this.noche && !sim.caido && sim.tiempoRueda >= this.a.premioNoche) { this.noche = true; this.letrero = 3; }
     this.letrero -= dt; this.libera = Math.max(0, this.libera - dt);
@@ -154,7 +163,7 @@ class Enemigos {
       if (!this.vinoElla && !sim.caido && sim.tiempoRueda >= this.a.premioBeso) { this.vinoElla = true; this.tipo = "beso"; this.t = 0; return; }
       if (!this.fan && !sim.caido && sim.tiempoRueda >= this.a.premioFan) { this.fan = { x: sim.chasis.getPosition().x + 18, sube: 0 }; return; }
       if (this.domi || this.fan?.sube === 0) return; // De a un invitado a la vez.
-      if (!this.vinieron && !sim.caido && sim.tiempoRueda >= this.a.premioParceros) { this.vinieron = true; this.tipo = "parceros"; this.t = 0; return; }
+      if (!this.vinieron && !sim.caido && sim.tiempoRueda >= this.a.premioParceros && !(this.aguila > 0 && this.aguila < 6)) { this.vinieron = true; this.tipo = "parceros"; this.t = 0; return; }
       // Solo corre el reloj cuando la moto va andando.
       if (sim.caido || sim.velocidad < 6) return;
       if ((this.falta -= dt) <= 0) this.sale(sim);
@@ -241,9 +250,9 @@ class Enemigos {
   }
   dibujarAdelante(d, sim, x) {
     Monedas.dibujar(d, this, sim, x); Energia.brinca(d, this, sim, x);
-    this.chapuzon(d, sim);
+    this.chapuzon(d, sim); if (this.esAguila) Aguila.plumas(d, this, sim);
     if (this.vieja?.golpe) Viejita.dibujar(d, this, sim);
-    if (this.tipo === "patrulla" && this.seVa && !sim.caido) this.globo(d, x + .3, sim.loma(x) + 2.75, quien.grito || "¡A mamar, pirobos!", 30);
+    if (this.tipo === "patrulla" && this.seVa && !sim.caido) this.globo(d, x + .3, sim.loma(x) + 2.75, (this.aguila > 0 && quien.gritoAguila) || quien.grito || "¡A mamar, pirobos!", 30);
     if (this.tipo === "beso") Premios.admiradora(d, this, sim, x);
     if (this.tipo === "botellas") Gente.donBotella(d, this, sim, x);
     if (this.enAire.length) Gente.botellas(d, this, sim, x);

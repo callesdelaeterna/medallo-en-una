@@ -15,6 +15,7 @@ const VOCES = {
   bebe: "voces/bebe.m4a",               // "Pero mi vida, ¿quién le pegó a mi bebé?": al caerse.
   // El Sr. Bosch ladra en vez de hablar. Perro grande de Craig Smith (freesound.org/s/479629), dominio público.
   ladrido: "voces/ladrido.wav",         // Dos ladridos.
+  aguila: "voces/aguila.wav",           // El chillido de El Águila. Gavilán de 1888software (freesound.org/s/575524), dominio público.
   ladridos: "voces/ladridos.wav"        // Cuatro seguidos: al volarse.
 };
 const VOCES_DOMI = ["mamahuevo", "quitate"]; // Una cada vez que pasa. En el mismo orden que GRITOS_DOMI, en enemigos.js.
@@ -39,7 +40,9 @@ const Voces = {
   // Se llama en cada imagen, antes de que Sonido anote cómo estaba todo. v: cómo estaba en la imagen anterior.
   cuadro(s, sim, e) {
     // Si el piloto tiene su propia voz (voz, en personajes.js), se cambia ahí.
-    const di = (id, tarde) => this.decir(s, quien.voz?.[id] || id, tarde);
+    const di = (id, tarde) => this.decir(s, (e.aguila > 0 ? quien.vozAguila : quien.voz)?.[id] || id, tarde);
+    if (e.aguila > 0 && s.v.aguila === 0) { s.hastaVoz = 0; this.decir(s, "aguila", .05); } // El chillido no espera a nadie.
+    s.v.aguila = e.aguila;
     const { v } = s, seg = sim.tiempoRueda, monta = e.fan?.sube || 0, libre = !e.tipo && !e.domi && !e.vieja && !(e.fan && monta < 8);
     if (!v.energia && seg >= 10 && seg < 10.5) { v.energia = true; if (libre) di("energia"); }
     if (e.seVa && !v.seVa && !sim.caido) di(e.ladron ? "eyamamar" : "amamar", .1);
