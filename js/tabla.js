@@ -37,7 +37,9 @@ const APODO = /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.\-]{3,14}$/, limpio = t
 let avisoCuenta = "", confirmaBorrar = 0;
 globalThis.verCuenta = () => {
   const c = Nube.cuenta, apodo = leer("apodo", ""), red = APARATO.startsWith("red"), vencida = Nube.estado === "vencida";
-  $("btnCuenta").textContent = c && apodo ? apodo : "Mi cuenta"; $("btnCuenta").classList.toggle("alcanza", !!c && (!apodo || vencida));
+  const boton = $("btnCuenta"), texto = document.createElement("span"), debajo = !c ? AJUSTES.regaloCuenta > 0 && !leer("regaloCuenta", false) && conMoneda("+" + AJUSTES.regaloCuenta) : vencida ? "Volvé a entrar" : !apodo && "Poné tu apodo";
+  texto.textContent = c && apodo ? apodo : "Mi cuenta"; if (debajo) { const s = document.createElement("small"); s.innerHTML = debajo; texto.append(s); } // El apodo, siempre como texto.
+  boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.8-4.2 4-6 8-6s7.200 1.800 8 6"/></svg>'; boton.append(texto); boton.classList.toggle("llama", !c || !apodo || vencida);
   $("cuentaTexto").textContent = !c ? (red ? "Google no deja entrar desde aquí. Tocá los tres puntitos y abrí el juego en Safari o Chrome." : `Se guardan tus puntos, monedas y motos, aunque cambiés de celular.${AJUSTES.regaloCuenta ? ` ¡Y te regalamos ${AJUSTES.regaloCuenta} monedas!` : ""}`)
     : vencida ? "Google pide que volvás a entrar." : !apodo ? "Ponete un apodo. Los demás solo ven tu apodo y tu puntaje." : "Los demás solo ven tu apodo y tu puntaje.";
   $("btnEntrar").hidden = (c && !vencida) || (!c && red); $("cuentaApodo").hidden = !c || vencida; $("cuentaMas").hidden = !c;
