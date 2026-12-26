@@ -5,7 +5,7 @@ const CAJA = "medallo-1";
 const ARCHIVOS = ["./", "index.html", "estilos.css", "manifest.webmanifest",
   "lib/planck.min.js", "lib/lexend.woff2",
   "js/ajustes.js", "js/fisica.js", "js/noche.js", "js/barrio.js", "js/sancocho.js", "js/escenario.js", "js/pinturas.js", "js/lujos.js", "js/placa.js", "js/pintas.js", "js/equipo.js", "js/misiones.js", "js/motos.js", "js/motos2.js", "js/personajes.js", "js/dibujo.js", "js/premios.js", "js/gente.js", "js/parceros.js", "js/viejita.js", "js/monedas.js", "js/energia.js", "js/enemigos.js", "js/musica.js", "js/voces.js", "js/sonido.js", "js/mejoras.js", "js/juego.js", "js/guardar.js", "js/taller.js", "js/pintar.js", "js/tunear.js", "js/instalar.js",
-  "arte/gaviria.png", "arte/reptil.png", "arte/paulina.png", "arte/calles.png", "arte/mateo.png", "arte/santi.png", "arte/lina.png",
+  "arte/gaviria.png", "arte/reptil.png", "arte/paulina.png", "arte/calles.png", "arte/mateo.png", "arte/santi.png", "arte/lina.png", "arte/bosch.png",
   "voces/energia.m4a", "voces/amamar.m4a", "voces/eyamamar.m4a", "voces/oye.m4a", "voces/metalla.m4a", "voces/quegonorrea.m4a", "voces/bebe.m4a", "voces/mamahuevo.m4a", "voces/quitate.m4a",
   "marca/logo.png", "marca/torre-180.png", "marca/torre-192.png", "marca/torre-512.png"];
 

@@ -69,7 +69,7 @@ const PINTAS = {
 
   marrano: {
     nombre: "Marrano", precio: 1500, icono: "🐷", muestra: "#f7bcc7",
-    ropa: { torso: "#f4a3b3", brillo: "#dd8497", brazo: "#f4a3b3", antebrazo: "#f4a3b3", guante: "#6b4850", puno: "#dd8497", franjas: [], busto: "#f4a3b3", numero: null, suelta: null, pecho: "#fcd3db", capota: null, cinturon: null,
+    ropa: { torso: "#f4a3b3", brillo: "#dd8497", brazo: "#f4a3b3", antebrazo: "#f4a3b3", guante: "#6b4850", puno: "#dd8497", franjas: [], busto: "#f4a3b3", numero: null, suelta: null, pecho: "#fcd3db", capota: null, cinturon: null, cola: null, pata: false,
       muslo: "#f4a3b3", pierna: "#f4a3b3", rodilla: null, bolsillo: null, bota: true, rayasPierna: ["#dd8497"], tenis: "#6b4850", suela: "#4b3037", cordones: "#6b4850" },
     gorro(d, viento, t) {
       const c = d.c, o = Math.sin(t * 13) * (4 + 14 * viento);

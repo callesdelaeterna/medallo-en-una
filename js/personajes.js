@@ -130,4 +130,37 @@ const PERSONAJES = [
       d.c.fillStyle = "rgba(235,100,95,.32)"; d.c.beginPath(); d.c.ellipse(286, 218, 17, 11, 0, 0, 7); d.c.fill();
     },
   },
+  {
+    // En honor al perro del hermano de la persona: sabueso negro con manchas blancas.
+    id: "bosch", nombre: "Sr. Bosch", rol: "El sabueso", fondo: "#9cc634", letra: "#1b1e23",
+    torso: "#8a5a32", brillo: "#a9713f", brazo: "#1b1e23", antebrazo: "#1b1e23", guante: "#ffffff", puno: "#ffffff", pecho: "#ffffff", cinturon: "#6f4524",
+    muslo: "#3f5876", pierna: "#3f5876", tenis: "#ffffff", suela: "#cfd3d6", cordones: "#aab3b8", pata: true,
+    // La cola: negra con la punta blanca. La bate siempre, y más rápido con velocidad.
+    cola(d, { k, entre }) {
+      const o = Math.sin(d.tiempo * (9 + 9 * d.viento)) * .07, a = k(1.02, -.1), b = [a[0] - .26, a[1] + .02], f = [a[0] - .36, a[1] + .32 + o], m = entre(b, f, .5);
+      d.linea([a, entre(a, b, .6), [m[0] + .03, m[1] - .06], m], "#1b1e23", .075); d.linea([m, f], "#ffffff", .06);
+    },
+    cabeza(d, viento, t) {
+      const o = Math.sin(t * 13) * (4 + 16 * viento), v = viento;
+      // Una oreja: colgada cuando está quieto, volando hacia atrás con la velocidad.
+      const oreja = (x, y, color, raya) => {
+        const px = x - 34 - 150 * v, py = y + 214 - 150 * v + o;
+        d.curva(`M${x + 34} ${y - 26} Q${x - 46 - 20 * v} ${y - 34} ${x - 62 - 60 * v} ${y + 90 - 50 * v + o * .5} Q${px - 46} ${py - 24} ${px - 4} ${py + 8} Q${px + 46} ${py + 18} ${x + 26 - 40 * v} ${y + 118 - 40 * v + o * .5} Q${x + 44} ${y + 50} ${x + 34} ${y - 26} Z`, color);
+        if (raya) d.trazoLinea(`M${x - 16} ${y + 16} Q${x - 38 - 50 * v} ${y + 84 - 44 * v + o * .5} ${px + 2} ${py - 26}`, raya, 9);
+      };
+      oreja(214, 112, "#0f1114");
+      d.curva("M172 270 L312 280 L346 336 L275 396 L206 336 Z", "#1b1e23"); d.curva("M286 276 L330 288 L346 336 L300 374 Z", "#ffffff");                  // Cuello
+      d.curva("M250 252 L384 246 Q376 306 310 314 Q262 312 250 252 Z", "#5a2420"); d.curva("M232 262 Q290 288 366 272 Q352 318 300 322 Q246 320 232 262 Z", "#dfe3e5"); // Boca y quijada
+      d.curva(`M314 270 L368 262 Q${366 - 26 * v} ${316 - 6 * v + o * .4} ${352 - 62 * v} ${350 - 22 * v + o} Q${326 - 66 * v} ${368 - 22 * v + o} ${312 - 50 * v} ${340 - 14 * v + o} Q${312 - 14 * v} 306 314 270 Z`, "#f08a9b"); d.trazoLinea(`M342 272 Q${340 - 20 * v} ${306 + o * .3} ${332 - 56 * v} ${340 - 20 * v + o}`, "#d3677b", 6); // La lengua
+      d.curva("M140 190 Q132 66 236 58 Q302 58 318 136 Q340 160 392 168 Q420 176 416 214 Q408 262 340 266 Q286 284 226 300 Q148 290 140 190 Z", "#1b1e23");
+      d.curva("M262 62 Q306 76 318 136 Q340 160 392 168 Q420 176 416 214 Q408 262 340 266 Q284 280 254 262 Q236 226 290 196 Q300 150 262 62 Z", "#ffffff");       // La mancha blanca
+      d.trazoLinea("M400 238 Q376 262 330 264 Q290 268 268 250", "#1b1e23", 8);
+      d.curva("M374 166 Q382 148 408 154 Q434 162 428 186 Q420 208 400 206 Q378 198 374 166 Z", "#1b1e23"); d.trazoLinea("M390 164 Q402 158 412 164", "#6b757c", 7); // Nariz
+      for (const [x, y] of [[340, 226], [358, 236], [356, 214]]) d.circulo(x, y, 5, "#b9c1c5");
+      d.circulo(272, 150, 20, "#fff"); d.circulo(278, 150, 14, "#7a451c"); d.circulo(280, 150, 8, "#1b1e23"); d.circulo(283, 145, 4, "#fff"); d.curva("M246 146 Q252 122 276 124 Q294 128 298 142 Q270 132 246 146 Z", "#3a434b"); // Ojo
+      d.curva("M190 314 Q262 372 348 312 L356 344 Q312 380 276 400 Q222 380 184 344 Z", "#0093B5"); d.curva(`M196 330 L${140 - 50 * v} ${352 - 20 * v + o} L${166 - 40 * v} ${378 - 20 * v + o * .6} Z`, "#007a96"); // Pañoleta
+      for (const [x, y] of [[222, 350], [262, 366], [306, 354]]) d.circulo(x, y, 6, "#fff");
+      oreja(186, 116, "#2b3036", "#434c54");
+    },
+  },
 ];

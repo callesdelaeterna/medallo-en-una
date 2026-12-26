@@ -311,12 +311,14 @@ class Dibujo {
     if (p.bolsillo) { const [x, y] = entre(cadera, rodilla, .62); c.save(); c.translate(x, y); c.rotate(Math.atan2(rodilla[1] - cadera[1], rodilla[0] - cadera[0])); c.fillStyle = p.bolsillo; c.fillRect(-.09, -.075, .19, .13); c.fillStyle = COLOR.negro; c.fillRect(-.075, -.085, .022, .15); c.restore(); }
     c.save(); c.translate(pie[0], pie[1]); c.rotate(giroPie);
     this.curva("M-.12 .16 L.09 .17 Q.17 .1 .26 .07 Q.3 .03 .28 -.03 L-.12 -.03 Z", p.tenis); this.curva("M-.12 -.01 L.29 -.01 L.28 -.045 L-.12 -.045 Z", p.suela);
-    if (!p.bota) { this.linea([[.05, .1], [.1, .075]], p.cordones, .018); this.linea([[.1, .125], [.15, .095]], p.cordones, .018); }
+    if (p.pata) { this.curva("M-.12 .16 L.09 .17 L.12 .14 Q0 .11 -.12 .13 Z", p.brazo); for (const x of [.17, .23]) this.linea([[x, -.02], [x - .01, .035]], p.cordones, .016); } // Los dedos del Sr. Bosch
+    else if (!p.bota) { this.linea([[.05, .1], [.1, .075]], p.cordones, .018); this.linea([[.1, .125], [.15, .095]], p.cordones, .018); }
     c.restore();
     const foto = p.bolso && this.foto; // Mientras toma la foto, el otro brazo sigue en el manubrio.
     if (foto) { const q = [hombro[0] + .05, hombro[1] - .03], m = [mano[0] + .02, mano[1]]; this.linea([q, this.doblez(q, m, .38, .3, -1), m], "#0f1114", .13); this.circulo(m[0], m[1], .08, "#b8815a"); }
     // Ropa de arriba. k: un punto del torso (f: de hombro a cadera; lado: positivo hacia el pecho)
     const tx = cadera[0] - hombro[0], ty = cadera[1] - hombro[1], l = Math.hypot(tx, ty), k = (f, lado) => [hombro[0] + tx * f - ty / l * lado, hombro[1] + ty * f + tx / l * lado];
+    p.cola?.(this, { k, entre }); // La del Sr. Bosch
     if (p.suelta) { // El borde de la camiseta o la chaqueta vuela con el viento.
       const v = this.viento, o = Math.sin(this.tiempo * 17) * .035 * v;
       this.figura([k(.45, -.15), k(.85, -.2 - .1 * v + o), k(1.12, -.2 - .16 * v - o), k(1.12, .02)], p.suelta);
