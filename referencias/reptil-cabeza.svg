@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="1528" viewBox="0 0 644 1528">
+<!-- La cabeza de persona de Reptil. Va encima del cuerpo de arte/reptil.png. -->
+<path d="M232 384 L412 384 L410 440 Q322 470 234 440 Z" fill="#e6ecc6"/>
+<path d="M246 380 L398 380 L394 412 Q322 452 250 412 Z" fill="#1b1e23"/>
+<path d="M268 340 H376 V392 Q322 424 268 392 Z" fill="#a8714a"/>
+<ellipse cx="212" cy="244" rx="19" ry="32" fill="#b87d55"/><ellipse cx="432" cy="244" rx="19" ry="32" fill="#b87d55"/>
+<path d="M218 150 Q322 90 426 150 V270 Q422 372 322 386 Q222 372 218 270 Z" fill="#c98d63"/><path d="M390 150 H426 V270 Q424 340 372 372 Q404 260 390 150 Z" fill="#b87d55"/>
+<path d="M216 232 L230 258 Q240 300 280 290 Q322 272 364 290 Q404 300 414 258 L428 232 V290 Q432 356 396 392 Q360 424 322 424 Q284 424 248 392 Q212 356 216 290 Z" fill="#1c120e"/>
+<path d="M288 308 Q322 320 358 306 Q350 336 322 336 Q296 336 288 308 Z" fill="#8c4a3a"/><path d="M250 330 Q262 372 296 392 M394 330 Q382 372 348 392 M322 362 V398" fill="none" stroke="#3d2a20" stroke-width="7" stroke-linecap="round"/>
+<path d="M328 226 L316 272 Q328 282 342 274" fill="none" stroke="#a06a46" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="274" cy="226" r="18" fill="#fff"/><circle cx="370" cy="226" r="18" fill="#fff"/><circle cx="277" cy="227" r="11" fill="#2a1712"/><circle cx="367" cy="227" r="11" fill="#2a1712"/><circle cx="281" cy="222" r="3.5" fill="#fff"/><circle cx="371" cy="222" r="3.5" fill="#fff"/>
+<path d="M238 200 Q270 178 306 198 M406 200 Q374 178 338 198" fill="none" stroke="#1c120e" stroke-width="22" stroke-linecap="round"/>
+<path d="M206 214 Q188 56 322 48 Q456 56 438 214 L426 236 L420 166 Q392 134 368 144 Q322 124 276 144 Q248 138 224 166 L218 236 Z" fill="#1c120e"/><path d="M232 122 Q250 84 304 74 M258 124 Q280 102 322 96" fill="none" stroke="#3d2a20" stroke-width="8" stroke-linecap="round"/>
+</svg>

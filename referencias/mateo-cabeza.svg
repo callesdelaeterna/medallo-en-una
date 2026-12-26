@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="322" height="764" viewBox="0 0 966 2292">
+<!-- La cabeza de Mateo: sin barba y pelo partido a la mitad, hasta los ojos. Va encima de arte/mateo.png. -->
+<path d="M335 200 H640 V400 Q632 500 566 552 Q490 592 416 552 Q346 494 336 400 Z" fill="#d39a70"/>
+<path d="M612 200 H640 V400 Q632 500 566 552 Q536 568 500 572 Q632 470 612 200 Z" fill="#ba8460"/>
+<path d="M494 364 L476 428 Q492 440 512 431" fill="none" stroke="#b57a52" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M446 486 Q498 512 546 476" fill="none" stroke="#7c3c2c" stroke-width="11" stroke-linecap="round"/>
+<ellipse cx="427" cy="348" rx="32" ry="24" fill="#fff"/><ellipse cx="551" cy="348" rx="32" ry="24" fill="#fff"/><circle cx="433" cy="348" r="18" fill="#3b2015"/><circle cx="557" cy="348" r="18" fill="#3b2015"/><circle cx="439" cy="341" r="5" fill="#fff"/><circle cx="563" cy="341" r="5" fill="#fff"/>
+<path d="M392 336 Q426 312 462 336 M516 336 Q552 312 588 336" fill="none" stroke="#1b0f0a" stroke-width="8" stroke-linecap="round"/>
+<path d="M400 298 Q432 280 464 296 M514 296 Q546 280 578 298" fill="none" stroke="#26150d" stroke-width="14" stroke-linecap="round"/>
+<path d="M490 62 Q400 22 344 92 Q312 140 314 250 Q312 330 330 384 Q344 376 352 350 Q372 356 392 334 Q412 330 420 306 Q474 240 490 128 Q506 240 560 306 Q568 330 588 334 Q608 356 628 350 Q636 376 650 384 Q668 330 666 250 Q668 140 636 92 Q580 22 490 62 Z" fill="#26150d"/>
+<path d="M490 66 V126 M462 78 Q392 130 366 306 M426 78 Q350 130 342 270 M476 130 Q452 216 404 288 M518 78 Q588 130 614 306 M554 78 Q630 130 638 270 M504 130 Q528 216 576 288" fill="none" stroke="#4a2c1c" stroke-width="8" stroke-linecap="round"/>
+</svg>

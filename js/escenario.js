@@ -12,6 +12,7 @@ class Escenario {
   constructor() {
     this.noche = 0; this.desdeNoche = 0; // noche: 0 = de día, 1 = Medallo Neón. desdeNoche: segundos desde que anocheció.
     this.logo = new Image(); this.logo.onload = () => this.rehacer(); this.logo.src = "marca/logo.png";
+    Vending.cargar(() => this.rehacer());
     document.fonts?.load("800 26px Lexend").then(() => this.rehacer());
   }
 
@@ -281,5 +282,6 @@ class Escenario {
     // Árboles en los espacios libres
     for (const [x, r] of [[1216, 34], [2424, 38], [2968, 30]]) { c.fillStyle = "#5a4032"; c.fillRect(x - 5, H - 60, 10, 60); c.fillStyle = "#3f7f38"; c.beginPath(); c.arc(x, H - 84, r, 0, 7); c.fill(); }
     if (noche) Noche.tiendas(c, locales, H, mural);
+    Vending.maquina(c, 1587, H, true, noche); // La del café, al lado del mural
   }
 }

@@ -3,9 +3,9 @@
    Usa las mismas ayudas de barrio.js (linea, caja, curva, humo...) y las mismas medidas. */
 
 const Sancocho = Object.assign(Object.create(Barrio), {
-  ancho: 1240, alto: 480,
-  cortes: [0, 316, 850, 1240],
-  locales: [[20, 280], [360, 440], [880, 330]],
+  ancho: 1510, alto: 480,
+  cortes: [0, 316, 850, 1236, 1510],
+  locales: [[20, 280], [360, 440], [880, 330], [1252, 236]],
 
   /* ---------- Lo quieto: se dibuja una sola vez, de día y de noche ---------- */
   tira(c, noche) {
@@ -36,11 +36,11 @@ const Sancocho = Object.assign(Object.create(Barrio), {
     puerta(906, "#c4714a"); ventana(1020, -120, 84, 58); ventana(1126, -120, 66, 58);
     guirnaldas(false);
 
-    if (!noche) return;
+    if (!noche) return Vending.local(c, 1252, 0, false); // OncExpress (vending.js)
     c.save(); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(12,12,44,.74)"; c.fillRect(0, -B.alto, B.ancho, B.alto); c.restore();
     c.save(); c.shadowColor = "#ffb347"; c.shadowBlur = 18; ventanas.forEach(([x, y, w, h], i) => { if (i % 4 !== 2) r(x, y, w, h, BOMBILLOS[i % 5]); }); c.restore();
     const cartel = Noche.caja(486, -216, 226, 44, 6); c.fillStyle = "#14122e"; c.fill(cartel); Noche.tubo(c, cartel, NEON.naranja, 3); c.save(); c.shadowColor = NEON.naranja; c.shadowBlur = 16; B.texto(c, "¡Hay sancocho!", 599, -193, 27, "#fff", 206); c.restore();
-    guirnaldas(true);
+    guirnaldas(true); Vending.local(c, 1252, 0, true);
   },
 
   /* ---------- La gente: se mueve, así que va en cada cuadro ---------- */

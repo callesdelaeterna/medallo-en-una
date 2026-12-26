@@ -40,9 +40,9 @@ const Voces = {
   // Se llama en cada imagen, antes de que Sonido anote cómo estaba todo. v: cómo estaba en la imagen anterior.
   cuadro(s, sim, e) {
     // Si el piloto tiene su propia voz (voz, en personajes.js), se cambia ahí.
-    const di = (id, tarde) => this.decir(s, (e.aguila > 0 ? quien.vozAguila : quien.voz)?.[id] || id, tarde);
-    if (e.aguila > 0 && s.v.aguila === 0) { s.hastaVoz = 0; this.decir(s, "aguila", .05); } // El chillido no espera a nadie.
-    s.v.aguila = e.aguila;
+    const di = (id, tarde) => this.decir(s, (e.cambio > 0 && quien.vozPoder || quien.voz)?.[id] || id, tarde);
+    if (e.cambio > 0 && s.v.vozCambio === 0 && e.poder?.chilla) { s.hastaVoz = 0; this.decir(s, e.poder.chilla, .05); } // El chillido no espera a nadie.
+    s.v.vozCambio = e.cambio;
     const { v } = s, seg = sim.tiempoRueda, monta = e.fan?.sube || 0, libre = !e.tipo && !e.domi && !e.vieja && !(e.fan && monta < 8);
     if (!v.energia && seg >= 10 && seg < 10.5) { v.energia = true; if (libre) di("energia"); }
     if (e.seVa && !v.seVa && !sim.caido) di(e.ladron ? "eyamamar" : "amamar", .1);

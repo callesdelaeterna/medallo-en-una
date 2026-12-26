@@ -76,6 +76,9 @@ class Simulacion {
     this.levantando = false;       // true desde el clutchazo hasta que la rueda vuelve al piso.
     this.pisabaGas = false; this.desdeSoltarGas = 9; this.desdeGolpe = 9; this.desdeCaer = 9;
     this.caido = false;
+    this.garras = false;     // true = no patina (lo pone enemigos.js).
+    this.pulso = 1;          // Más de 1 = se equilibra más fácil (lo pone enemigos.js).
+    this.colaQuieta = 0;     // Segundos con la cola apoyada en la calle y la moto casi quieta.
     this.tiempoRueda = 0;    // Segundos del wheelie actual.
     this.traseraEnPiso = true; this.delanteraEnPiso = true; this.delanteraAire = 0;
     this.aplicarAjustes();
@@ -116,7 +119,8 @@ class Simulacion {
   pisarCharcos() {
     const x = this.trasera.getPosition().x, { a } = this;
     for (const q of this.charcos) if (!q.pisado && this.traseraEnPiso && !this.caido && Math.abs(x - q.x) < q.medio) {
-      q.pisado = true; this.resbalo = a.resbalonDura; this.lado = -this.lado; this.ponerAgarre(a.agarreCharco);
+      q.pisado = true; if (this.garras) continue; // Reptil transformado: se agarra con las garras.
+      this.resbalo = a.resbalonDura; this.lado = -this.lado; this.ponerAgarre(a.agarreCharco);
     }
     if (this.resbalo <= 0) return;
     this.resbalo -= PASO;
@@ -158,7 +162,7 @@ class Simulacion {
   // 0 = sin ayuda, 1 = justo en el equilibrio.
   get cercania() {
     if (this.caido || this.delanteraEnPiso || !this.traseraEnPiso) return 0;
-    return Math.max(0, 1 - Math.abs(this.angulo - this.m.equilibrio) / this.m.zonaAyuda);
+    return Math.max(0, 1 - Math.abs(this.angulo - this.m.equilibrio) / (this.m.zonaAyuda * this.pulso));
   }
 
   // En el stoppie la llanta delantera da brinquitos de milésimas al dosificar el freno.
@@ -209,7 +213,7 @@ class Simulacion {
     const seVaAtras = !this.delanteraEnPiso && this.chasis.getAngularVelocity() > 0;
     const corte = seVaAtras ? m.frenoCorte * this.freno * Math.min(1, pasado * 3) : 0;
     const ayudaStoppie = this.frenarAdelante(pideFreno && !this.caido);
-    this.chasis.setAngularDamping(Math.max(a.ayudaFreno * c, corte, ayudaStoppie));
+    this.chasis.setAngularDamping(Math.max(a.ayudaFreno * this.pulso * c, corte, ayudaStoppie));
     // En dos llantas el gas acelera sin levantar. Con el clutchazo sale toda la fuerza.
     // En una subida la moto se quiere levantar sola: sin clutchazo el gas afloja para que no pase.
     const seLevanta = Math.min(1, Math.max(0, 1 - (this.inclinacion - 2) / 3)) * (1 - .05 * Math.max(0, this.pendiente));
@@ -220,6 +224,10 @@ class Simulacion {
 
     this.mundo.step(PASO, 10, 8);
     this.revisarContactos();
+    // Pasada de 90 grados la moto se podía quedar parada en la cola, quieta y sumando segundos: eso es caerse.
+    const parada = this.colaEnPiso && this.inclinacion > 90 && Math.abs(this.velocidad) < a.colaVelocidad;
+    this.colaQuieta = parada ? this.colaQuieta + PASO : 0;
+    if (this.colaQuieta > a.colaTiempo) this.caido = true;
     this.delanteraAire = this.delanteraEnPiso ? 0 : this.delanteraAire + PASO;
     // Si la llanta apenas flota en una loma, sin levantar la moto de verdad, no cuenta.
     const enUna = this.traseraEnPiso && !this.delanteraEnPiso && (this.levantando || this.inclinacion > 5);
@@ -280,7 +288,7 @@ class Simulacion {
   }
 
   revisarContactos() {
-    this.traseraEnPiso = this.delanteraEnPiso = false;
+    this.traseraEnPiso = this.delanteraEnPiso = this.colaEnPiso = false;
     for (let c = this.mundo.getContactList(); c; c = c.getNext()) {
       if (!c.isTouching()) continue;
       const fa = c.getFixtureA(), fb = c.getFixtureB();
@@ -289,6 +297,7 @@ class Simulacion {
       if (otra.getBody() === this.trasera) this.traseraEnPiso = true;
       else if (otra.getBody() === this.delantera) this.delanteraEnPiso = true;
       else if (this.zonasPiloto.includes(otra)) this.caido = true;
+      else this.colaEnPiso = true;
     }
   }
 }

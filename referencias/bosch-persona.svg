@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="1528" viewBox="0 0 644 1528">
+<ellipse cx="322" cy="1482" rx="286" ry="26" fill="#000" opacity=".26"/>
+<!-- El Sr. Bosch de persona: el hermano de Calles. Mismo cuerpo de bosch.svg (el perro). -->
+<g id="p"><path d="M174 850 H322 L310 1376 H190 Z" fill="#3f5876"/><path d="M276 900 L322 878 L310 1376 H284 Z" fill="#344b64"/><path d="M190 1332 H311 L310 1384 H190 Z" fill="#5b7898"/><path d="M218 1104 Q254 1120 290 1108" fill="none" stroke="#2c4056" stroke-width="8" stroke-linecap="round"/></g>
+<path d="M322 850 H470 L454 1376 H334 Z" fill="#3f5876"/><path d="M322 860 H352 L350 1376 H334 Z" fill="#344b64"/><path d="M333 1332 H455 L454 1384 H334 Z" fill="#5b7898"/><path d="M354 1108 Q390 1120 426 1104" fill="none" stroke="#2c4056" stroke-width="8" stroke-linecap="round"/>
+<path d="M200 1384 H306 Q318 1430 316 1484 H160 Q150 1430 200 1400 Z M338 1384 H444 L444 1400 Q494 1430 484 1484 H328 Q326 1430 338 1384 Z" fill="#fff"/><path d="M158 1464 H316 V1488 H158 Z M328 1464 H486 V1488 H328 Z" fill="#cfd3d6"/><path d="M212 1412 L262 1420 M206 1434 L262 1442 M432 1412 L382 1420 M438 1434 L382 1442" stroke="#0093B5" stroke-width="9" stroke-linecap="round"/>
+<g id="b"><path d="M196 400 Q112 412 88 520 L64 640 L176 660 L196 560 Z" fill="#fff"/><path d="M64 618 L60 646 L176 666 L180 638 Z" fill="#d8dadb"/><path d="M66 646 Q54 700 78 806 L158 806 L172 664 Z" fill="#d8a47c"/><path d="M76 784 H164 L172 868 Q172 936 122 938 Q76 934 78 862 Z" fill="#1b1e23"/><path d="M74 780 H166 V806 H74 Z" fill="#0093B5"/></g>
+<use href="#b" transform="translate(644 0) scale(-1 1)"/>
+<path d="M236 386 H408 L430 860 H214 Z" fill="#fff"/>
+<path d="M254 380 Q190 390 160 428 L156 862 H266 L240 520 Z" fill="#8a5a32"/><path d="M390 380 Q454 390 484 428 L488 862 H378 L404 520 Z" fill="#8a5a32"/><path d="M448 402 L484 428 L488 862 H448 Z" fill="#6f4524"/>
+<path d="M254 380 L214 420 L246 560 Z M390 380 L430 420 L398 560 Z" fill="#a9713f"/><path d="M160 846 H265 M379 846 H487" stroke="#6f4524" stroke-width="10"/><path d="M178 690 H240 M404 690 H466" stroke="#5b3a1f" stroke-width="10" stroke-linecap="round"/><path d="M160 846" />
+<circle cx="250" cy="620" r="8" fill="#e8c05a"/><circle cx="256" cy="770" r="8" fill="#e8c05a"/>
+<path d="M262 340 H382 V400 Q322 432 262 400 Z" fill="#b8815a"/>
+<path d="M224 372 Q322 430 420 372 L428 414 Q392 446 350 456 L322 520 L294 456 Q252 446 216 414 Z" fill="#0093B5"/><path d="M294 456 Q322 462 350 456 L322 520 Z" fill="#007a96"/><g fill="#fff"><circle cx="258" cy="420" r="6"/><circle cx="300" cy="434" r="6"/><circle cx="344" cy="434" r="6"/><circle cx="386" cy="420" r="6"/></g>
+<!-- cabeza: un poco cachetón, sin barba y pelo corto -->
+<ellipse cx="204" cy="222" rx="20" ry="33" fill="#c48f68"/><ellipse cx="440" cy="222" rx="20" ry="33" fill="#c48f68"/>
+<path d="M214 140 Q322 82 430 140 V232 Q450 300 412 346 Q376 382 322 384 Q268 382 232 346 Q194 300 214 232 Z" fill="#d8a47c"/><path d="M398 140 H430 V232 Q450 300 412 346 Q390 368 360 378 Q420 300 398 140 Z" fill="#cb946b"/>
+<path d="M272 356 Q322 376 372 356" fill="none" stroke="#b8815a" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="248" cy="272" rx="24" ry="17" fill="#e16e55" opacity=".28"/><ellipse cx="396" cy="272" rx="24" ry="17" fill="#e16e55" opacity=".28"/>
+<path d="M328 200 L314 250 Q326 262 342 252" fill="none" stroke="#b8815a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M276 288 Q322 306 368 288 Q360 334 322 336 Q284 334 276 288 Z" fill="#5a2420"/><path d="M280 291 Q322 306 364 291 L361 304 Q322 318 284 304 Z" fill="#fff"/>
+<circle cx="264" cy="190" r="18" fill="#fff"/><circle cx="380" cy="190" r="18" fill="#fff"/><circle cx="267" cy="191" r="11" fill="#3a2114"/><circle cx="377" cy="191" r="11" fill="#3a2114"/><circle cx="271" cy="186" r="4" fill="#fff"/><circle cx="381" cy="186" r="4" fill="#fff"/>
+<path d="M236 160 Q264 144 292 158 M408 160 Q380 144 352 158" fill="none" stroke="#2b1a11" stroke-width="14" stroke-linecap="round"/>
+<path d="M206 196 Q184 50 322 42 Q460 50 438 196 L426 200 Q424 160 408 134 Q322 104 236 134 Q220 160 218 200 Z" fill="#2b1a11"/><path d="M234 104 Q258 76 306 68 M262 104 Q288 88 326 86" fill="none" stroke="#4b3122" stroke-width="8" stroke-linecap="round"/>
+</svg>

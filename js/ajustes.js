@@ -25,6 +25,8 @@ const AJUSTES = {
   // --- MONEDAS ---
   monedas: 14,            // Cuántas salen en cada grupo. 0 = no salen. En una rueda valen doble.
 
+  regaloCuenta: 200,      // Monedas de regalo al crear la cuenta, una sola vez. 0 = sin regalo.
+
   // --- ENERGIZANTES Y TURBO ---
   energiaMin: 20,         // Segundos entre un vendedor y otro: lo mínimo...
   energiaMax: 26,         // ...y lo máximo (más los 2 o 3 que se demora en llegar al semáforo). 0 = no salen.
@@ -58,10 +60,19 @@ const AJUSTES = {
   premioBeso: 20,         // Segundos seguidos en una rueda para que salga la admiradora de la moto roja.
   premioFan: 30,          // Segundos seguidos en una rueda para que salga la fan que se monta de copiloto.
   premioNoche: 40,        // Segundos seguidos en una rueda para que se prenda Medallo Neón.
-  premioAguila: 50,       // Segundos seguidos en una rueda para que El Águila se transforme.
+  premioPoder: 50,        // Segundos seguidos en una rueda para que el piloto se transforme.
   premioParceros: 50,     // Segundos seguidos en una rueda para que lleguen los dos parceros.
   parcerosDura: 10,       // Segundos que montan al lado del piloto.
   premioMoto: 100,        // Segundos seguidos en una rueda para liberar la moto secreta.
+
+  // --- VENTAJA DE CADA TRANSFORMACIÓN (Reptil no patina y a El Águila no la enlazan: esas no llevan número) ---
+  fotoMonedas: 5,         // Calles: monedas por cada foto que toma en una rueda.
+  djTurbo: 1,             // Mateo: segundos de más que le dura el turbo.
+  divaPuntos: 1.5,        // Ravilo: por cuánto se multiplican los puntos con la rueda bien alta.
+  duraChance: 1.5,        // Paulina: cuánto más se demoran en agarrarla los tombos y El Uñas (1.5 = la mitad más).
+  leyendaPulso: 1.25,     // Gaviria: cuánto más ayuda el equilibrio. 1 = igual que los demás.
+  reyBotella: 0.5,        // Santi: cuánto lo mueven los botellazos (0.5 = la mitad).
+  perroMonedas: 4,        // Sr. Bosch: monedas de más en cada grupo.
 
   // --- FOTOS ---
   fotoCada: 11,           // Segundos, más o menos, entre las fotos que toma Calles mientras maneja. 0 = no toma.
@@ -70,6 +81,10 @@ const AJUSTES = {
   tiempoPedal: 0.12,      // Segundos en pasar de 0 a 100%. Más alto = más suave y más lento.
 
   tiempoAmbos: 0.25,      // Segundos con gas y freno pisados a la vez antes de que el freno corte el gas.
+
+  // --- PARADA EN LA COLA (pasada de 90 grados y casi quieta cuenta como caída) ---
+  colaVelocidad: 1,       // Por debajo de esta velocidad se considera quieta (1 = 3,6 km/h).
+  colaTiempo: 0.3,        // Segundos que se perdonan. Más alto = más chance de salvarla.
 
   // --- SUSPENSIÓN ---
   suspensionDureza: 4,    // Más alto = más dura. Más bajo = más blanda y rebotona.

@@ -14,7 +14,7 @@ function comprarMoto(id, refrescar) {
   porConfirmar = ""; monedero -= precio; compradas[id] = true;
   guardar("compradas", compradas); guardar("monedero", monedero);
   if (sonido.ctx && !sonido.callado) sonido.campanas([523, 659, 784, 1047], .09);
-  refrescar(); return true;
+  refrescar(); invitarCompra(); return true; // tabla.js
 }
 // Lo que dice el botón de una moto que todavía no es de uno.
 const textoCompra = id => porConfirmar === id ? "¿Seguro? Tocá otra vez" : `Comprar ${conMoneda(MOTOS[id].precio)}`;

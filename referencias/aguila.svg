@@ -12,7 +12,7 @@
 <!-- alas del pecho -->
 <g id="ala"><path d="M312 640 Q300 520 170 492 Q176 530 206 546 Q178 548 168 544 Q180 582 220 588 Q196 594 184 590 Q204 626 246 624 Q232 634 222 634 Q262 668 312 640 Z" fill="#e0a92e"/><path d="M300 622 Q276 556 206 520 M296 632 Q262 594 212 574" fill="none" stroke="#a8781a" stroke-width="6" stroke-linecap="round"/></g><use href="#ala" transform="translate(644 0) scale(-1 1)"/>
 <path d="M322 560 L340 610 L322 668 L304 610 Z" fill="#fff3cf"/>
-<text x="322" y="792" font-family="Lexend" font-weight="800" font-size="100" text-anchor="middle" fill="#fff">50</text>
+<text x="322" y="792" font-family="Lexend" font-weight="800" font-size="92" text-anchor="middle" fill="#fff">201</text>
 <path d="M156 838 H488 V864 H156 Z" fill="#e0a92e"/><rect x="292" y="832" width="60" height="38" rx="7" fill="#fff3cf"/>
 <!-- cabeza -->
 <path d="M268 340 H376 V390 Q322 424 268 390 Z" fill="#a8714a"/>

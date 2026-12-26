@@ -1,12 +1,15 @@
-/* EL ÁGUILA: el piloto de carreras. A los "premioAguila" segundos seguidos en una rueda (ajustes.js) la cabeza se le vuelve
-   de águila y le salen alas. Se queda así hasta que se acabe la partida, aunque baje la rueda. Es solo dibujo: no corre más.
-   La cuenta la lleva enemigos.js: "nervio" va de 0 a 1 en los segundos de antes, y "aguila" son los segundos desde que cambió. */
+/* EL ÁGUILA: el piloto de carreras. A los "premioPoder" segundos seguidos en una rueda (ajustes.js) la cabeza se le vuelve
+   de águila y le salen alas. Se queda así hasta que se acabe la partida, aunque baje la rueda. No corre más.
+   Su ventaja: El Uñas no la puede enlazar ("sinLazo").
+   La cuenta la lleva enemigos.js: "nervio" va de 0 a 1 en los segundos de antes, y "cambio" son los segundos desde que cambió. */
 const ORO = "#e0a92e", ORO_OSCURO = "#a8781a", PLUMON = "#ffffff", PLUMON_SOMBRA = "#d3dade";
 
 const Aguila = {
+  aviso: "¡Se despertó El Águila! 🦅", icono: "🦅", sinLazo: true, chilla: "aguila", // chilla: la voz que suena al cambiar.
+  suena(s) { s.soplo(.7, .7, 400, 3200, .8); s.porrazo(.5); for (let i = 0; i < 3; i++) s.soplo(.4, .16, 700, 220, .7, .35 + i * .22); }, // Destello y aletazos
   /* ---------- La cabeza, en las medidas de personajes.js ---------- */
   cabeza(d, viento, t) {
-    const c = d.c, v = viento, o = Math.sin(t * 15) * (3 + 10 * v), pum = Math.min(1, d.aguila / .3), z = 1 + .35 * Math.sin(Math.PI * pum); // Al cambiar da un salto.
+    const c = d.c, v = viento, o = Math.sin(t * 15) * (3 + 10 * v), pum = Math.min(1, d.cambio / .3), z = 1 + .35 * Math.sin(Math.PI * pum); // Al cambiar da un salto.
     c.save(); c.translate(250, 260); c.scale(z, z); c.translate(-250, -260);
     // Las plumas de la nuca: con velocidad vuelan hacia atrás.
     for (const [i, [x, y, l]] of [[226, 330, 62], [196, 300, 74], [176, 262, 82], [164, 218, 84], [160, 172, 78], [172, 128, 66], [198, 94, 50]].entries()) {
@@ -38,8 +41,8 @@ const Aguila = {
     c.restore();
   },
   alas(d, hombro, cadera) {
-    if (!(d.aguila > 0)) return;
-    const f = Math.min(1, d.aguila / .55), abre = f < 1 ? 1 + 2.2 * (f - 1) ** 3 + 1.2 * (f - 1) ** 2 : 1; // Se abren de un golpe y rebotan.
+    if (!(d.cambio > 0)) return;
+    const f = Math.min(1, d.cambio / .55), abre = f < 1 ? 1 + 2.2 * (f - 1) ** 3 + 1.2 * (f - 1) ** 2 : 1; // Se abren de un golpe y rebotan.
     const x = hombro[0] + (cadera[0] - hombro[0]) * .2 - .06, y = hombro[1] + (cadera[1] - hombro[1]) * .2, bate = Math.sin(d.tiempo * 7) * .14 + .08 * d.viento;
     this.ala(d, x + .07, y + .03, abre, bate - .3, true, .92); this.ala(d, x, y, abre, bate, false, 1);
   },
@@ -50,9 +53,9 @@ const Aguila = {
     c.fillStyle = color; c.beginPath(); c.moveTo(-.1, 0); c.quadraticCurveTo(0, .055, .1, 0); c.quadraticCurveTo(0, -.045, -.1, 0); c.fill(); d.linea([[-.13, 0], [.05, 0]], "rgba(90,80,70,.5)", .008); c.restore();
   },
   // Las que va soltando, y el destello con la explosión de plumas al cambiar. e: enemigos.js.
-  plumas(d, e, sim) {
+  adelante(d, e, sim) {
     if (!d.cabezaMundo || sim.caido || e.robada) return;
-    const c = d.c, [hx, hy] = d.cabezaMundo, a = e.aguila, t = d.tiempo, colores = [PLUMON, ORO, "#2b3036", PLUMON], cuantas = a > 0 ? 7 : Math.ceil(e.nervio * 5), anda = Math.min(1, d.viento * 2);
+    const c = d.c, [hx, hy] = d.cabezaMundo, a = e.cambio, t = d.tiempo, colores = [PLUMON, ORO, "#2b3036", PLUMON], cuantas = a > 0 ? 7 : Math.ceil(e.nervio * 5), anda = Math.min(1, d.viento * 2);
     if (a > 0 || e.nervio > 0) for (let i = 0; i < cuantas; i++) { const f = (t * .55 + i * .381) % 1; this.suelta(d, hx - .25 - f * 3.4 * anda, hy - .1 + .3 * Math.sin(i * 2.1 + f * 6) - f * .7, t * 3 + i, .8 + i % 3 * .2, colores[i % 4], (1 - f) * anda); }
     if (!a || a > 1.7) return;
     if (a < .55) {

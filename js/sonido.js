@@ -224,8 +224,8 @@ class Sonido {
     v.foto = e.foto;
     if (banda && v.tipo !== "parceros") this.campanas([392, 523, 659, 784, 1047], .09);
     if (e.libera > 0 && !(v.libera > 0)) { this.campanas([523, 659, 784, 1047, 784, 1047, 1319, 1568], .13); for (let i = 0; i < 4; i++) this.soplo(.3, .4, 1900, 350, .6, .4 + i * .4); } // ¡Fanfarria!
-    if (e.aguila > 0 && !(v.alas > 0) && e.aguila < 1) { this.soplo(.7, .7, 400, 3200, .8); this.porrazo(.5); for (let i = 0; i < 3; i++) this.soplo(.4, .16, 700, 220, .7, .35 + i * .22); } // Destello y aletazos
-    v.alas = e.aguila;
+    if (e.cambio > 0 && !(v.cambio > 0) && e.cambio < 1) e.poder?.suena(this);
+    v.cambio = e.cambio;
     v.libera = e.libera;
     if (ella && v.tipo !== "beso") this.campanas([392, 494, 587, 740], .14);
     if (e.vuelo > 0 && !(v.vuelo > 0)) { this.soplo(.5, .05, 1800, 3200, 2); this.nota(.4, .09, 620, 1500, "sine", .03); } // ¡Mua!

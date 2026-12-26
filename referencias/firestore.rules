@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function esMio(id) { return request.auth != null && request.auth.uid == id; }
+
+    // Lo de cada jugador: solo lo ve y lo cambia su dueño.
+    match /jugadores/{id} {
+      allow get, delete: if esMio(id);
+      allow create, update: if esMio(id)
+        && request.resource.data.keys().hasOnly(['datos', 'rev', 'cuando'])
+        && request.resource.data.datos is string && request.resource.data.datos.size() < 60000
+        && request.resource.data.rev is int
+        && request.resource.data.cuando == request.time;
+    }
+
+    // El Top 100: lo ve todo el mundo, y cada quien solo cambia su fila.
+    function filaBuena(d) {
+      return d.keys().hasOnly(['apodo', 'puntos', 'segundos', 'piloto', 'moto', 'cuando'])
+        && d.keys().hasAll(['apodo', 'puntos', 'segundos', 'piloto', 'moto', 'cuando'])
+        && d.apodo is string && d.apodo.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{3,14}$')
+        && d.puntos is int && d.puntos > 0 && d.puntos <= 200000
+        && d.segundos is number && d.segundos >= 0 && d.segundos <= 3600
+        && d.piloto is string && d.piloto.size() <= 20
+        && d.moto is string && d.moto.size() <= 20
+        && d.cuando == request.time;
+    }
+    match /tabla/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow delete: if esMio(id);
+      allow create: if esMio(id) && filaBuena(request.resource.data);
+      allow update: if esMio(id) && filaBuena(request.resource.data)
+        && request.resource.data.puntos >= resource.data.puntos;
+    }
+  }
+}

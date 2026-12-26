@@ -79,7 +79,7 @@ class Dibujo {
     this.moto(ch, tr, de, sim.m);
     if (neon) Lujos.tubo(this, neon, ch, tr, de, sim.m);
     if (noche) Noche.moto(this, sim, noche, ch, tr, de);
-    this.aguila = enemigos?.aguila || 0; this.nervio = enemigos?.nervio || 0; // El Águila (aguila.js)
+    this.cambio = enemigos?.cambio || 0; this.nervio = enemigos?.nervio || 0; // La transformación (aguila.js, reptil.js)
     this.beso = enemigos?.besado; // La marca de los labios queda en el cachete hasta que se acabe la partida.
     this.copiloto = enemigos?.fan?.sube || 0; this.foto = enemigos?.foto || 0;
     const cs = Math.cos(ch.a), sn = Math.sin(ch.a), gx = sim.m.entreEjes - .05, gy = .3; this.golpeEn = [ch.x + gx * cs - gy * sn, ch.y + gx * sn + gy * cs]; // Donde pegan las botellas: la llanta de adelante.
@@ -291,7 +291,7 @@ class Dibujo {
     const cs = Math.cos(ch.a), sn = Math.sin(ch.a);
     this.cabezaMundo = [ch.x + hombro[0] * cs - hombro[1] * sn + .06, ch.y + hombro[0] * sn + hombro[1] * cs + .24]; // El cachete, para el beso.
     const giro = -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4));
-    this.personaje.alas?.(this, hombro, cadera);
+    this.giroMoto = ch.a; this.personaje.alas?.(this, hombro, cadera);
     const montada = this.copiloto && Gente.copiloto(this, this.copiloto, cadera, hombro, pie, giro);
     this.cuerpo(cadera, hombro, pie, mano, giro, 0);
     if (montada === 1) Gente.abrazo(this, cadera);
@@ -300,7 +300,7 @@ class Dibujo {
 
   // giroCabeza y giroPie: respecto a donde está parado el cuerpo.
   cuerpo(cadera, hombro, pie, mano, giroCabeza, giroPie) {
-    const c = this.c, p = this.personaje, tobillo = [pie[0], pie[1] + .08];
+    const c = this.c, q = this.personaje, p = this.cambio > 0 && q.ya ? { ...q, ...q.ya } : q, tobillo = [pie[0], pie[1] + .08];
     const rodilla = this.doblez(cadera, tobillo, .52, .5, 1), codo = this.doblez(hombro, mano, .38, .3, -1);
     const entre = (u, v, f) => [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f];
     // Una raya que cruza el hueso de u a v, en el punto f.
@@ -387,7 +387,7 @@ class Dibujo {
     sim.sentadoX = Math.max(sim.sentadoX ?? ch.x - .9, ch.x - 1.9);
     const c = this.c; c.save(); c.translate(sim.sentadoX, sim.altura(sim.sentadoX));
     if (this.copiloto) { c.save(); c.translate(-.62, 0); Gente.como(this, FAN, () => this.cuerpo([0, .16], [-.05, .68], [.72, .06], [.26, .34], -.2 + .1 * Math.sin(this.tiempo * 12), .5)); c.restore(); }
-    this.personaje.alas?.(this, [-.06, .7], [0, .16]);
+    this.giroMoto = 0; this.personaje.alas?.(this, [-.06, .7], [0, .16]);
     this.cuerpo([0, .16], [-.06, .7], [.78, .06], [.28, .34], -.25 + .12 * Math.sin(this.tiempo * 14), .5);
     c.restore();
   }

@@ -102,7 +102,8 @@ const Pintas = {
   vestir(p) {
     const x = this.de(p); if (!x) return p;
     const q = { ...p, ...x.ropa, encima: x.encima }; if (!p.busto) q.busto = null;
-    q.cabeza = (d, viento, t) => { p.cabeza.call({ sinGorra: true }, d, viento, t); x.gorro(d, viento, t); };
+    if (p.ya) q.ya = { ...p.ya, ...x.ropa, busto: q.busto }; // Transformado sigue con la pinta puesta.
+    q.cabeza = (d, viento, t) => { p.cabeza.call({ sinGorra: true, perro: p.perro }, d, viento, t); x.gorro(d, viento, t); };
     return q;
   },
   retrato(p) {

@@ -3,8 +3,24 @@
 const $ = id => document.getElementById(id);
 
 // Guardar puede fallar (modo privado). Si falla, el juego sigue igual.
-const guardar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch {} };
+const guardar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch {} globalThis.alGuardar?.(clave); }; // alGuardar: nube.js
 const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch { return defecto; } };
+
+/* ---------- TEMPORADA: al estrenar las cuentas y el Top 100, los récords empiezan de cero UNA sola vez ---------- */
+// Las compras, las monedas y lo que se ganó jugando se quedan. Subir TEMPORADA vuelve a borrar los récords de todo el mundo.
+const TEMPORADA = 1;
+if (leer("temporada", 0) < TEMPORADA) {
+  const viejos = Object.keys(localStorage).filter(k => k === "record" || k.startsWith("record-")), rueda = Math.max(0, ...viejos.filter(k => !k.startsWith("record-stoppie-")).map(k => Number(leer(k, 0)) || 0));
+  if (viejos.length) { // Lo que dependía de esos récords queda anotado aparte antes de borrarlos.
+    if (rueda >= AJUSTES.premioMoto) guardar("liberada", true);
+    guardar("mejorVida", Math.max(rueda, leer("mejorVida", 0)));
+    if (!leer("hecho", null)) guardar("hecho", { wheelie: rueda > 1, stoppie: viejos.some(k => k.startsWith("record-stoppie-") && leer(k, 0) > 0) });
+    if (!leer("partidas", 0)) guardar("partidas", 3);
+    if (!leer("compradas", null)) guardar("compradas", Object.fromEntries(Object.keys(MOTOS).filter(id => MOTOS[id].precio && (leer("record-" + id, 0) > 0 || leer("record-stoppie-" + id, 0) > 0 || leer("moto", "") === id)).map(id => [id, true])));
+  }
+  for (const k of [...viejos, "registro", "mejor", "guardadas"]) localStorage.removeItem(k); // Las partidas a medias traían los segundos viejos.
+  guardar("temporada", TEMPORADA);
+}
 
 /* ---------- MODO CREADOR: siete toques seguidos en el logo del menú lo prenden y lo apagan ---------- */
 // Sale "Ajustar física", valen los sliders movidos y todo es gratis: motos, tuning, pintas, placa, mejoras y equipo.
@@ -66,7 +82,7 @@ const lista = m => [
   [AJUSTES, "premioBeso", "Premio del beso: segundos", 3, 90, 1],
   [AJUSTES, "premioNoche", "Premio de la noche: segundos", 3, 120, 1],
   [AJUSTES, "premioFan", "Premio de la copiloto: segundos", 3, 100, 1],
-  [AJUSTES, "premioAguila", "El Águila se transforma: segundos", 3, 120, 1],
+  [AJUSTES, "premioPoder", "El piloto se transforma: segundos", 3, 120, 1],
   [AJUSTES, "enemigoInicial", "Primer enemigo: 0 se turnan, 1 helicóptero, 2 Botella, 3 tombos, 4 Uñas", 0, 4, 1],
   [AJUSTES, "descansoMin", "Eventos: descanso mínimo, segundos", 5, 40, 1],
   [AJUSTES, "descansoMax", "Eventos: descanso máximo, segundos", 5, 60, 1],
@@ -171,7 +187,7 @@ function verEnergia() {
 }
 const TECLAS = { ArrowRight: "gas", ArrowLeft: "freno" };
 addEventListener("keydown", e => {
-  if (e.target.id === "placaTexto") { if (e.key === "Enter" || e.key === "Escape") e.target.blur(); return; } // Está escribiendo la placa.
+  if (["placaTexto", "apodo"].includes(e.target.id)) { if (e.key === "Escape" || (e.key === "Enter" && e.target.id === "placaTexto")) e.target.blur(); return; } // Está escribiendo la placa.
   const tecla = e.key.toLowerCase();
   if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "pintar" && !e.repeat) cambiarMotoPintar(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
   else if (e.repeat) return;
@@ -179,11 +195,11 @@ addEventListener("keydown", e => {
   else if (tecla === "m") cambiarSonido();
   else if (tecla === "r" && ["jugando", "pausa", "fin"].includes(pantalla)) reiniciar();
   else if (tecla === "p" || tecla === "escape") {
-    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "pintar") salirPintar(); else if (["elegir", "instalar", "records", "guardadas", "taller", "misiones"].includes(pantalla)) alMenu();
+    if (pantalla === "jugando") pausar(); else if (pantalla === "pausa") mostrar("jugando"); else if (pantalla === "ayuda") mostrar(antesDeAyuda); else if (pantalla === "pintar") salirPintar(); else if (["elegir", "instalar", "records", "guardadas", "taller", "misiones", "tabla", "micuenta"].includes(pantalla)) alMenu();
   }
   else if (tecla === "enter" && document.activeElement === document.body) {
     e.preventDefault();
-    ({ menu: elegir, elegir: arrancar, taller: alMenu, pintar: salirPintar, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, records: alMenu, misiones: alMenu, guardadas: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
+    ({ menu: elegir, elegir: arrancar, taller: alMenu, pintar: salirPintar, pausa: () => mostrar("jugando"), fin: otraVez, instalar: alMenu, records: alMenu, misiones: alMenu, tabla: alMenu, micuenta: alMenu, guardadas: alMenu, ayuda: () => mostrar(antesDeAyuda) })[pantalla]?.();
   }
 });
 addEventListener("keyup", e => { if (TECLAS[e.key]) dedos[TECLAS[e.key]].delete("tecla"); });
@@ -220,7 +236,7 @@ function anotarRueda(s) {
 }
 function anotarStoppie({ s, m: metros }) {
   if (s < .4) return;
-  Misiones.poner("stoppie", metros);
+  Misiones.poner("stoppie", metros); Puntos.stoppie(partida, metros);
   if (metros > record.stoppie) mensaje(`¡Qué stoppie! ${uno(s)} s, ${Math.round(metros)} m`);
   if (metros > partida.stoppie) partida.stoppie = metros;
   if (metros > record.stoppie) { record.stoppie = metros; partida.nuevoStoppie = true; guardar(claveStoppie, metros); guardar("registro", { ...leer("registro", {}), [MOTO]: { ...leer("registro", {})[MOTO], stoppieTuneado: tuneada(MOTO) } }); }
@@ -244,7 +260,7 @@ function contarEscapes() {
   if (antes < EXCLUSIVAS.marrano.meta && total >= EXCLUSIVAS.marrano.meta) mensajeUnaVez("¡Te ganaste la pintura Marrano! 🐷");
 }
 function animar() {
-  contarEscapes(); Misiones.mirar(sim, enemigos, partida); if (sim.tiempoRueda >= EXCLUSIVAS.oro.meta) mensajeUnaVez("¡Te ganaste la pintura Oro puro!");
+  contarEscapes(); Misiones.mirar(sim, enemigos, partida); Puntos.mirar(sim, enemigos, partida); if (sim.tiempoRueda >= EXCLUSIVAS.oro.meta) mensajeUnaVez("¡Te ganaste la pintura Oro puro!");
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
   const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || enemigos.vieja || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
@@ -255,7 +271,7 @@ function animar() {
 
 function terminar() {
   sonido.final(partida.nuevoRueda || partida.nuevoStoppie);
-  contarPartida();
+  contarPartida(); const mejorPartida = Puntos.cerrar(partida);
   guardarRueda(); borrarPartida(partida.id);
   const nuevo = partida.nuevoRueda || partida.nuevoStoppie;
   $("finTitulo").textContent = partida.nuevoRueda ? "¡Qué chimba! Nuevo récord" : partida.nuevoStoppie ? "¡Qué chimba de stoppie! Nuevo récord" : comoTeFue(partida.rueda);
@@ -265,8 +281,9 @@ function terminar() {
   $("finTitulo").className = nuevo || partida.libero ? "nuevo" : "";
   $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
   // Una sola línea: datos y premios.
-  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (enemigos.aguila ? "🦅" : "") + (partida.libero ? "🏍️" : "") + (Misiones.cumplidas ? "🎯" : "");
-  $("finTexto").innerHTML = [`Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, enemigos.ganadas && `<i class="moneda"></i>${enemigos.ganadas}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
+  const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (enemigos.cambio ? enemigos.poder?.icono || "" : "") + (partida.libero ? "🏍️" : "") + (Misiones.cumplidas ? "🎯" : "");
+  $("finTexto").innerHTML = [`${mejorPartida ? "⭐ " : ""}${Puntos.texto(partida.puntos || 0)} puntos`, `Récord ${uno(record.rueda)} s`, partida.stoppie && `Stoppie ${Math.round(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, enemigos.ganadas && `<i class="moneda"></i>${enemigos.ganadas}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
+  invitarFin(mejorPartida);
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
 }
@@ -275,7 +292,7 @@ function alMenu() {
   if (partida) partida.id = 0; // Lo guardado se queda guardado aunque empiece otra.
   if (cerrada(MOTO)) { MOTO = motoGuardada(); ponerMoto(); }
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
-  verRecords(); verGuardadas(); verBotonTaller(); verBotonMisiones(); mostrar("menu");
+  verRecords(); verGuardadas(); verBotonTaller(); verBotonMisiones(); mostrar("menu"); Nube.aplicar();
 }
 function verRecords() {
   $("recordsMenu").textContent = record.rueda ? `Récord ${uno(record.rueda)} s` : "Récords";
@@ -357,7 +374,7 @@ $("btnSeguir").onclick = () => mostrar("jugando");
 $("btnAjustes").onclick = () => { $("panel").hidden = false; mostrar("jugando"); };
 $("btnEntendido").onclick = () => mostrar(antesDeAyuda);
 // Un toque nuevo en cualquier parte. Levantar el dedo que venía pisando el gas no cuenta.
-$("fin").addEventListener("pointerdown", e => { if (!e.target.closest(".alMenu, #btnCambiar")) { e.preventDefault(); otraVez(); } });
+$("fin").addEventListener("pointerdown", e => { if (!e.target.closest(".alMenu, #btnCambiar, #btnInvita")) { e.preventDefault(); otraVez(); } });
 $("btnOtra").onclick = e => { if (e.detail === 0) otraVez(); }; // Solo teclado.
 document.querySelectorAll(".alMenu").forEach(b => b.onclick = alMenu);
 document.querySelectorAll(".abreAyuda").forEach(b => b.onclick = () => {
@@ -433,7 +450,7 @@ function ciclo(ahora) {
       const preso = enemigos.detenido;
       sim.paso(!preso && dedos.gas.size > 0, !preso && dedos.freno.size > 0); sobrante -= PASO;
       if (sim.caido && !preso && pantalla === "jugando" && Equipo.salva(sim, partida, enemigos)) { $("casco").className = "salvo"; if (sonido.ctx && !sonido.callado) sonido.campanas([392, 523, 784], .08); mensajeUnaVez("¡El casco te salvó!"); }
-      enemigos.esAguila = quien.id === "aguila"; enemigos.fotografo = !!dibujo.personaje.bolso;
+      enemigos.fotografo = !!dibujo.personaje.bolso;
       const frase = enemigos.paso(PASO, sim); if (frase && pantalla === "jugando") mensajeUnaVez(frase);
       if (preso) { // Los tombos le van parando la moto.
         for (const c of [sim.chasis, sim.trasera, sim.delantera]) { const v = c.getLinearVelocity(); c.setLinearVelocity(new planck.Vec2(v.x * .975, v.y)); }

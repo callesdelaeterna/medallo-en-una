@@ -56,7 +56,7 @@
   </header>
   <footer>
     <div class="par"><button id="btnJugar" class="grande">A rodar</button><button id="btnGuardadas" hidden>Seguir</button><button id="btnInstalar" hidden>Instalar</button></div>
-    <div class="pildoras"><button id="recordsMenu" class="pildora"></button><button id="btnMisiones" class="pildora">Misiones</button><button id="btnTaller" class="pildora"></button></div>
+    <div class="pildoras"><button id="recordsMenu" class="pildora"></button><button id="btnMisiones" class="pildora">Misiones</button><button id="btnTaller" class="pildora"></button><button id="btnTabla" class="pildora">Top 100</button><button id="btnCuenta" class="pildora">Mi cuenta</button></div>
   </footer>
 </section>
 
@@ -88,6 +88,26 @@
   <div id="listaMisiones"></div>
   <button class="alMenu">Menú</button>
 </section>
+
+<!-- TOP 100 Y MI CUENTA -->
+<section id="tabla" class="pantalla centro">
+  <h2>Los 100 más duros</h2>
+  <p id="miPuesto"></p>
+  <div id="cajaTabla"><ol id="listaTabla"></ol><p id="avisoTabla" role="status"></p></div>
+  <button class="alMenu">Menú</button>
+</section>
+<section id="micuenta" class="pantalla centro">
+  <h2>Mi cuenta</h2>
+  <p id="cuentaTexto"></p>
+  <button id="btnEntrar" class="grande">Entrar con Google</button>
+  <form id="cuentaApodo" hidden><input id="apodo" type="text" maxlength="14" placeholder="Tu apodo" aria-label="Tu apodo" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button>Guardar</button></form>
+  <p id="cuentaAviso" role="status"></p>
+  <div id="cuentaMas" hidden><button id="btnSalirCuenta">Salir</button><button id="btnBorrarCuenta">Borrar mi cuenta</button></div>
+  <button class="alMenu">Menú</button>
+  <a href="privacidad.html">Qué guardamos</a>
+</section>
+
+<div id="invita" role="dialog" aria-labelledby="invitaTexto" hidden><p id="invitaTexto">¡Qué nave! Entrá a tu cuenta pa' no perderla.</p><div><button id="btnInvitaNo">Ahora no</button><button id="btnInvitaSi">Mi cuenta</button></div></div>
 
 <section id="instalar" class="pantalla centro">
   <h2>Llevate el juego</h2>
@@ -148,6 +168,7 @@
   <p id="finTitulo"></p>
   <div id="finNumero"></div>
   <p id="finTexto"></p>
+  <button id="btnInvita" hidden></button>
   <div class="trio"><button id="btnCambiar">Cambiar</button><button id="btnOtra" class="grande">¡Otra vez!</button><button class="alMenu">Menú</button></div>
 </section>
 
@@ -175,6 +196,7 @@
 <script src="js/noche.js"></script>
 <script src="js/barrio.js"></script>
 <script src="js/sancocho.js"></script>
+<script src="js/vending.js"></script>
 <script src="js/escenario.js"></script>
 <script src="js/pinturas.js"></script>
 <script src="js/lujos.js"></script>
@@ -183,6 +205,8 @@
 <script src="js/motos2.js"></script>
 <script src="js/personajes.js"></script>
 <script src="js/aguila.js"></script>
+<script src="js/reptil.js"></script>
+<script src="js/poderes.js"></script>
 <script src="js/pintas.js"></script>
 <script src="js/dibujo.js"></script>
 <script src="js/premios.js"></script>
@@ -197,6 +221,7 @@
 <script src="js/sonido.js"></script>
 <script src="js/mejoras.js"></script>
 <script src="js/equipo.js"></script>
+<script src="js/puntos.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/taller.js"></script>
 <script src="js/misiones.js"></script>
@@ -204,5 +229,7 @@
 <script src="js/pintar.js"></script>
 <script src="js/tunear.js"></script>
 <script src="js/instalar.js"></script>
+<script src="js/nube.js"></script>
+<script src="js/tabla.js"></script>
 </body>
 </html>

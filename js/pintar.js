@@ -26,7 +26,7 @@ function vestirTodos() {
   for (const b of document.querySelectorAll(".tarjeta")) { const p = PERSONAJES.find(p => p.id === b.dataset.id), s = b.querySelector(".muneco"); s.querySelectorAll("svg").forEach(v => v.remove()); s.insertAdjacentHTML("beforeend", Pintas.retrato(p)); s.classList.toggle("vestido", !!Pintas.de(p)); }
 }
 // Cuánto lleva de lo que se gana jugando.
-const avance = q => Math.min(q.meta, q.gana === "escapes" ? leer("escapes", 0) : Math.floor(Math.max(record.rueda, ...IDS.map(id => leer("record-" + id, 0)))));
+const avance = q => Math.min(q.meta, q.gana === "escapes" ? leer("escapes", 0) : Math.floor(Math.max(record.rueda, leer("mejorVida", 0), ...IDS.map(id => leer("record-" + id, 0)))));
 function esMia(k) {
   const q = CATALOGO[pestana].cosas[k]; if (creador || k === "original" || !q) return true;
   return q.gana ? avance(q) >= q.meta : pestana === "colores" ? !!compras[MOTO]?.includes(k) : !!lujos[pestana]?.includes(k);

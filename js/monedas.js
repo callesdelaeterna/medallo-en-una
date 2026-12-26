@@ -10,7 +10,7 @@ const Monedas = {
     for (const q of e.monedas) {
       if (q.tomada) { q.tomada += dt; continue; }
       if (sim.caido || e.detenido) continue;
-      if (this.iman && q.x - moto.x < 4.5) q.h += (.8 - q.h) * Math.min(1, dt * 9); // El imán las va jalando hacia la moto.
+      if ((this.iman || (e.cambio > 0 && e.poder?.iman)) && q.x - moto.x < 4.5) q.h += (.8 - q.h) * Math.min(1, dt * 9); // El imán (o el Sr. Bosch de perro) las va jalando hacia la moto.
       const y = sim.altura(q.x) + q.h; // La toca la llanta de adelante, la moto o el piloto.
       if (Math.hypot(q.x - llanta.x, y - llanta.y) > .55 && q.x > moto.x + .35) continue;
       q.doble = sim.tiempoRueda > 0; q.tomada = .001; e.ganadas += q.doble ? 2 : 1;
@@ -25,7 +25,7 @@ const Monedas = {
     // Solo si no está pasando nada y todavía falta para el próximo evento.
     if (e.tipo || e.vieja || e.domi || e.fan?.sube === 0 || e.falta < 6) return;
     const x = llanta.x + Math.max(14, rapidez), paso = Math.min(2.1, Math.max(1.1, rapidez * .1)), forma = Math.floor(Math.random() * 3);
-    const cuantas = e.a.monedas + this.iman;
+    const cuantas = e.a.monedas + this.iman + e.ventaja("perroMonedas", 0);
     for (let i = 0; i < cuantas; i++) {
       const f = i / Math.max(1, cuantas - 1);
       e.monedas.push({ x: x + i * paso, h: [.95, .75 + .75 * Math.sin(Math.PI * f), 1.05 + .4 * Math.sin(f * 12.57)][forma], tomada: 0, doble: false }); // Derechas, en arco o en ola.

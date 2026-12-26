@@ -36,7 +36,7 @@ const Energia = {
   /* ---------- El turbo: empuja toda la moto pareja, así no la voltea ---------- */
   soltar(e, sim) {
     if (e.latas < 1 || e.turbo > 0 || sim.caido || e.detenido) return false;
-    e.latas--; e.turbo = e.a.turboDura; e.turbos++; return true;
+    e.latas--; e.turbo = e.a.turboDura + e.ventaja("djTurbo", 0); e.turbos++; return true;
   },
   empujar(e, dt, sim) {
     if (e.turbo <= 0) return;
@@ -94,7 +94,7 @@ const Energia = {
   // El fuego que sale atrás con el turbo, y la lata que brinca al cogerla.
   fuego(d, e, sim, x) {
     if (e.turbo <= 0 || sim.caido || e.robada) return;
-    const c = d.c, p = sim.chasis.getPosition(), t = d.tiempo, f = Math.min(1, e.turbo * 3, (e.a.turboDura - e.turbo) * 8);
+    const c = d.c, p = sim.chasis.getPosition(), t = d.tiempo, f = Math.min(1, e.turbo * 3, (e.a.turboDura + e.ventaja("djTurbo", 0) - e.turbo) * 8);
     c.save(); c.translate(x, p.y); c.rotate(sim.chasis.getAngle()); c.translate(-.32, .2);
     for (const [largo, alto, color] of [[1.25, .17, "#ff7a1a"], [.85, .12, "#ffc72e"], [.45, .07, "#fff6d6"]]) { const l = largo * f * (.8 + .2 * Math.sin(t * 61 + largo * 9)); c.fillStyle = color; c.beginPath(); c.moveTo(0, alto); c.quadraticCurveTo(-l * .5, alto * 1.1, -l, .03 * Math.sin(t * 47)); c.quadraticCurveTo(-l * .5, -alto * 1.1, 0, -alto); c.fill(); }
     c.restore();
