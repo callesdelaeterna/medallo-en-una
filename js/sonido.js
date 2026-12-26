@@ -1,4 +1,4 @@
-/* SONIDO: todo lo crea el juego, menos las voces de la familia (voces.js).
+/* SONIDO: todo lo crea el juego, menos las voces grabadas (voces.js).
    cuadro() se llama en cada imagen: mira qué está pasando y mueve los sonidos.
    Los volúmenes y el carácter de cada motor se cambian aquí arriba. */
 

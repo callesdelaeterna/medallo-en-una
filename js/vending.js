@@ -1,4 +1,4 @@
-/* VENDING: las máquinas de snacks y café de OncExpress, la empresa del cuñado de la persona (un guiño que ella pidió).
+/* VENDING: las máquinas de snacks y café de OncExpress (un guiño que pidió la persona).
    Hay un local en la cuadra del sancocho y una máquina suelta al lado del mural. Es solo fondo.
    Los logos son los reales (marca/oncexpress*.png): no redibujarlos, no cambiarles el color ni deformarlos. */
 const Vending = {

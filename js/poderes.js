@@ -164,7 +164,7 @@ const Rey = {
   adelante(d, e, sim) { estalla(d, e, sim, "255,199,46", this.suelta, 3); }
 };
 
-/* ---------- SR. BOSCH: empieza de persona (el hermano de Calles) y se vuelve su perro. Atrae las monedas y le salen más ---------- */
+/* ---------- SR. BOSCH: empieza de persona y se vuelve perro. Atrae las monedas y le salen más ---------- */
 const Perro = {
   aviso: "¡Guau! ¡Se soltó Bosch! 🐶", icono: "🐶", ventaja: "perroMonedas", iman: true, chilla: "ladridos",
   suena(s) { s.soplo(.6, .5, 500, 2600, .8); s.porrazo(.5); },

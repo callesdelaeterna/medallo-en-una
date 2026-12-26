@@ -1,4 +1,4 @@
-/* VOCES: las grabó la familia de la persona. Los audios están en la carpeta voces/.
+/* VOCES: grabadas para el juego. Los audios están en la carpeta voces/.
    Para cambiar una voz: reemplazar el archivo y dejarle el mismo nombre.
    Suena una a la vez, y mientras habla se le baja al motor y a la música. */
 

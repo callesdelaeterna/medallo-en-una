@@ -135,7 +135,7 @@ const PERSONAJES = [
     },
   },
   {
-    // El hermano de la persona. En una rueda se vuelve su perro, un sabueso negro con manchas blancas: poderes.js.
+    // Empieza de persona. En una rueda se vuelve perro, un sabueso negro con manchas blancas: poderes.js.
     id: "bosch", nombre: "Sr. Bosch", rol: "El sabueso", fondo: "#9cc634", letra: "#1b1e23",
     torso: "#8a5a32", brillo: "#a9713f", brazo: "#ffffff", antebrazo: "#d8a47c", guante: "#1b1e23", puno: "#0093B5", pecho: "#ffffff", cinturon: "#6f4524",
     muslo: "#3f5876", pierna: "#3f5876", tenis: "#ffffff", suela: "#cfd3d6", cordones: "#0093B5",
