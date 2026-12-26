@@ -135,6 +135,8 @@ const PERSONAJES = [
     id: "bosch", nombre: "Sr. Bosch", rol: "El sabueso", fondo: "#9cc634", letra: "#1b1e23",
     torso: "#8a5a32", brillo: "#a9713f", brazo: "#1b1e23", antebrazo: "#1b1e23", guante: "#ffffff", puno: "#ffffff", pecho: "#ffffff", cinturon: "#6f4524",
     muslo: "#3f5876", pierna: "#3f5876", tenis: "#ffffff", suela: "#cfd3d6", cordones: "#aab3b8", pata: true,
+    // Ladra en vez de hablar: qué sonido de voces.js va en lugar de cada voz, y lo que dice el globo al volarse de los tombos.
+    voz: { energia: "ladrido", amamar: "ladridos", eyamamar: "ladridos", quegonorrea: "ladrido" }, grito: "¡GUAU, GUAU, GUAU!",
     // La cola: negra con la punta blanca. La bate siempre, y más rápido con velocidad.
     cola(d, { k, entre }) {
       const o = Math.sin(d.tiempo * (9 + 9 * d.viento)) * .07, a = k(1.02, -.1), b = [a[0] - .26, a[1] + .02], f = [a[0] - .36, a[1] + .32 + o], m = entre(b, f, .5);

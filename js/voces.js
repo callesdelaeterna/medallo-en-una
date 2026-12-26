@@ -12,7 +12,10 @@ const VOCES = {
   mamahuevo: "voces/mamahuevo.m4a",     // "Chamo, eres un mamahuevo": el domiciliario.
   quitate: "voces/quitate.m4a",         // "Vergación, quítate, mamahuevo": el domiciliario.
   quegonorrea: "voces/quegonorrea.m4a", // "No, qué gonorrea": al caerse y cuando roban la moto.
-  bebe: "voces/bebe.m4a"                // "Pero mi vida, ¿quién le pegó a mi bebé?": al caerse.
+  bebe: "voces/bebe.m4a",               // "Pero mi vida, ¿quién le pegó a mi bebé?": al caerse.
+  // El Sr. Bosch ladra en vez de hablar. Perro grande de Craig Smith (freesound.org/s/479629), dominio público.
+  ladrido: "voces/ladrido.wav",         // Dos ladridos.
+  ladridos: "voces/ladridos.wav"        // Cuatro seguidos: al volarse.
 };
 const VOCES_DOMI = ["mamahuevo", "quitate"]; // Una cada vez que pasa. En el mismo orden que GRITOS_DOMI, en enemigos.js.
 const COPILOTO_HABLA = 6;               // Segundos desde que se monta la copiloto.
@@ -35,17 +38,19 @@ const Voces = {
 
   // Se llama en cada imagen, antes de que Sonido anote cómo estaba todo. v: cómo estaba en la imagen anterior.
   cuadro(s, sim, e) {
+    // Si el piloto tiene su propia voz (voz, en personajes.js), se cambia ahí.
+    const di = (id, tarde) => this.decir(s, quien.voz?.[id] || id, tarde);
     const { v } = s, seg = sim.tiempoRueda, monta = e.fan?.sube || 0, libre = !e.tipo && !e.domi && !e.vieja && !(e.fan && monta < 8);
-    if (!v.energia && seg >= 10 && seg < 10.5) { v.energia = true; if (libre) this.decir(s, "energia"); }
-    if (e.seVa && !v.seVa && !sim.caido) this.decir(s, e.ladron ? "eyamamar" : "amamar", .1);
+    if (!v.energia && seg >= 10 && seg < 10.5) { v.energia = true; if (libre) di("energia"); }
+    if (e.seVa && !v.seVa && !sim.caido) di(e.ladron ? "eyamamar" : "amamar", .1);
     if (e.vieja?.salta > 0 && !v.salta && !sim.caido) this.decir(s, "oye", .75);
     if (monta >= COPILOTO_HABLA && v.monta < COPILOTO_HABLA && !sim.caido) this.decir(s, "metalla");
     v.monta = monta;
     const pasa = e.domi?.t || 0; if (pasa >= 1 && v.pasa < 1 && !sim.caido) this.decir(s, VOCES_DOMI[e.domi.frase % VOCES_DOMI.length]); // Después del pito.
     v.pasa = pasa;
-    if (e.detenido && !v.detenido && e.ladron) this.decir(s, "quegonorrea", 1.1);
+    if (e.detenido && !v.detenido && e.ladron) di("quegonorrea", 1.1);
     // En las caídas se turnan y no hablan siempre, para que no canse.
-    if (sim.caido && !v.yaCayo && !e.detenido && !e.atropello && Math.random() < VOZ.caidas) this.decir(s, (s.turnoCaida = !s.turnoCaida) ? "quegonorrea" : "bebe", .4);
+    if (sim.caido && !v.yaCayo && !e.detenido && !e.atropello && Math.random() < VOZ.caidas) di((s.turnoCaida = !s.turnoCaida) ? "quegonorrea" : "bebe", .4);
     v.yaCayo = sim.caido;
   }
 };

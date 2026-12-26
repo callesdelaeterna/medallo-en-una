@@ -243,7 +243,7 @@ class Enemigos {
     Monedas.dibujar(d, this, sim, x); Energia.brinca(d, this, sim, x);
     this.chapuzon(d, sim);
     if (this.vieja?.golpe) Viejita.dibujar(d, this, sim);
-    if (this.tipo === "patrulla" && this.seVa && !sim.caido) this.globo(d, x + .3, sim.loma(x) + 2.75, "¡A mamar, pirobos!", 30);
+    if (this.tipo === "patrulla" && this.seVa && !sim.caido) this.globo(d, x + .3, sim.loma(x) + 2.75, quien.grito || "¡A mamar, pirobos!", 30);
     if (this.tipo === "beso") Premios.admiradora(d, this, sim, x);
     if (this.tipo === "botellas") Gente.donBotella(d, this, sim, x);
     if (this.enAire.length) Gente.botellas(d, this, sim, x);
