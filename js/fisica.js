@@ -9,6 +9,7 @@ const MASA_TRASERA = 12, MASA_DELANTERA = 10; // Incluidas en el peso de la moto
    que van creciendo hasta "lomaAlta". Empieza y termina siempre a la misma altura. */
 const TRAMO = 180, RAMPA = 50, CIMA = 16, ANTES = 30; // Metros.
 function alturaLoma(x, a) {
+  if (a.pista) return a.pista(x); // Otro mapa trae su propia carretera (chill.js).
   if (x <= a.lomasDesde) return 0;
   const n = Math.floor((x - a.lomasDesde) / TRAMO), p = x - a.lomasDesde - n * TRAMO - ANTES;
   const alto = a.lomaAlta * Math.min(1, .5 + n * .125) * (n % 3 === 2 ? -.8 : 1); // Uno de cada tres es hondonada.

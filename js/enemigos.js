@@ -115,7 +115,7 @@ class Enemigos {
   get aviso() {
     if (this.detenido) return "";
     if (this.vieja?.avisada && !this.vieja.salta && !this.vieja.golpe) return "¡Una viejita! Tocá FRENO";
-    if (this.libera > 0) return "¡Liberaste la moto secreta! 🏍️";
+    if (this.libera > 0) return `¡Te ganaste ${this.gano}! 🏍️`;
     if (this.cambio > 0 && this.cambio < 3 && this.poder) return this.poder.aviso;
     if (this.tipo === "parceros" && this.t < 3) return "¡Llegaron los parceros! 🤘";
     if (this.tipo === "beso" && this.t < 2) return "¡Uy, parce! Te salió admiradora";

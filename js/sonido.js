@@ -22,6 +22,8 @@ const MOTORES = {
   laSuper:      { minimo: 9,  maximo: 62,  tonos: [430, 1600], seco: .2,  ruido: .35, pares: [0, .25, .5, .75], marchas: 6, truena: .7, nivel: .62 }, // Cuatro cilindros: chilla.
   la200:        { minimo: 25, maximo: 142, tonos: [420, 1500], seco: .34, ruido: .5,  pares: [0],       marchas: 6, truena: 0 },               // Mientras carga su grabación.
   la125:        { minimo: 30, maximo: 194, tonos: [640, 2100], seco: .32, ruido: .5,  pares: [0],       marchas: 6, truena: 0 },               // Mientras carga su grabación.
+  la660:        { minimo: 10, maximo: 50,  tonos: [185, 600],  seco: .32, ruido: .5,  pares: [0],       marchas: 5, truena: .5, nivel: .9 },   // Un solo pistón de 660: ronca y retumba.
+  la700:        { minimo: 11, maximo: 60,  tonos: [225, 760],  seco: .28, ruido: .6,  pares: [0],       marchas: 5, truena: .65, nivel: .85 }, // Un solo pistón de 700, destapado.
   cacharro:     { minimo: 24, maximo: 70,  tonos: [520, 1400], seco: .16, ruido: .9,  pares: [0, .43],  marchas: 0, truena: 0 }  // La de los tombos y la de El Uñas.
 };
 // GRABADOS: motores de verdad, de dominio público (CC0), cortados y afinados en pedacitos que se repiten.

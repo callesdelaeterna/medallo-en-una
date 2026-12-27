@@ -11,7 +11,7 @@ const NUBE = {
 const FIREBASE = "https://www.gstatic.com/firebasejs/12.12.0/firebase-";
 
 /* ---------- Qué se guarda en la cuenta ---------- */
-const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "escapes", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
+const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "liberadas", "escapes", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
 const esDelJugador = k => DEL_JUGADOR.includes(k) || k.startsWith("record-");
 const Progreso = {
   leer() { const p = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (esDelJugador(k)) { const v = leer(k, null); if (v !== null) p[k] = v; } } return p; },
@@ -26,7 +26,7 @@ const Progreso = {
       if (k.startsWith("record-") || ["monedero", "escapes", "mejorVida", "partidas"].includes(k)) r[k] = Math.max(x, y);
       else if (k === "regalos") r[k] = Math.min(x, y);
       else if (k === "liberada" || k === "regaloCuenta") r[k] = x || y;
-      else if (["compradas", "equipo", "hecho", "vistos"].includes(k)) { r[k] = { ...y }; for (const q in x) r[k][q] = x[q] || y[q]; }
+      else if (["compradas", "liberadas", "equipo", "hecho", "vistos"].includes(k)) { r[k] = { ...y }; for (const q in x) r[k][q] = x[q] || y[q]; }
       else if (k === "compras" || k === "lujos") r[k] = listas(x, y);
       else if (k === "mejoras") { r[k] = {}; for (const m of new Set([...Object.keys(x), ...Object.keys(y)])) { r[k][m] = { ...y[m] }; for (const q in x[m]) r[k][m][q] = Math.max(x[m][q] || 0, y[m]?.[q] || 0); } }
       else if (k === "registro") { r[k] = { ...x, ...y }; for (const m in x) if (!y[m] || (a["record-" + m] || 0) >= (b["record-" + m] || 0)) r[k][m] = x[m]; }

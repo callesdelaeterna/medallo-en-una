@@ -14,7 +14,7 @@ const PLACA_ANCHO = .46;     // Metros de ancho en la moto.
 // De dónde cuelga en cada moto: metros atrás y arriba del eje trasero.
 const PLACA_EN = {
   la450: [-.30, .66], laGigante: [-.38, .55], laCien: [-.23, .47], la175: [-.31, .45], laAutomatica: [-.29, .46], la250: [-.30, .60], la650: [-.31, .50],
-  laParcera: [-.27, .46], laRana: [-.31, .55], la500: [-.21, .42], laPatrona: [-.27, .41], laLlorona: [-.33, .53], la200: [-.27, .52], la125: [-.20, .57], laSuper: [-.23, .72]
+  laParcera: [-.27, .46], laRana: [-.31, .55], la500: [-.21, .42], laPatrona: [-.27, .41], laLlorona: [-.33, .53], la200: [-.27, .52], la125: [-.20, .57], laSuper: [-.23, .72], la660: [-.24, .60], la700: [-.24, .56]
 };
 
 const Placa = {

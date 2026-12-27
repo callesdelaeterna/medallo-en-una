@@ -29,7 +29,9 @@ const ORIGINAL = {
   laLlorona:    { colores: ["#2140cf", "#152a92"], ya: "azul", numero: { blanca: ["#fff", "#1b1e23"] } },
   la200:        { colores: ["#fafbfa", "#d3d8db"], ya: "blanca", rayas: ["#d42a3c", "#4b3f96"], numero: { roja: ["#d42a3c", "#fff"], naranja: ["#d42a3c", "#fff"], rosada: ["#d42a3c", "#fff"], morada: ["#d42a3c", "#fff"], azul: ["#d42a3c", "#fff"], negra: ["#d42a3c", "#fff"], dorada: ["#d42a3c", "#fff"] } },
   la125:        { colores: ["#1c46d8", "#122f99"], ya: "azul" },
-  laSuper:      { colores: ["#0093B5", "#00718c"] }
+  laSuper:      { colores: ["#0093B5", "#00718c"] },
+  la660:        { colores: ["#2450e2", "#1737a4"], ya: "azul" },
+  la700:        { colores: ["#1f3fe0", "#142a9c"], ya: "azul", rayas: ["#1b9cf0", "#1b9cf0"], numero: { blanca: ["#f7f9fa", "#1b1e23"] } }
 };
 
 const Pintura = {
