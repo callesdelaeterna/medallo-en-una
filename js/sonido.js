@@ -1,4 +1,4 @@
-/* SONIDO: todo lo crea el juego, menos las voces grabadas (voces.js).
+/* SONIDO: lo crea el juego, menos las voces grabadas (voces.js) y las motos que suenan con grabaciones de motores de verdad (GRABADOS).
    cuadro() se llama en cada imagen: mira qué está pasando y mueve los sonidos.
    Los volúmenes y el carácter de cada motor se cambian aquí arriba. */
 
@@ -20,7 +20,18 @@ const MOTORES = {
   laPatrona:    { minimo: 7,  maximo: 40,  tonos: [120, 430],  seco: .3,  ruido: .5,  pares: [0, .4],   marchas: 4, truena: .8, nivel: .85 },  // Dos pistones disparejos: potato, potato.
   laLlorona:    { minimo: 22, maximo: 120, tonos: [520, 1700], seco: .24, ruido: .55, pares: [0, .5],   marchas: 6, truena: 0, nivel: .8 },    // Dos cilindros de dos tiempos: llora.
   laSuper:      { minimo: 9,  maximo: 62,  tonos: [430, 1600], seco: .2,  ruido: .35, pares: [0, .25, .5, .75], marchas: 6, truena: .7, nivel: .62 }, // Cuatro cilindros: chilla.
+  la200:        { minimo: 25, maximo: 142, tonos: [420, 1500], seco: .34, ruido: .5,  pares: [0],       marchas: 6, truena: 0 },               // Mientras carga su grabación.
+  la125:        { minimo: 30, maximo: 194, tonos: [640, 2100], seco: .32, ruido: .5,  pares: [0],       marchas: 6, truena: 0 },               // Mientras carga su grabación.
   cacharro:     { minimo: 24, maximo: 70,  tonos: [520, 1400], seco: .16, ruido: .9,  pares: [0, .43],  marchas: 0, truena: 0 }  // La de los tombos y la de El Uñas.
+};
+// GRABADOS: motores de verdad, de dominio público (CC0), cortados y afinados en pedacitos que se repiten.
+// Cada capa: [explosiones por segundo, 1 = con gas o 0 = sin gas, segundo en que empieza, segundo en que acaba].
+// Para cambiar uno: reemplazar el archivo y volver a medir sus capas.
+const GRABADOS = {
+  // Enduro de 250 y dos tiempos, grabada andando: "motorbike crm 250 cc onboard" de martian (freesound.org/s/148868).
+  la200: { archivo: "motores/nipona.wav", nivel: 1.6, capas: [[36, 0, .030023, 2.023401], [54, 0, 2.083447, 3.375873], [84, 0, 3.435918, 4.99483], [58, 1, 5.054875, 7.715283], [78, 1, 7.775329, 9.85424], [98, 1, 9.914286, 11.96458]] },
+  // Motocross de 125 y dos tiempos: "Exhaust Note" y "RM125S" de Rustys29 (freesound.org/s/193494 y 193490).
+  la125: { archivo: "motores/candela.wav", nivel: 1.6, capas: [[52, 0, .030023, 1.10712], [78, 0, 1.167166, 3.286576], [115, 0, 3.346621, 5.373424], [165, 0, 5.433469, 7.528163], [88, 1, 7.588209, 9.060816], [140, 1, 9.120862, 10.367302], [205, 1, 10.427347, 11.1561]] }
 };
 const TOPES = { 4: [.3, .53, .77, 1.05], 5: [.25, .43, .62, .82, 1.05], 6: [.21, .36, .52, .68, .85, 1.05] };
 const BASE = 40; // Explosiones por segundo con que se graba el pedacito que se repite.
@@ -59,6 +70,35 @@ class Motor {
     this.vol.gain.setTargetAtTime(vol * (this.est.nivel ?? 1) * (.5 + .22 * vueltas + .5 * gas), t, .04);
   }
   quitar() { try { this.src.stop(); } catch {} this.vol.disconnect(); }
+}
+
+// Un motor grabado: suenan los dos pedacitos más cercanos a las vueltas que lleva, acelerados o frenados para que den justo.
+class MotorGrabado {
+  constructor(ctx, salida, est, grabado, audio) {
+    this.ctx = ctx; this.est = est; this.nivel = grabado.nivel; this.gas = 0;
+    this.filtro = ctx.createBiquadFilter(); this.filtro.type = "lowpass"; this.filtro.frequency.value = 4000; this.filtro.Q.value = .4;
+    this.vol = ctx.createGain(); this.vol.gain.value = 0; this.filtro.connect(this.vol).connect(salida);
+    this.capas = grabado.capas.map(([tono, abierto, desde, hasta]) => {
+      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = audio; src.loop = true; src.loopStart = desde; src.loopEnd = hasta; g.gain.value = 0;
+      src.connect(g).connect(this.filtro); src.start(0, desde + Math.random() * (hasta - desde) * .9); return { tono, abierto, src, g };
+    });
+  }
+  // Cuánto suena cada capa de un grupo: en la mitad entre dos se mezclan, y cerca de una suena solo esa.
+  reparto(grupo, tono) {
+    const n = grupo.length, i = grupo.findIndex(c => c.tono > tono); if (i < 0) return grupo.map((_, k) => +(k === n - 1)); if (!i) return grupo.map((_, k) => +(k === 0));
+    const f = Math.log(tono / grupo[i - 1].tono) / Math.log(grupo[i].tono / grupo[i - 1].tono), x = entre((f - .3) / .4, 0, 1), s = x * x * (3 - 2 * x);
+    return grupo.map((_, k) => k === i ? Math.sqrt(s) : k === i - 1 ? Math.sqrt(1 - s) : 0);
+  }
+  poner(vueltas, gas, vol) {
+    const t = this.ctx.currentTime, { minimo, maximo } = this.est, tono = minimo + (maximo - minimo) * vueltas;
+    for (const abierto of [0, 1]) {
+      const grupo = this.capas.filter(c => c.abierto === abierto), parte = this.reparto(grupo, tono), g = Math.sqrt(abierto ? gas : 1 - gas);
+      grupo.forEach((c, k) => { c.src.playbackRate.setTargetAtTime(tono / c.tono, t, .025); c.g.gain.setTargetAtTime(parte[k] * g, t, .035); });
+    }
+    this.filtro.frequency.setTargetAtTime(2600 + 2600 * vueltas + 6000 * gas, t, .04);
+    this.vol.gain.setTargetAtTime(vol * this.nivel * (.42 + .26 * vueltas + .5 * gas), t, .04);
+  }
+  quitar() { for (const c of this.capas) try { c.src.stop(); } catch {} this.vol.disconnect(); }
 }
 
 class Sonido {
@@ -101,6 +141,13 @@ class Sonido {
     Voces.cargar(this);
   }
 
+  // Trae la grabación la primera vez que se usa esa moto. Mientras llega, o si no llega, suena el motor hecho por el juego.
+  traerMotor(id) {
+    const q = GRABADOS[id]; if (!q || q.pedido) return; q.pedido = true;
+    fetch(q.archivo).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => new Promise((si, no) => this.ctx.decodeAudioData(d, si, no))).then(a => { q.audio = a; if (this.deQuien === id) this.deQuien = ""; }).catch(() => { setTimeout(() => { q.pedido = false; }, 15000); });
+  }
+  motorDe(id) { const q = GRABADOS[id]; return q?.audio ? new MotorGrabado(this.ctx, this.todo, MOTORES[id], q, q.audio) : new Motor(this.ctx, this.todo, MOTORES[id]); }
+
   /* ---------- El beat de fondo (musica.js) ---------- */
   async ponerMusica(si) {
     this.conMusica = si; const { ctx } = this; if (!ctx) return;
@@ -140,7 +187,8 @@ class Sonido {
   cuadro(dt, sim, enemigos, jugando, id, m) {
     if (!this.ctx || this.callado) return;
     const { v } = this, t = this.ctx.currentTime, ir = (p, x, lento = .05) => p.setTargetAtTime(x, t, lento);
-    if (this.deQuien !== id) { this.motor?.quitar(); this.motor = new Motor(this.ctx, this.todo, MOTORES[id]); this.deQuien = id; }
+    if (this.deQuien !== id) { this.motor?.quitar(); this.motor = this.motorDe(id); this.deQuien = id; }
+    this.traerMotor(id);
     if (!jugando) { // Pausa, menú o resultado: todo se apaga suave.
       this.motor.poner(v.vueltas *= .9, 0, 0); this.otra.poner(.3, 0, 0);
       for (const p of [this.viento.g, this.llanta.g, this.lazo.g, this.heli.g, this.sirenaVol.gain]) ir(p, 0);

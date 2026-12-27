@@ -13,7 +13,7 @@ const Puntos = {
   mirar(sim, e, partida) {
     const ahora = { rueda: sim.tiempoRueda, monedas: e.ganadas, escapes: e.volados + e.salvadas + e.botados, viejitas: e.viejitas }, a = partida.visto ||= { rueda: 0, monedas: 0, escapes: 0, viejitas: 0 };
     const mas = k => Math.max(0, ahora[k] - a[k]);
-    partida.puntos = (partida.puntos || 0) + mas("rueda") * PUNTOS.segundo * (ahora.rueda > PUNTOS.dobleDesde ? 2 : 1) * (Diva.alta(sim) ? e.ventaja("divaPuntos", 1) : 1) + mas("monedas") * PUNTOS.moneda + mas("escapes") * PUNTOS.escape + mas("viejitas") * PUNTOS.viejita;
+    partida.puntos = (partida.puntos || 0) + mas("rueda") * PUNTOS.segundo * (ahora.rueda > PUNTOS.dobleDesde ? 2 : 1) * (Diva.alta(sim) ? e.ventaja("divaPuntos", 1) : 1) * Trucos.puntos() + mas("monedas") * PUNTOS.moneda + mas("escapes") * PUNTOS.escape + mas("viejitas") * PUNTOS.viejita;
     partida.visto = ahora;
   },
   stoppie(partida, metros) { partida.puntos = (partida.puntos || 0) + metros * PUNTOS.metroStoppie; },

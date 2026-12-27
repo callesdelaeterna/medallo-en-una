@@ -10,6 +10,7 @@ class Dibujo {
   constructor(lienzo) {
     this.lienzo = lienzo; this.c = lienzo.getContext("2d");
     this.escenario = new Escenario();
+    this.truco = 0;             // Qué tan parado va en el sillín: de 0 a 1 (trucos.js).
     this.jalon = 0;             // Cuánto está jalando el manubrio: -1 = se agacha a coger impulso, 1 = jala a fondo.
     this.inclinacion = 0;       // Cuánto se echa atrás el piloto: 0 = adelante, 1 = atrás.
     this.ancla = this.meta = .3; // Dónde va la moto a lo ancho: 0 = izquierda, 1 = derecha.
@@ -61,6 +62,7 @@ class Dibujo {
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.escenario.fondo(c, izquierda, e, piso, this.tiempo, altura, camara, sim);
 
+    if (this.truco > 0 && this.cualTruco === "mano" && !sim.caido) Trucos.empinar(this.truco, ch, de);
     // Si el ladrón se la roba, la moto se dibuja más adelante y el piloto queda botado.
     const enX = ch.x, robo = enemigos?.robo || 0;
     if (enemigos?.robada) sim.sentadoX ??= ch.x - .2;
@@ -114,15 +116,15 @@ class Dibujo {
   }
 
   // Dibujo quieto de la moto en un ángulo, para "Cómo se juega" y la selección (sola: sin piloto).
-  miniatura(lienzo, grados, moto, sola, oculta, garaje) {
-    const guardado = [this.c, this.inclinacion, this.viento, this.jalon], dpr = Math.min(devicePixelRatio || 1, 2);
+  miniatura(lienzo, grados, moto, sola, oculta, garaje, truco = 0) {
+    const guardado = [this.c, this.inclinacion, this.viento, this.jalon, this.truco], dpr = Math.min(devicePixelRatio || 1, 2);
     const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, e = sola ? Math.min(ancho / 2.5, alto / 1.8) : garaje ? Math.min(ancho / 2.9, alto / 3) : Math.min(ancho / 2.9, alto / 3.3), c = lienzo.getContext("2d");
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr; this.c = c;
     const fondo = () => { c.fillStyle = oculta ? "#434c54" : "#bfe6ee"; c.fillRect(0, 0, lienzo.width, lienzo.height); };
     if (garaje) { c.setTransform(dpr, 0, 0, dpr, 0, 0); Lujos.garaje(c, ancho, alto, alto - 8 - .04 * e); c.setTransform(1, 0, 0, 1, 0, 0); } else if (!oculta) fondo();
     c.setTransform(dpr * e, 0, 0, -dpr * e, 0, (alto - 8 - (sola && !garaje ? Math.max(0, alto - 1.8 * e) / 2 : 0)) * dpr); // Si el recuadro es alto, la moto va en la mitad.
     if (!sola && !garaje) { c.fillStyle = "#3d4246"; c.fillRect(0, -1, ancho / e, 1); }
-    this.viento = garaje && !sola ? .3 : 0; this.jalon = 0;
+    this.viento = garaje && !sola ? .3 : 0; this.jalon = 0; this.truco = truco;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
     const x = ancho / e / 2 - (a > .1 ? .35 : dx / 2), tr = { x, y: r + Math.max(0, -dy), a: .3 }, de = { x: x + dx, y: tr.y + dy, a: .9 }, ch = { x, y: tr.y, a };
     const neon = garaje && Lujos.de("neon"), humo = garaje && Lujos.de("humo"), t = performance.now() / 1000;
@@ -134,7 +136,7 @@ class Dibujo {
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = "#14171a"; c.fillRect(0, 0, lienzo.width, lienzo.height);
       c.globalCompositeOperation = "destination-over"; fondo();
     }
-    [this.c, this.inclinacion, this.viento, this.jalon] = guardado;
+    [this.c, this.inclinacion, this.viento, this.jalon, this.truco] = guardado;
   }
 
   /* ---------- Llantas: se dibujan una vez y después solo giran ---------- */
@@ -291,21 +293,26 @@ class Dibujo {
     const cs = Math.cos(ch.a), sn = Math.sin(ch.a);
     this.cabezaMundo = [ch.x + hombro[0] * cs - hombro[1] * sn + .06, ch.y + hombro[0] * sn + hombro[1] * cs + .24]; // El cachete, para el beso.
     const giro = -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4));
+    let abajo = pie, giroPie = 0, otra = null;
+    if (this.truco > 0) { const como = { cadera, hombro, pie, mano }, est = ESTILO_MOTOS[sim.m.nombre], q = this.cualTruco === "mano" ? Trucos.colgado(this, ch, this.truco, est, como, sim) : Trucos.pose(this, ch.a, this.truco, est, como); for (const [de, a] of [[cadera, q.cadera], [hombro, q.hombro]]) [de[0], de[1]] = a; abajo = q.pie; otra = q.otra; this.cabezaMundo = [ch.x + hombro[0] * cs - hombro[1] * sn + .06, ch.y + hombro[0] * sn + hombro[1] * cs + .24]; } // Los trucos (trucos.js)
     this.giroMoto = ch.a; this.personaje.alas?.(this, hombro, cadera);
     const montada = this.copiloto && Gente.copiloto(this, this.copiloto, cadera, hombro, pie, giro);
-    this.cuerpo(cadera, hombro, pie, mano, giro, 0);
+    this.cuerpo(cadera, hombro, abajo, mano, giro, giroPie, otra);
     if (montada === 1) Gente.abrazo(this, cadera);
     c.restore();
   }
 
   // giroCabeza y giroPie: respecto a donde está parado el cuerpo.
-  cuerpo(cadera, hombro, pie, mano, giroCabeza, giroPie) {
-    const c = this.c, q = this.personaje, p = this.cambio > 0 && q.ya ? { ...q, ...q.ya } : q, tobillo = [pie[0], pie[1] + .08];
-    const rodilla = this.doblez(cadera, tobillo, .52, .5, 1), codo = this.doblez(hombro, mano, .38, .3, -1);
+  // otra: la pierna de atrás, cuando no va pegada a la de adelante (trucos.js).
+  cuerpo(cadera, hombro, pie, mano, giroCabeza, giroPie, otra) {
+    const c = this.c, q = this.personaje, p = this.cambio > 0 && q.ya ? { ...q, ...q.ya } : q;
+    const codo = this.doblez(hombro, mano, .38, .3, -1);
     const entre = (u, v, f) => [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f];
     // Una raya que cruza el hueso de u a v, en el punto f.
     const cruza = (u, v, f, medio, color, grosor) => { const [x, y] = entre(u, v, f), l = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = -(v[1] - u[1]) / l * medio, ny = (v[0] - u[0]) / l * medio; c.lineCap = "butt"; c.strokeStyle = color; c.lineWidth = grosor; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(x + nx, y + ny); c.stroke(); };
     // Pierna, media o bota, y tenis
+    const pierna = (pie, giroPie) => {
+    const tobillo = [pie[0] - Math.sin(giroPie) * .08, pie[1] + Math.cos(giroPie) * .08], rodilla = this.doblez(cadera, tobillo, .52, .5, 1);
     if (p.rodilla) { this.linea([entre(cadera, rodilla, .8), rodilla, tobillo], p.rodilla, .14); this.linea([entre(rodilla, tobillo, .38), tobillo], p.pierna, .14); this.linea([cadera, entre(cadera, rodilla, .86)], p.muslo, .22); }
     else { this.linea([rodilla, tobillo], p.pierna, .19); this.linea([cadera, rodilla, entre(rodilla, tobillo, p.bota ? .04 : .95)], p.muslo, .19); }
     if (p.bota) this.linea([entre(rodilla, tobillo, .12), tobillo], p.pierna, .18);
@@ -316,6 +323,9 @@ class Dibujo {
     if (p.pata) { this.curva("M-.12 .16 L.09 .17 L.12 .14 Q0 .11 -.12 .13 Z", p.brazo); for (const x of [.17, .23]) this.linea([[x, -.02], [x - .01, .035]], p.cordones, .016); } // Los dedos del Sr. Bosch
     else if (!p.bota) { this.linea([[.05, .1], [.1, .075]], p.cordones, .018); this.linea([[.1, .125], [.15, .095]], p.cordones, .018); }
     c.restore();
+    };
+    if (otra && !otra.mano) pierna(otra.pie, otra.giro);
+    pierna(pie, giroPie);
     const foto = p.bolso && this.foto; // Mientras toma la foto, el otro brazo sigue en el manubrio.
     if (foto) { const q = [hombro[0] + .05, hombro[1] - .03], m = [mano[0] + .02, mano[1]]; this.linea([q, this.doblez(q, m, .38, .3, -1), m], "#0f1114", .13); this.circulo(m[0], m[1], .08, "#b8815a"); }
     // Ropa de arriba. k: un punto del torso (f: de hombro a cadera; lado: positivo hacia el pecho)
@@ -355,6 +365,12 @@ class Dibujo {
     else if (p.brazo === p.torso) this.linea([entre(hombro, codo, .15), codo], p.brillo, .025); // Para que el brazo no se pierda en el torso.
     cruza(codo, mano, .72, .075, p.puno, .045);
     this.circulo(mano[0], mano[1], .085, p.guante);
+    if (otra?.mano) { // El otro brazo, el que va a la calle.
+      const m = otra.mano, codo = this.doblez(hombro, m, .44, .4, 1);
+      if (otra.roza) for (let i = 0; i < 4; i++) { const v = (this.tiempo * 3 + i / 4) % 1; this.circulo(m[0] - v * .1 * i, m[1] + v * .32, .03 + v * .05, `rgba(225,220,210,${.45 * (1 - v)})`); } // Polvito
+      this.linea([hombro, codo, m], p.antebrazo, p.antebrazo === p.brazo ? .14 : .11); this.linea([hombro, entre(hombro, codo, .76)], p.brazo, .17); this.linea([entre(hombro, codo, .15), entre(hombro, codo, .7)], p.brillo, .025);
+      cruza(codo, m, .72, .075, p.puno, .045); this.circulo(m[0], m[1], .08, p.guante);
+    }
     encima();
   }
 

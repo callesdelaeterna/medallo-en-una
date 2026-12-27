@@ -13,8 +13,8 @@ const Parceros = {
     // Uno queda atrás y el otro adelante. Al final aceleran y se pierden.
     const sitios = [[-3.2, -9, MOTOS.laCien, 0], [3.0, -5, MOTOS.la175, 1.7]].map(([fin, desde, m, fase]) =>
       ({ p: x + desde + (fin - desde) * suave(e.t / LLEGAN) + 7 * ida * ida, m, fase }));
-    const antes = [d.personaje, d.inclinacion, d.jalon, d.cabezaMundo, d.beso, d.copiloto, d.foto];
-    d.beso = false; d.copiloto = d.foto = 0;
+    const antes = [d.personaje, d.inclinacion, d.jalon, d.cabezaMundo, d.beso, d.copiloto, d.foto, d.truco];
+    d.beso = false; d.copiloto = d.foto = d.truco = 0;
     sitios.forEach(({ p, m, fase }, i) => {
       const r = m.radioLlanta, L = m.entreEjes, pendiente = Math.atan2(sim.loma(p + L) - sim.loma(p), L);
       const a = pendiente + (.66 + .07 * Math.sin(e.t * 2.3 + fase)) * suave((e.t - 1 - fase * .2) / .6);
@@ -27,7 +27,7 @@ const Parceros = {
       d.personaje = banda[i]; d.piloto(ch, falso, 1);
       sitios[i].y = tr.y;
     });
-    [d.personaje, d.inclinacion, d.jalon, d.cabezaMundo, d.beso, d.copiloto, d.foto] = antes;
+    [d.personaje, d.inclinacion, d.jalon, d.cabezaMundo, d.beso, d.copiloto, d.foto, d.truco] = antes;
     for (const [desde, hasta, i, frase] of FRASES_PARCEROS) if (e.t > desde && e.t < hasta && !sim.caido) e.globo(d, sitios[i].p + .1, sitios[i].y + 2.05, frase, 24);
   },
 

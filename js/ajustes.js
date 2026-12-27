@@ -74,6 +74,12 @@ const AJUSTES = {
   reyBotella: 0.5,        // Santi: cuánto lo mueven los botellazos (0.5 = la mitad).
   perroMonedas: 4,        // Sr. Bosch: monedas de más en cada grupo.
 
+  // --- TRUCO: pararse en el sillín cuando va en una rueda ---
+  trucoPuntos: 2,         // Por cuánto se multiplican los puntos de cada segundo parado. 1 = igual que sentado.
+  trucoPulso: 0.8,        // Cuánta ayuda de equilibrio queda estando parado. 1 = la misma, más bajo = más difícil.
+  trucoTiempo: 0.35,      // Segundos que se demora en pararse o sentarse.
+  trucoDesde: 14,         // Grados que debe llevar la moto levantada para poder pararse.
+
   // --- FOTOS ---
   fotoCada: 11,           // Segundos, más o menos, entre las fotos que toma Calles mientras maneja. 0 = no toma.
 
@@ -485,6 +491,70 @@ const MOTOS = {
     velocidadMaxima: 29,  // Metros por segundo (29 = 104 km/h).
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+  la200: {
+    nombre: "La Nipona",
+    descripcion: "Japonesa noventera de dos tiempos: fina y brava",
+    barras: { velocidad: 80, fuerza: 80, peso: 33, dificultad: 56 }, // Solo para la pantalla de selección (de 0 a 100).
+    precio: 900,          // Monedas que cuesta.
+    peso: 118,            // Kilos, sin piloto.
+    entreEjes: 1.45,      // Distancia entre los centros de las llantas.
+    radioLlanta: 0.335,   
+    pesoAdelante: 0.65,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.84,       // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.7, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 465,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.76,        // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 205,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 250,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 795,   // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 50,       // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 580,  // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 25,  // Metros por segundo (25 = 90 km/h).
+    equilibrio: 37,       // Grados donde actúa la ayuda.
+    zonaAyuda: 22,        // Grados a cada lado del equilibrio donde hay ayuda.
+  },
+  la125: {
+    nombre: "La Candela",
+    descripcion: "Motocross dos tiempos: livianita y chillona",
+    barras: { velocidad: 82, fuerza: 78, peso: 20, dificultad: 66 }, // Solo para la pantalla de selección (de 0 a 100).
+    precio: 1000,          // Monedas que cuesta.
+    peso: 95,            // Kilos, sin piloto.
+    entreEjes: 1.443,      // Distancia entre los centros de las llantas.
+    radioLlanta: 0.335,   
+    pesoAdelante: 0.65,   // Centro de peso: metros adelante del eje trasero. Más bajo = levanta más fácil.
+    pesoAlto: 0.86,       // Centro de peso: altura desde el piso. Más alto = levanta más fácil.
+    resistenciaGiro: 0.7, // Qué tanto le cuesta girar. Más alto = sube y baja más lento.
+    gas: 430,             // Fuerza del gas. Más alto = levanta más brusco.
+    gasEnDos: 0.76,        // Parte del gas que se usa en dos llantas. Más alto = acelera más (pasando de 0.75 se levanta sola).
+    golpe: 190,           // Fuerza extra del clutchazo. Más alto = levanta más de una.
+    tiempoClutchazo: 0.4, // Segundos que tienes para soltar y volver a pisar el gas.
+    freno: 228,           // Fuerza del freno trasero. Más alto = baja más brusco.
+    frenoSalvador: 725,   // Fuerza del freno a los 90 grados. Más alto = te salva de más atrás.
+    frenoCorte: 20,       // Cuánto corta el freno el giro hacia atrás. 0 = nada.
+    frenoMotor: 38,       // Cuánto retiene la moto al soltar el gas. Más alto = la rueda baja antes.
+    frenoDelantero: 515,  // Fuerza del freno delantero. Más alto = para antes y levanta más la cola.
+    frenadoExtra: 2,      // Refuerzo para parar en menos metros, sin mover la cola.
+    tiempoStoppie: 0.25,  // Segundos en que el freno delantero llega a fondo. Más alto = cola más lenta.
+    soltarStoppie: 0.1,   // Segundos en que el freno afloja durante el stoppie. Más alto = más suave.
+    aireStoppie: 0.3,     // Cuánto frena el aire en el stoppie. Más bajo = stoppies más largos.
+    velocidadStoppie: 5,  // Por debajo de esta velocidad la cola casi no levanta (5 = 18 km/h).
+    equilibrioStoppie: 40, // Grados de cola arriba donde la ayuda es máxima.
+    ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
+    pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
+    velocidadMaxima: 26,  // Metros por segundo (26 = 94 km/h).
+    equilibrio: 37,       // Grados donde actúa la ayuda.
+    zonaAyuda: 22,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
   laSuper: {
     nombre: "La Cohete",

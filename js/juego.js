@@ -91,6 +91,8 @@ const lista = m => [
   [AJUSTES, "turboFuerza", "Turbo: qué tan duro empuja", .3, 2, .1],
   [AJUSTES, "turboTope", "Turbo: velocidad máxima", 1, 1.6, .05],
   [AJUSTES, "turboDura", "Turbo: segundos", 1, 6, .5],
+  [AJUSTES, "trucoPulso", "Truco: ayuda estando parado", .3, 1, .05],
+  [AJUSTES, "trucoPuntos", "Truco: por cuánto valen los puntos", 1, 4, .5],
   [AJUSTES, "monedas", "Monedas en cada grupo", 0, 20, 1],
   [AJUSTES, "viejita", "Viejita: 1 = sale, 0 = no", 0, 1, 1],
   [AJUSTES, "viejitaAviso", "Viejita: segundos de aviso", 1.2, 4, .1],
@@ -178,6 +180,7 @@ for (const pedal of ["gas", "freno"]) {
 // El turbo: un toque gasta una lata.
 function turbo() { if (pantalla === "jugando" && espera <= 0) Energia.soltar(enemigos, sim); }
 $("turbo").addEventListener("pointerdown", e => { e.preventDefault(); turbo(); });
+$("truco").addEventListener("pointerdown", e => { e.preventDefault(); truco(); }); // trucos.js
 let energiaVista = "";
 function verEnergia() {
   const e = enemigos, ver = e.latas + " " + (e.molesta ? "!" : "") + Math.round(40 * e.turbo / AJUSTES.turboDura); if (ver === energiaVista) return; energiaVista = ver;
@@ -192,6 +195,7 @@ addEventListener("keydown", e => {
   if (TECLAS[e.key]) { e.preventDefault(); if (pantalla === "elegir" && !e.repeat) cambiarMoto(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "pintar" && !e.repeat) cambiarMotoPintar(e.key === "ArrowRight" ? 1 : -1); if (pantalla === "jugando") dedos[TECLAS[e.key]].add("tecla"); }
   else if (e.repeat) return;
   else if (e.key === "ArrowUp" || e.key === " ") { if (pantalla === "jugando") { e.preventDefault(); turbo(); } }
+  else if (e.key === "ArrowDown" || tecla === "t") { if (pantalla === "jugando") { e.preventDefault(); truco(); } }
   else if (tecla === "m") cambiarSonido();
   else if (tecla === "r" && ["jugando", "pausa", "fin"].includes(pantalla)) reiniciar();
   else if (tecla === "p" || tecla === "escape") {
@@ -224,7 +228,7 @@ function reiniciar() {
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante;
   // Lo mejor de esta partida.
   partida = { id: Date.now(), rueda: 0, stoppie: 0, nuevoRueda: false, nuevoStoppie: false, caida: 0, stoppieActual: null };
-  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); sonido.nueva(); $("casco").className = "";
+  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); Trucos.reiniciar(); sonido.nueva(); $("casco").className = "";
   mostrar("jugando");
 }
 function pausar() { if (pantalla === "jugando" && !sim.caido) { guardarPartida(); mostrar("pausa"); } }
@@ -289,6 +293,7 @@ function terminar() {
 }
 function alMenu() {
   guardarRueda(); espera = 0;
+  Trucos.reiniciar();
   if (partida) partida.id = 0; // Lo guardado se queda guardado aunque empiece otra.
   if (cerrada(MOTO)) { MOTO = motoGuardada(); ponerMoto(); }
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
@@ -307,6 +312,7 @@ for (const p of PERSONAJES) {
 }
 // Pone en el juego la moto elegida, con sus récords y sus sliders.
 function ponerMoto() {
+  Trucos.reiniciar();
   m = MOTOS[MOTO]; [sim.m, sim.a] = Mejoras.poner(m, AJUSTES, mejoras[MOTO]);
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
   claveRecord = "record-" + MOTO; claveStoppie = "record-stoppie-" + MOTO;
@@ -379,7 +385,7 @@ $("btnOtra").onclick = e => { if (e.detail === 0) otraVez(); }; // Solo teclado.
 document.querySelectorAll(".alMenu").forEach(b => b.onclick = alMenu);
 document.querySelectorAll(".abreAyuda").forEach(b => b.onclick = () => {
   antesDeAyuda = pantalla; mostrar("ayuda");
-  document.querySelectorAll("#trucos canvas").forEach(c => dibujo.miniatura(c, Number(c.dataset.angulo), m));
+  document.querySelectorAll("#trucos canvas").forEach(c => dibujo.miniatura(c, Number(c.dataset.angulo), m, false, false, false, c.dataset.truco ? 1 : 0));
 });
 addEventListener("blur", pausar);
 document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
@@ -403,6 +409,7 @@ function pista() {
 // Las instrucciones para aprender se quedan hasta que la persona lo logre una vez.
 const hecho = leer("hecho", { wheelie: IDS.some(id => leer("record-" + id, 0) > 1), stoppie: IDS.some(id => leer("record-stoppie-" + id, 0) > 0) });
 function aprendio(que) { if (!hecho[que]) { hecho[que] = true; guardar("hecho", hecho); } }
+const PARATE = "¡Tocá el muñeco y hacé el truco!";
 const VOLATE = "¡Tocá el rayo y volátele!";
 function textoPista() {
   if (sim.tiempoRueda > 1) aprendio("wheelie");
@@ -410,6 +417,7 @@ function textoPista() {
   if (enemigos.detenido) return "";
   if (!sim.caido && enemigos.latas > 0 && enemigos.molesta && !vistos[VOLATE]) return VOLATE;
   if (!sim.caido && enemigos.aviso) return enemigos.aviso;
+  if (sim.tiempoRueda > 3 && !Trucos.hechos && !vistos[PARATE] && Trucos.puede(sim, enemigos)) return PARATE;
   if (!sim.caido && sim.gasCortado) return "Con los dos, manda el FRENO";
   // Aviso del reductor, un segundo y medio antes de llegar.
   const x = sim.chasis.getPosition().x;
@@ -452,6 +460,7 @@ function ciclo(ahora) {
       if (sim.caido && !preso && pantalla === "jugando" && Equipo.salva(sim, partida, enemigos)) { $("casco").className = "salvo"; if (sonido.ctx && !sonido.callado) sonido.campanas([392, 523, 784], .08); mensajeUnaVez("¡El casco te salvó!"); }
       enemigos.fotografo = !!dibujo.personaje.bolso;
       const frase = enemigos.paso(PASO, sim); if (frase && pantalla === "jugando") mensajeUnaVez(frase);
+      Trucos.paso(PASO, sim, enemigos);
       if (preso) { // Los tombos le van parando la moto.
         for (const c of [sim.chasis, sim.trasera, sim.delantera]) { const v = c.getLinearVelocity(); c.setLinearVelocity(new planck.Vec2(v.x * .975, v.y)); }
         if (!sim.caido) continue;
@@ -474,6 +483,7 @@ function ciclo(ahora) {
   // La pantalla tiembla al pisar la aguapanela.
   const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 || (enemigos.vieja?.golpe > 0 && enemigos.vieja.golpe < .35) ? 5 : enemigos.turbo > 0 ? 1.6 : 0;
   $("lienzo").style.transform = tiembla ? `translate(${Math.sin(ahora * .071) * tiembla}px, ${Math.sin(ahora * .093) * tiembla}px) scale(1.04)` : "";
+  dibujo.truco = suave(Trucos.f); dibujo.cualTruco = Trucos.tipo;
   dibujo.cuadro(sim, sobrante / PASO, dt, pantalla === "menu" ? null : enemigos);
   if (pantalla === "jugando") {
     const stoppie = sim.inclinacion < -4 && !sim.caido;
@@ -483,7 +493,7 @@ function ciclo(ahora) {
     $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h";
     $("monedas").hidden = !enemigos.ganadas; $("cuantas").textContent = enemigos.ganadas;
     $("casco").hidden = !Equipo.mio.casco || (partida.casco && $("casco").className !== "salvo");
-    verEnergia(); $("pista").textContent = pista();
+    verEnergia(); verTruco(); $("pista").textContent = pista();
     $("mensaje").classList.toggle("ver", performance.now() < mensajeHasta);
     // Marco de cámara: alguien te está grabando.
     const graba = sim.tiempoRueda > 2 && !stoppie && !sim.caido;

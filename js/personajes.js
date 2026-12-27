@@ -35,7 +35,7 @@ const PERSONAJES = [
     alas: (d, hombro, cadera) => { if (d.cambio > 0) Leyenda.atras(d, hombro, cadera); },
   },
   {
-    id: "reptil", nombre: "Reptil", rol: "Sangre fría", fondo: "#3b4248", letra: "#fff",
+    id: "reptil", truco: "mano", nombre: "Reptil", rol: "Sangre fría", fondo: "#3b4248", letra: "#fff",
     torso: "#5f8a22", brillo: "#79a92b", brazo: "#5f8a22", antebrazo: "#5f8a22", guante: "#1b1e23", puno: "#9CC634", franjas: ["#79a92b", "#4a6f19", "#79a92b"], cinturon: "#1b1e23",
     muslo: "#2b3036", pierna: "#1b1e23", bota: true, rayasPierna: ["#9CC634", "#9CC634", "#9CC634"], tenis: "#1b1e23", suela: "#9CC634", cordones: "#9CC634",
     // Persona barbada y cejona; en una rueda se vuelve lagarto: js/reptil.js.

@@ -72,16 +72,20 @@ button:disabled { opacity:.35; cursor:default; }
 #freno { left:var(--izq); background:rgba(27,30,35,.5); }
 #gas { right:var(--der); background:rgba(0,147,181,.5); }
 
-/* Turbo: el botón va encima del freno y la barra de energía encima del gas, a la misma altura. */
-#turbo { position:fixed; left:calc(var(--izq) + 28px); bottom:calc(var(--aba) + 94px); width:56px; min-height:56px; padding:12px; border-radius:50%; border:3px solid rgba(255,255,255,.35); background:rgba(27,30,35,.5); color:rgba(255,255,255,.4); touch-action:none; z-index:1; }
-#turbo::before { content:""; position:absolute; inset:-14px -22px -4px; }
-#turbo * { pointer-events:none; }
+/* El turbo va encima del freno, con su barra de energía arriba, y el truco encima del gas, a la misma altura. */
+#turbo, #truco { position:fixed; bottom:calc(var(--aba) + 94px); width:56px; min-height:56px; padding:12px; border-radius:50%; border:3px solid rgba(255,255,255,.35); background:rgba(27,30,35,.5); color:rgba(255,255,255,.4); touch-action:none; z-index:1; }
+#turbo { left:calc(var(--izq) + 28px); }
+#truco { right:calc(var(--der) + 28px); }
+#truco.listo { background:var(--azul); border-color:#fff; color:#fff; }
+#truco.puesto { background:var(--verde); border-color:#fff; color:var(--negro); }
+#turbo::before, #truco::before { content:""; position:absolute; inset:-14px -22px -4px; }
+#turbo *, #truco * { pointer-events:none; }
 #turbo.listo { background:var(--verde); border-color:#fff; color:var(--negro); animation:late 1s infinite; }
 #turbo.volate { animation-duration:.35s; box-shadow:0 0 0 7px rgba(156,198,52,.4); } /* Hay un enemigo: con el turbo se le vuela. */
 #turbo.prendido { background:#ff7a1a; border-color:#fff; color:#fff; }
 @keyframes late { 50% { transform:scale(1.08); } }
-#energia { position:fixed; right:calc(var(--der) + 47px); bottom:calc(var(--aba) + 94px); width:18px; height:min(26vh, 120px); display:flex; flex-direction:column-reverse; gap:3px; pointer-events:none; }
-#energia i { flex:1; border-radius:5px; border:2px solid rgba(255,255,255,.75); background:linear-gradient(to top, var(--verde) var(--lleno, 0%), rgba(27,30,35,.5) var(--lleno, 0%)); }
+#energia { position:fixed; left:calc(var(--izq) + 20px); bottom:calc(var(--aba) + 162px); width:72px; height:16px; display:flex; gap:3px; pointer-events:none; }
+#energia i { flex:1; border-radius:5px; border:2px solid rgba(255,255,255,.75); background:linear-gradient(to right, var(--verde) var(--lleno, 0%), rgba(27,30,35,.5) var(--lleno, 0%)); }
 
 /* Visor de cámara */
 #visor i { position:fixed; width:38px; height:38px; border:4px solid #fff; pointer-events:none; }
@@ -131,7 +135,7 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 /* El Taller */
 #taller { gap:clamp(8px, 3vh, 18px); }
 #plata { margin-left:.5em; font-size:var(--texto); font-weight:700; font-variant-numeric:tabular-nums; }
-#vitrina { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; max-width:900px; }
+#vitrina { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; width:100%; max-width:900px; }
 #vitrina article { display:flex; flex-direction:column; background:rgba(255,255,255,.1); border-radius:14px; overflow:hidden; }
 #vitrina canvas { display:block; width:100%; height:clamp(50px, 15vh, 120px); }
 #vitrina h3 { font-size:var(--texto); font-weight:800; margin:4px 0; line-height:1.15; }
@@ -140,7 +144,8 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 .centro #vitrina button.mia { background:rgba(255,255,255,.16); }
 .centro #vitrina button:disabled { background:rgba(255,255,255,.12); opacity:.75; }
 .centro #vitrina button.confirmar { background:var(--verde); color:var(--negro); }
-@media (max-height:560px) { #vitrina p { display:none; } } /* En el celular, ocho motos caben sin la descripción. */
+@media (max-height:560px) { #vitrina p { display:none; } } /* En el celular caben sin la descripción. */
+@media (max-height:340px) { #vitrina canvas { height:38px; } }
 /* Top 100 y Mi cuenta */
 [data-pantalla=tabla] #tabla, [data-pantalla=micuenta] #micuenta { display:flex; }
 #tabla, #micuenta { background:var(--negro); gap:clamp(6px, 2.4vh, 16px); }
@@ -296,7 +301,7 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #finNumero small { font-size:.42em; font-weight:700; margin-left:.18em; }
 #finTexto { margin-top:6px; display:flex; justify-content:center; gap:22px; font-size:var(--texto); font-weight:600; margin-bottom:6px; white-space:nowrap; }
 #ayuda { background:var(--negro); gap:12px; }
-#trucos { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; width:100%; max-width:980px; }
+#trucos { display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; width:100%; max-width:980px; }
 #trucos article { background:#fff; color:var(--negro); border-radius:14px; overflow:hidden; padding-bottom:10px; }
 #trucos canvas { display:block; width:100%; height:clamp(92px, 29vh, 190px); }
 #trucos h3 { font-size:clamp(14px, 3.8vh, 19px); font-weight:800; margin-top:8px; }
@@ -306,5 +311,5 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 #girar svg { width:96px; }
 @media (orientation:portrait) and (pointer:coarse) { #girar { display:flex; } }
 @media (max-height:350px) { #menu footer { gap:4px; padding-bottom:max(8px, env(safe-area-inset-bottom)); } .par button { min-height:46px; } }
-@media (max-width:640px) { #finTexto { gap:16px; } .trio { grid-template-columns:126px auto 126px; } .pedal { width:100px; height:72px; } #turbo { left:calc(var(--izq) + 22px); bottom:calc(var(--aba) + 88px); } #energia { right:calc(var(--der) + 41px); bottom:calc(var(--aba) + 88px); } #pista { left:calc(var(--izq) + 112px); right:calc(var(--der) + 112px); font-size:12px; } #trucos p { padding:2px 6px 0; } }
+@media (max-width:640px) { #finTexto { gap:16px; } .trio { grid-template-columns:126px auto 126px; } .pedal { width:100px; height:72px; } #turbo, #truco { bottom:calc(var(--aba) + 88px); } #turbo { left:calc(var(--izq) + 22px); } #truco { right:calc(var(--der) + 22px); } #energia { left:calc(var(--izq) + 14px); bottom:calc(var(--aba) + 156px); } #pista { left:calc(var(--izq) + 112px); right:calc(var(--der) + 112px); font-size:12px; } #trucos p { padding:2px 6px 0; } }
 
