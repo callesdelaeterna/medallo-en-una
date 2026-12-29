@@ -31,6 +31,7 @@ const Voces = {
 
   // tarde: segundos de espera antes de hablar.
   decir(s, id, tarde = 0) {
+    if (mapa === "sinbajar") return; // En Sin Bajarla no habla nadie.
     const { ctx } = s, audio = s.voces[id], t = ctx.currentTime + tarde; if (!audio || t < s.hastaVoz) return;
     const fin = s.hastaVoz = t + audio.duration, voz = ctx.createBufferSource(), vol = ctx.createGain();
     voz.buffer = audio; vol.gain.value = VOZ.volumen; voz.connect(vol).connect(ctx.destination); voz.start(t);
