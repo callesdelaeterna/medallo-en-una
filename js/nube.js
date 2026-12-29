@@ -2,6 +2,7 @@
    - jugadores/{id}: todo lo del jugador (récords, monedas, compras). Solo lo lee y lo cambia su dueño.
    - tabla/{id}: el apodo y la mejor partida, para el Top 100. Lo ve todo el mundo.
    - endos/{id}: el apodo y el endo más largo, para la otra lista del Top 100. También lo ve todo el mundo.
+   - ruedas/{id}: el apodo y la rueda más larga, en segundos, para la tercera lista. También lo ve todo el mundo.
    El juego sigue guardando en el celular como siempre; esto sube una copia y la baja en los otros celulares.
    Los datos de NUBE no son una contraseña: siempre quedan a la vista. Lo que protege son las reglas (referencias/firestore.rules). */
 const NUBE = {
@@ -11,7 +12,7 @@ const NUBE = {
 const FIREBASE = "https://www.gstatic.com/firebasejs/12.12.0/firebase-";
 
 /* ---------- Qué se guarda en la cuenta ---------- */
-const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "liberadas", "escapes", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
+const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "liberadas", "escapes", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorRueda", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
 const esDelJugador = k => DEL_JUGADOR.includes(k) || k.startsWith("record-");
 const Progreso = {
   leer() { const p = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (esDelJugador(k)) { const v = leer(k, null); if (v !== null) p[k] = v; } } return p; },
@@ -32,6 +33,7 @@ const Progreso = {
       else if (k === "registro") { r[k] = { ...x, ...y }; for (const m in x) if (!y[m] || (a["record-" + m] || 0) >= (b["record-" + m] || 0)) r[k][m] = x[m]; }
       else if (k === "mejor") r[k] = x.puntos >= y.puntos ? x : y;
       else if (k === "mejorEndo") r[k] = x.metros >= y.metros ? x : y;
+      else if (k === "mejorRueda") r[k] = x.segundos >= y.segundos ? x : y;
       else if (k === "regalo") r[k] = dia(x) >= dia(y) ? x : y;
       else if (k === "misiones") {
         if (dia(x) !== dia(y)) r[k] = dia(x) > dia(y) ? x : y;
@@ -45,6 +47,9 @@ const Progreso = {
 const iguales = (a, b) => { const o = v => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, o(v[k])])) : v; return JSON.stringify(o(a)) === JSON.stringify(o(b)); };
 
 /* ---------- Lo que habla con Firebase. Solo se descarga cuando hace falta. ---------- */
+// Cada lista del Top 100: dónde está en la nube y por qué número se ordena.
+const LISTAS = { puntos: ["tabla", "puntos"], rueda: ["ruedas", "segundos"], endo: ["endos", "metros"] };
+const sinPermiso = e => { if (e?.code !== "permission-denied") throw e; };
 let puente = null;
 function conectar() {
   return puente ||= (async () => {
@@ -64,8 +69,9 @@ function conectar() {
       }),
       ponerTabla: (id, fila) => fs.setDoc(doc("tabla", id), { ...fila, cuando: fs.serverTimestamp() }),
       ponerEndo: (id, fila) => fs.setDoc(doc("endos", id), { ...fila, cuando: fs.serverTimestamp() }),
-      pagina: async (cuantos, ultimo, cual = "puntos") => { const s = await fs.getDocs(fs.query(fs.collection(db, cual === "endo" ? "endos" : "tabla"), fs.orderBy(cual === "endo" ? "metros" : "puntos", "desc"), ...(ultimo ? [fs.startAfter(ultimo)] : []), fs.limit(cuantos))); return { filas: s.docs.map(d => ({ id: d.id, ...d.data() })), ultimo: s.docs.at(-1) }; },
-      borrarTodo: async id => { await au.reauthenticateWithPopup(auth.currentUser, google); await fs.deleteDoc(doc("tabla", id)); await fs.deleteDoc(doc("endos", id)); await fs.deleteDoc(doc("jugadores", id)); await au.deleteUser(auth.currentUser); }
+      ponerRueda: (id, fila) => fs.setDoc(doc("ruedas", id), { ...fila, cuando: fs.serverTimestamp() }),
+      pagina: async (cuantos, ultimo, cual = "puntos") => { const s = await fs.getDocs(fs.query(fs.collection(db, LISTAS[cual][0]), fs.orderBy(LISTAS[cual][1], "desc"), ...(ultimo ? [fs.startAfter(ultimo)] : []), fs.limit(cuantos))); return { filas: s.docs.map(d => ({ id: d.id, ...d.data() })), ultimo: s.docs.at(-1) }; },
+      borrarTodo: async id => { await au.reauthenticateWithPopup(auth.currentUser, google); await fs.deleteDoc(doc("tabla", id)); await fs.deleteDoc(doc("endos", id)); await fs.deleteDoc(doc("ruedas", id)).catch(sinPermiso); await fs.deleteDoc(doc("jugadores", id)); await au.deleteUser(auth.currentUser); }
     };
   })().catch(e => { puente = null; throw e; });
 }
@@ -89,7 +95,7 @@ const Nube = {
   },
   async bajar(f) {
     const hay = await f.leer(this.cuenta.id);
-    if (!hay) this.anotar({ ...this.cuenta, sucio: true, enviado: "", enviadoEndo: "" }); // La nube está vacía: se vuelve a subir.
+    if (!hay) this.anotar({ ...this.cuenta, sucio: true, enviado: "", enviadoEndo: "", enviadoRueda: "" }); // La nube está vacía: se vuelve a subir.
     if (hay && hay.rev !== this.cuenta.rev) this.recibir(hay); else if (this.cuenta.sucio) this.luego(0); else this.ver("lista");
   },
   // Llegó algo de otro celular. Se aplica solo en los menús, para no dañar una partida.
@@ -133,6 +139,9 @@ const Nube = {
       if (fila && envio !== this.cuenta.enviado) { await f.ponerTabla(this.cuenta.id, fila); this.anotar({ ...this.cuenta, enviado: envio }); Tabla.vencer("puntos"); }
       const n = leer("mejorEndo", null), envioEndo = n?.metros > 0 && apodo ? apodo + "|" + n.metros : "";
       if (envioEndo && envioEndo !== this.cuenta.enviadoEndo) { await f.ponerEndo(this.cuenta.id, { apodo, metros: n.metros, piloto: n.piloto, moto: n.moto }); this.anotar({ ...this.cuenta, enviadoEndo: envioEndo }); Tabla.vencer("endo"); }
+      const w = Puntos.mejorRueda(), envioRueda = w && apodo ? apodo + "|" + w.segundos : "";
+      // Si las reglas de esta lista todavía no están puestas en Firebase, lo demás sigue igual y se intenta la próxima vez.
+      if (envioRueda && envioRueda !== this.cuenta.enviadoRueda) await f.ponerRueda(this.cuenta.id, { apodo, segundos: w.segundos, piloto: w.piloto, moto: w.moto }).then(() => { this.anotar({ ...this.cuenta, enviadoRueda: envioRueda }); Tabla.vencer("rueda"); }, sinPermiso);
       this.ver("lista");
     } catch (e) { this.ver("sinRed"); this.luego(60); throw e; } finally { this.ocupada = false; }
   },

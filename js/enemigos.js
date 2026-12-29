@@ -115,7 +115,7 @@ class Enemigos {
   get aviso() {
     if (this.detenido) return "";
     if (this.vieja?.avisada && !this.vieja.salta && !this.vieja.golpe) return "¡Una viejita! Tocá FRENO";
-    if (this.libera > 0) return `¡Te ganaste ${this.gano}! 🏍️`;
+    if (this.libera > 0) return `¡Te ganaste ${this.gano}!`;
     if (this.cambio > 0 && this.cambio < 3 && this.poder) return this.poder.aviso;
     if (this.tipo === "parceros" && this.t < 3) return "¡Llegaron los parceros! 🤘";
     if (this.tipo === "beso" && this.t < 2) return "¡Uy, parce! Te salió admiradora";
@@ -133,7 +133,8 @@ class Enemigos {
   }
 
   // Segundos libres entre un evento y otro.
-  descanso() { return this.a.descansoMin + Math.random() * Math.max(0, this.a.descansoMax - this.a.descansoMin); }
+  // apura: al aguantar mucho en una rueda, el descanso se va acortando un poquito.
+  descanso() { return (this.a.descansoMin + Math.random() * Math.max(0, this.a.descansoMax - this.a.descansoMin)) * (1 - (this.apura || 0)); }
 
   // A quién le toca salir.
   sale(sim) {
@@ -158,6 +159,7 @@ class Enemigos {
 
   paso(dt, sim) {
     if (this.poder) this.pasoPoder(dt, sim);
+    this.apura = this.a.apuraCuanto * Math.min(1, Math.max(0, (sim.tiempoRueda - this.a.apuraDesde) / Math.max(1, this.a.apuraHasta - this.a.apuraDesde)));
     sim.garras = this.cambio > 0 && !!this.poder?.garras; // Reptil no patina.
     sim.pulso = this.ventaja("leyendaPulso", 1); // Gaviria se equilibra mejor.
     if (this.detenido) { this.t += dt; this.distancia = Math.max(1.35, this.distancia - dt); return; }

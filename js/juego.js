@@ -254,13 +254,24 @@ function anotarStoppie({ s, m: metros }) {
 // El monedero: las monedas que quedan por gastar.
 let monedero = leer("monedero", 0);
 function guardarMonedas() { const nuevas = enemigos.ganadas - (partida?.cobradas || 0); if (!partida || nuevas <= 0) return; partida.cobradas = enemigos.ganadas; monedero += nuevas; guardar("monedero", monedero); }
-function guardarRueda() { guardarMonedas(); Misiones.guardar(); if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { ...leer("registro", {})[MOTO], piloto: quien.id, fecha: Date.now(), tuneada: tuneada(MOTO) } }); } }
+function guardarRueda() { guardarMonedas(); if (partida) Puntos.rueda(partida.rueda); Misiones.guardar(); if (record.rueda > ruedaGuardada) { ruedaGuardada = record.rueda; guardar(claveRecord, record.rueda); guardar("registro", { ...leer("registro", {}), [MOTO]: { ...leer("registro", {})[MOTO], piloto: quien.id, fecha: Date.now(), tuneada: tuneada(MOTO) } }); } }
 // Aguantó los segundos de una moto que no se vende: queda guardada de una vez.
 function liberarMoto(id) {
   if (id === "laSuper") { liberada = true; guardar("liberada", true); } else { liberadas[id] = true; guardar("liberadas", liberadas); }
-  partida.libero = id; enemigos.gano = MOTOS[id].nombre; enemigos.libera = 4;
+  partida.libero = id; celebrar(MOTOS[id].nombre + " 🏍️");
   if (sonido.ctx && !sonido.callado) sonido.campanas([523, 659, 784, 1047, 1319], .1);
 }
+
+function celebrar(que) { enemigos.gano = que; enemigos.libera = 4; }
+// Las monedas por aguantar: 50 a los 50 s, 100 a los 100 s, 150 a los 150 s... Cada una, una vez por partida.
+function pagarAguante(s) {
+  const cada = AJUSTES.aguanteCada, va = partida.aguante || 0; if (creador || !(cada > 0) || s < cada * (va + 1)) return;
+  const n = AJUSTES.aguanteMonedas * (va + 1); partida.aguante = va + 1; partida.premio = (partida.premio || 0) + n; monedero += n; guardar("monedero", monedero);
+  mensaje(`¡${cada * (va + 1)} segundos! +${n} monedas`);
+}
+// Lo que se gana aguantando y no se vende (lujos.js). Se celebra una sola vez en la vida.
+const POR_AGUANTE = [[EXCLUSIVAS.oro, "la pintura Oro puro ✨"], [EXCLUSIVAS.esmeralda, "la pintura Esmeralda 💎"], [NEONES.leyenda, "el Aura legendaria 👑"]];
+function verPorAguante(s) { for (const [q, nombre] of POR_AGUANTE) { const clave = q === EXCLUSIVAS.oro ? "¡Te ganaste la pintura Oro puro!" : "gano-" + q.nombre; if (s >= q.meta && !vistos[clave]) { yaVisto(clave); if (!creador) celebrar(nombre); } } }
 
 // Lo que se dice al caer, según cuántos segundos aguantó.
 const comoTeFue = s => s < 2 ? "¡Uy, pa'l piso!" : s < 6 ? "Ahí vas cogiendo, parce" : s < 15 ? "¡Eso, qué nota!" : "¡Puro Bike Life!";
@@ -274,7 +285,7 @@ function contarEscapes() {
   if (antes < EXCLUSIVAS.marrano.meta && total >= EXCLUSIVAS.marrano.meta) mensajeUnaVez("¡Te ganaste la pintura Marrano! 🐷");
 }
 function animar() {
-  if (mapa !== "chill") { contarEscapes(); Misiones.mirar(sim, enemigos, partida); Puntos.mirar(sim, enemigos, partida); if (sim.tiempoRueda >= EXCLUSIVAS.oro.meta) mensajeUnaVez("¡Te ganaste la pintura Oro puro!"); }
+  if (mapa !== "chill") { contarEscapes(); Misiones.mirar(sim, enemigos, partida); Puntos.mirar(sim, enemigos, partida); verPorAguante(sim.tiempoRueda); }
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
   const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || enemigos.vieja || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
@@ -296,7 +307,7 @@ function terminar() {
   $("finNumero").innerHTML = uno(partida.rueda) + "<small>s</small>";
   // Una sola línea: datos y premios.
   const escapes = enemigos.volados + enemigos.salvadas, premios = (enemigos.viejitas ? "👵" : "") + (enemigos.besado ? "💋" : "") + (enemigos.fan?.sube ? "💃" : "") + (enemigos.noche ? "🌃" : "") + (enemigos.vinieron ? "🤘" : "") + (enemigos.cambio ? enemigos.poder?.icono || "" : "") + (partida.libero ? "🏍️" : "") + (Misiones.cumplidas ? "🎯" : "");
-  $("finTexto").innerHTML = [`${mejorPartida ? "⭐ " : ""}${Puntos.texto(partida.puntos || 0)} puntos`, `Récord ${uno(record.rueda)} s`, partida.stoppie && `Endo ${uno(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, enemigos.ganadas && `<i class="moneda"></i>${enemigos.ganadas}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
+  $("finTexto").innerHTML = [`${mejorPartida ? "⭐ " : ""}${Puntos.texto(partida.puntos || 0)} puntos`, `Récord ${uno(record.rueda)} s`, partida.stoppie && `Endo ${uno(partida.stoppie)} m`, escapes && `${escapes} ${escapes === 1 ? "escape" : "escapes"}`, (enemigos.ganadas || partida.premio) && `<i class="moneda"></i>${enemigos.ganadas + (partida.premio || 0)}`, premios].filter(Boolean).map(t => `<span>${t}</span>`).join("");
   invitarFin(mejorPartida);
   listoDesde = performance.now() + 250; // Evita reiniciar sin querer al ir pisando el gas.
   mostrar("fin");
@@ -506,7 +517,7 @@ function ciclo(ahora) {
       }
       if (sim.caido) continue;
       if (mapa === "chill") continue; // Desde aquí es lo que cuenta: récords y premios.
-      anotarRueda(sim.tiempoRueda);
+      anotarRueda(sim.tiempoRueda); pagarAguante(sim.tiempoRueda);
       if (!creador) for (const id of SECRETAS) if (!ganada(id) && sim.tiempoRueda >= metaDe(id)) liberarMoto(id);
       // El stoppie solo cuenta si la cola vuelve al piso sin caerse.
       if (sim.tiempoStoppie > 0) partida.stoppieActual = { s: sim.tiempoStoppie, m: sim.metrosStoppie };
@@ -535,7 +546,7 @@ function ciclo(ahora) {
     $("queHace").textContent = stoppie ? "Endo" : "En una rueda";
     $("segundos").textContent = uno(stoppie ? sim.metrosStoppie : sim.tiempoRueda); $("unidad").textContent = stoppie ? "m" : "s"; // El endo (stoppie) se mide en metros.
     $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h";
-    $("monedas").hidden = !enemigos.ganadas; $("cuantas").textContent = enemigos.ganadas;
+    const cogidas = enemigos.ganadas + (partida.premio || 0); $("monedas").hidden = !cogidas; $("cuantas").textContent = cogidas;
     $("casco").hidden = !Equipo.mio.casco || (partida.casco && $("casco").className !== "salvo");
     verEnergia(); verTruco(); $("pista").textContent = pista();
     $("mensaje").classList.toggle("ver", performance.now() < mensajeHasta);

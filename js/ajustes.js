@@ -22,6 +22,10 @@ const AJUSTES = {
   descansoMax: 14,        // ...y lo máximo. Más alto = partida más tranquila.
   primerEnemigo: 10,      // Segundos andando antes del primer evento.
 
+  apuraDesde: 100,        // Segundos seguidos en una rueda desde los que los eventos empiezan a salir más seguido...
+  apuraHasta: 250,        // ...y donde ya no se apuran más.
+  apuraCuanto: 0.2,       // Cuánto menos descanso hay al final: 0.2 = 20% menos. 0 = siempre igual.
+
   // --- MONEDAS ---
   monedas: 14,            // Cuántas salen en cada grupo. 0 = no salen. En una rueda valen doble.
 
@@ -63,6 +67,8 @@ const AJUSTES = {
   premioPoder: 50,        // Segundos seguidos en una rueda para que el piloto se transforme.
   premioParceros: 50,     // Segundos seguidos en una rueda para que lleguen los dos parceros.
   parcerosDura: 10,       // Segundos que montan al lado del piloto.
+  aguanteCada: 50,        // Cada cuántos segundos seguidos en una rueda caen monedas.
+  aguanteMonedas: 50,     // Cuántas caen la primera vez. La segunda el doble, la tercera el triple... Una vez por partida cada una.
   premioMoto: 100,        // Segundos seguidos en una rueda para liberar la moto secreta.
   premio660: 150,         // Segundos seguidos en una rueda para ganarse La Berraca (legendaria).
   premio700: 250,         // Segundos seguidos en una rueda para ganarse La Fiera (legendaria).

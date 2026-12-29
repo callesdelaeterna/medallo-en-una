@@ -9,7 +9,8 @@ const EXCLUSIVAS = {
   galaxia:  { nombre: "Galaxia",  precio: 700, como: "negra",  muestra: "radial-gradient(circle at 30% 30%, #ff5fc8, #6a32c9 45%, #131a4a 85%)" },
   camaleon: { nombre: "Camaleón", precio: 800, muestra: "linear-gradient(120deg, #12c7a8, #3b6df0 45%, #b13ee0 75%, #ff7a59)" },
   marrano:  { nombre: "Marrano",  gana: "escapes", meta: 10, pide: "Volate de 10 enemigos", muestra: "radial-gradient(circle at 32% 35%, #5a4a4c 20%, transparent 22%), radial-gradient(circle at 70% 68%, #5a4a4c 15%, transparent 17%), #f2a3ad" },
-  oro:      { nombre: "Oro puro", gana: "segundos", meta: 60, pide: "Aguantá 60 s en una rueda", como: "blanca", muestra: "linear-gradient(135deg, #a8730f, #ffd75e 38%, #fff6cf 50%, #ffd75e 62%, #a8730f)" }
+  oro:      { nombre: "Oro puro", gana: "segundos", meta: 60, pide: "Aguantá 60 s en una rueda", como: "blanca", muestra: "linear-gradient(135deg, #a8730f, #ffd75e 38%, #fff6cf 50%, #ffd75e 62%, #a8730f)" },
+  esmeralda: { nombre: "Esmeralda", gana: "segundos", meta: 350, pide: "Aguantá 350 s en una rueda", como: "blanca", muestra: "linear-gradient(135deg, #04583a 18%, #12b877 18% 40%, #b8ffe0 40% 50%, #0c9a63 50% 74%, #046b46 74%)" }
 };
 // luz: tono del color (0 a 360) y saturación. Sin tono = va cambiando.
 const NEONES = {
@@ -18,7 +19,8 @@ const NEONES = {
   morado:  { nombre: "Morado",   precio: 200, tono: 272 },
   rosado:  { nombre: "Rosado",   precio: 200, tono: 324 },
   rojo:    { nombre: "Rojo",     precio: 200, tono: 2 },
-  fiesta:  { nombre: "Fiesta",   precio: 500, muestra: "conic-gradient(#ff3b5c, #ffd21f, #58e05a, #19d3ff, #a45cff, #ff3b5c)" }
+  fiesta:  { nombre: "Fiesta",   precio: 500, muestra: "conic-gradient(#ff3b5c, #ffd21f, #58e05a, #19d3ff, #a45cff, #ff3b5c)" },
+  leyenda: { nombre: "Aura legendaria", gana: "segundos", meta: 500, pide: "Aguantá 500 s en una rueda", tono: 44, aura: true, muestra: "radial-gradient(circle, #fff 14%, #ffe27a 34%, #ff9d1f 58%, #4a2305)" }
 };
 // colores: en rojo, verde y azul. Con varios, se turnan.
 const HUMOS = {
@@ -42,6 +44,7 @@ const Lujos = {
     const t = performance.now() / 1000, franjas = (x1, y1, x2, y2, pasos) => { const g = c.createLinearGradient(x1, y1, x2, y2); for (const [f, color] of pasos) g.addColorStop(Math.min(1, Math.max(0, f)), color); return g; };
     if (id === "camaleon") { const tono = t * 22 + giro * 130, uno = luz => franjas(0, 120, 1300, 620, [0, .2, .4, .6, .8, 1].map(f => [f, `hsl(${165 + 75 * Math.sin(f * 5 + tono / 57)  + 60 * f},82%,${luz}%)`])); return [uno(54), uno(36)]; }
     if (id === "oro") { const b = (t * .42) % 1.9 - .3, uno = (a, m, z) => franjas(100, 0, 1250, 380, [[0, a], [b - .13, m], [b, z], [b + .13, m], [1, a]].sort((p, q) => p[0] - q[0])); return [uno("#dc9f1c", "#f0ba37", "#fff8dc"), uno("#94640c", "#b07c18", "#f0ca62")]; }
+    if (id === "esmeralda") { const b = (t * .34) % 1.9 - .3, uno = (a, m, z) => franjas(60, 60, 1200, 520, [[0, a], [.2, m], [.205, a], [.42, m], [.425, a], [.66, m], [.665, a], [1, m], [b - .07, m], [b, z], [b + .07, m]].sort((p, q) => p[0] - q[0])); return [uno("#0a8f5c", "#1fd08c", "#e6fff5"), uno("#045237", "#0b7d52", "#8ff0c8")]; }
     return this.telas[id] ??= id === "cromada" ? [
       franjas(0, 130, 40, 610, [[0, "#c9dde6"], [.22, "#ffffff"], [.43, "#a9bdc7"], [.5, "#465963"], [.56, "#cddae0"], [.78, "#ffffff"], [1, "#8ba1ac"]]),
       franjas(0, 130, 40, 610, [[0, "#8fa6b1"], [.3, "#c4d3da"], [.5, "#303f48"], [.62, "#8ea3ae"], [1, "#5d717c"]])
@@ -75,8 +78,19 @@ const Lujos = {
   /* ---------- Neón: en metros, con la "y" hacia arriba ---------- */
   // Devuelve una función que da el color con la fuerza que se pida.
   luz(neon, corre = 0) { const tono = neon.tono ?? (performance.now() * .12 + corre) % 360; return (f, claro = 58) => `hsla(${tono},100%,${claro}%,${f})`; },
+  // El aura legendaria: un resplandor dorado detrás de la moto y el piloto, con rayos que giran y chispas que suben.
+  aura(d, tr, de) {
+    const c = d.c, t = performance.now() / 1000, x = (tr.x + de.x) / 2 - .1, y = (tr.y + de.y) / 2 + .5, R = 1.75 + .06 * Math.sin(t * 5);
+    const brillo = (r, pasos) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r); for (const [f, color] of pasos) g.addColorStop(f, color); return g; };
+    c.save(); c.translate(x, y); c.fillStyle = brillo(R, [[0, "rgba(255,214,92,.72)"], [.5, "rgba(255,166,40,.42)"], [1, "rgba(255,140,20,0)"]]); c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+    c.fillStyle = brillo(R * 1.15, [[0, "rgba(255,244,190,.6)"], [1, "rgba(255,200,70,0)"]]); c.beginPath();
+    for (let i = 0; i < 12; i++) { const a = t * .35 + i * Math.PI / 6, r = R * (i % 2 ? 1.15 : .92); c.moveTo(0, 0); c.lineTo(Math.cos(a - .07) * r, Math.sin(a - .07) * r); c.lineTo(Math.cos(a + .07) * r, Math.sin(a + .07) * r); } c.fill();
+    for (let i = 0; i < 14; i++) { const f = (t * (.35 + i % 3 * .08) + i * .37) % 1; c.fillStyle = `rgba(255,240,170,${.95 * Math.sin(Math.PI * f)})`; c.beginPath(); c.arc(Math.sin(i * 2.4) * 1.15 + .08 * Math.sin(t * 3 + i), -.75 + 2.2 * f, .018 + i % 3 * .009, 0, 7); c.fill(); }
+    c.restore();
+  },
   // La luz en la calle. suelo(x): altura de la calle. alza: metros que va levantada la moto en la mitad.
   debajo(d, neon, tr, de, suelo, alza = 0) {
+    if (neon.aura) this.aura(d, tr, de);
     const c = d.c, luz = this.luz(neon), late = 1 + .05 * Math.sin(d.tiempo * 9), x = (tr.x + de.x) / 2, giro = Math.atan2(suelo(x + .5) - suelo(x - .5), 1), f = Math.max(.35, 1 - alza * .7);
     c.save(); c.translate(x, suelo(x) - .02); c.rotate(giro);
     // Una capa de color y otra que alumbra, para que se note también de día.
