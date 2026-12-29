@@ -22,7 +22,7 @@ canvas, .pedal, .pedal * { touch-action:none; }
 
 /* Qué se ve en cada momento */
 .pantalla { display:none; position:fixed; inset:0; z-index:5; padding:var(--arr) var(--der) var(--aba) var(--izq); }
-[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas, [data-pantalla=taller] #taller, [data-pantalla=misiones] #misiones, [data-pantalla=pintar] #pintar { display:flex; }
+[data-pantalla=menu] #menu, [data-pantalla=elegir] #elegir, [data-pantalla=pausa] #pausa, [data-pantalla=fin] #fin, [data-pantalla=ayuda] #ayuda, [data-pantalla=instalar] #instalar, [data-pantalla=records] #records, [data-pantalla=guardadas] #guardadas, [data-pantalla=taller] #taller, [data-pantalla=misiones] #misiones, [data-pantalla=retos] #retos, [data-pantalla=pintar] #pintar { display:flex; }
 body:not([data-pantalla=jugando]) #partida { display:none; }
 .centro { flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; color:#fff; background:rgba(27,30,35,.82); }
 .centro button:not(.grande) { background:rgba(255,255,255,.16); }
@@ -293,6 +293,17 @@ body:not([data-pantalla=jugando]) #panel { display:none; }
 .pintura small { font-size:clamp(11px, 2.9vh, 13px); font-weight:600; white-space:nowrap; }
 #pinturas .pintura[aria-pressed=true] { background:rgba(255,255,255,.16); }
 .pintura[aria-pressed=true] > i { border-color:#fff; }
+
+/* Los 5 retos de la Calles Black: la moto a la izquierda y la lista a la derecha. */
+#retos { background:var(--negro); gap:clamp(6px, 2.4vh, 16px); }
+#retosCaja { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); align-items:center; gap:clamp(12px, 2.4vw, 28px); width:min(860px, 100%); }
+#retosDibujo { display:block; width:100%; height:clamp(150px, 48vh, 380px); border-radius:14px; }
+#retosPremios { display:flex; justify-content:center; gap:8px; margin-top:8px; }
+#retosPremios span { padding:4px 10px; border-radius:12px; background:rgba(255,255,255,.12); font-size:var(--chico); font-weight:700; } #retosPremios .listo { background:var(--verde); color:var(--negro); }
+#listaRetos { display:grid; gap:clamp(4px, 1.4vh, 10px); margin:0; padding:0; list-style:none; text-align:left; }
+#listaRetos li { display:grid; grid-template-columns:1fr auto; align-items:center; gap:5px 10px; padding:clamp(5px, 1.5vh, 11px) 12px; border-radius:12px; background:rgba(255,255,255,.1); }
+#listaRetos p { font-size:var(--texto); font-weight:600; line-height:1.2; } #listaRetos b { font-size:var(--chico); white-space:nowrap; } #listaRetos .listo b { color:var(--verde); }
+#listaRetos i { grid-column:1 / -1; height:5px; border-radius:3px; background:linear-gradient(90deg, var(--verde) var(--va), rgba(255,255,255,.2) var(--va)); }
 
 /* Pausa, resultado y ayuda */
 #pausa { padding-bottom:calc(var(--aba) + 56px); gap:10px; }

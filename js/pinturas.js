@@ -43,6 +43,7 @@ const Pintura = {
   de(nombre, c, giro) {
     const id = Object.keys(MOTOS).find(k => MOTOS[k].nombre === nombre), color = this.probando[id] ?? this.puestas[id], p = PINTURAS[color];
     const x = EXCLUSIVAS[color], cambia = (a, b, como) => { const { colores, rayas = [], numero = {} } = ORIGINAL[id], n = numero[como]; return { [colores[0]]: a, [colores[1]]: b, ...(rayas.length && { [rayas[0]]: "#fff", [rayas[1]]: "#d8dadb" }), ...(n && { ["n" + n[0]]: n[1] }) }; };
+    if (color === "callesblack") { const { rayas = [] } = ORIGINAL[id]; return Black.tinta({ ...cambia(...Lujos.pintura(c, color, giro), ""), ...(rayas.length && { [rayas[0]]: Black.VERDE, [rayas[1]]: Black.AZUL }) }); }
     if (x) return cambia(...Lujos.pintura(c, color, giro), x.como);
     if (!p) return null;
     return this.mapas[id + color] ??= cambia(p[1], p[2], color);

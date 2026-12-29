@@ -43,6 +43,7 @@ const Lujos = {
   pintura(c, id, giro = 0) {
     const t = performance.now() / 1000, franjas = (x1, y1, x2, y2, pasos) => { const g = c.createLinearGradient(x1, y1, x2, y2); for (const [f, color] of pasos) g.addColorStop(Math.min(1, Math.max(0, f)), color); return g; };
     if (id === "camaleon") { const tono = t * 22 + giro * 130, uno = luz => franjas(0, 120, 1300, 620, [0, .2, .4, .6, .8, 1].map(f => [f, `hsl(${165 + 75 * Math.sin(f * 5 + tono / 57)  + 60 * f},82%,${luz}%)`])); return [uno(54), uno(36)]; }
+    if (id === "callesblack") return Black.pintura(franjas, t); // black.js
     if (id === "oro") { const b = (t * .42) % 1.9 - .3, uno = (a, m, z) => franjas(100, 0, 1250, 380, [[0, a], [b - .13, m], [b, z], [b + .13, m], [1, a]].sort((p, q) => p[0] - q[0])); return [uno("#dc9f1c", "#f0ba37", "#fff8dc"), uno("#94640c", "#b07c18", "#f0ca62")]; }
     if (id === "esmeralda") { const b = (t * .34) % 1.9 - .3, uno = (a, m, z) => franjas(60, 60, 1200, 520, [[0, a], [.2, m], [.205, a], [.42, m], [.425, a], [.66, m], [.665, a], [1, m], [b - .07, m], [b, z], [b + .07, m]].sort((p, q) => p[0] - q[0])); return [uno("#0a8f5c", "#1fd08c", "#e6fff5"), uno("#045237", "#0b7d52", "#8ff0c8")]; }
     return this.telas[id] ??= id === "cromada" ? [

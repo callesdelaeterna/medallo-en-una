@@ -26,7 +26,7 @@ function vestirTodos() {
   for (const b of document.querySelectorAll(".tarjeta")) { const p = PERSONAJES.find(p => p.id === b.dataset.id), s = b.querySelector(".muneco"); s.querySelectorAll("svg").forEach(v => v.remove()); s.insertAdjacentHTML("beforeend", Pintas.retrato(p)); s.classList.toggle("vestido", !!Pintas.de(p)); }
 }
 // Cuánto lleva de lo que se gana jugando.
-const avance = q => Math.min(q.meta, q.gana === "escapes" ? leer("escapes", 0) : Math.floor(Math.max(record.rueda, leer("mejorVida", 0), ...IDS.map(id => leer("record-" + id, 0)))));
+const avance = q => Math.min(q.meta, q.gana === "retos" ? Retos.hechos : q.gana === "escapes" ? leer("escapes", 0) : Math.floor(Math.max(record.rueda, leer("mejorVida", 0), ...IDS.map(id => leer("record-" + id, 0)))));
 function esMia(k) {
   const q = CATALOGO[pestana].cosas[k]; if (creador || k === "original" || !q) return true;
   return q.gana ? avance(q) >= q.meta : pestana === "colores" ? !!compras[MOTO]?.includes(k) : !!lujos[pestana]?.includes(k);
@@ -63,7 +63,7 @@ function verPintar() {
     b.onclick = () => mirar(k); return b;
   }));
   const q = cosas[mirando], falta = q ? q.precio - monedero : 0;
-  if (!esMia(mirando)) { boton.disabled = !!q.gana || falta > 0; boton.innerHTML = q.gana ? q.pide : falta > 0 ? `Te faltan ${falta}` : `Comprar ${conMoneda(q.precio)}`; }
+  if (!esMia(mirando)) { boton.disabled = q.gana ? q.gana !== "retos" : falta > 0; boton.innerHTML = q.gana ? q.pide : falta > 0 ? `Te faltan ${falta}` : `Comprar ${conMoneda(q.precio)}`; }
   boton.classList.toggle("larga", !!q?.gana && !esMia(mirando));
   verGaraje();
 }
@@ -74,7 +74,7 @@ function moverGaraje(t = 0) { if (pantalla !== "pintar") return; if (t - ultimoG
 
 function comprar() {
   if (enTarjetas() || esMia(mirando)) return salirPintar();
-  const { precio } = CATALOGO[pestana].cosas[mirando]; if (!precio || monedero < precio) return;
+  const { precio, gana } = CATALOGO[pestana].cosas[mirando]; if (gana === "retos") return Retos.abrir("pintar"); if (!precio || monedero < precio) return;
   monedero -= precio; guardar("monedero", monedero);
   if (pestana === "colores") { (compras[MOTO] ??= []).push(mirando); guardar("compras", compras); } else { (lujos[pestana] ??= []).push(mirando); guardar("lujos", lujos); }
   sonido.compra(); mirar(mirando);

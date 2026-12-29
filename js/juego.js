@@ -285,12 +285,13 @@ function contarEscapes() {
   if (antes < EXCLUSIVAS.marrano.meta && total >= EXCLUSIVAS.marrano.meta) mensajeUnaVez("¡Te ganaste la pintura Marrano! 🐷");
 }
 function animar() {
-  if (mapa !== "chill") { contarEscapes(); Misiones.mirar(sim, enemigos, partida); Puntos.mirar(sim, enemigos, partida); verPorAguante(sim.tiempoRueda); }
+  if (mapa !== "chill") { contarEscapes(); Misiones.mirar(sim, enemigos, partida); Puntos.mirar(sim, enemigos, partida); verPorAguante(sim.tiempoRueda); Retos.mirar(); }
   const x = sim.chasis.getPosition().x, s = sim.tiempoRueda;
   const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || enemigos.vieja || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
   // Pasó un policía acostado sin bajar la rueda.
-  if (s > 1 && x > antesX && sim.reductores(antesX - 3, x - 3).length) { Misiones.sumar("policias", 1); if (!callado) mensajeUnaVez("¡Pasaste el policía en una!"); }
+  const paso = s > 1 && x > antesX && sim.reductores(antesX - 3, x - 3).length > 0; if (mapa !== "chill") Retos.policias(s, paso); // retos.js
+  if (paso) { Misiones.sumar("policias", 1); if (!callado) mensajeUnaVez("¡Pasaste el policía en una!"); }
   antesX = x;
 }
 

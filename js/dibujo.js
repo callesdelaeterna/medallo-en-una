@@ -95,7 +95,7 @@ class Dibujo {
 
   // Bolitas de polvo detrás de la llanta cuando sale con toda la fuerza.
   polvo(sim, tr, dt, turbo) {
-    const color = Lujos.de("humo"); if (color) return this.humareda(sim, tr, dt, turbo, color.colores);
+    const color = Black.humo(this, sim.m); if (color) return this.humareda(sim, tr, dt, turbo, color.colores);
     if (sim.levantando && sim.gas > .5 && sim.traseraEnPiso && !sim.caido && this.tiempo - (this.ultimoHumo || 0) > .07) {
       this.ultimoHumo = this.tiempo; this.humo.push({ x: tr.x - .3, y: sim.altura(tr.x) + .05, r: .05 + Math.random() * .07, vida: 0, v: sim.velocidad * .55 });
     }
@@ -127,7 +127,7 @@ class Dibujo {
     this.viento = garaje && !sola ? .3 : 0; this.jalon = 0; this.truco = truco;
     const a = grados * Math.PI / 180, r = moto.radioLlanta, L = moto.entreEjes, dx = L * Math.cos(a), dy = L * Math.sin(a);
     const x = ancho / e / 2 - (a > .1 ? .35 : dx / 2), tr = { x, y: r + Math.max(0, -dy), a: .3 }, de = { x: x + dx, y: tr.y + dy, a: .9 }, ch = { x, y: tr.y, a };
-    const neon = garaje && Lujos.de("neon"), humo = garaje && Lujos.de("humo"), t = performance.now() / 1000;
+    const neon = garaje && Lujos.de("neon"), humo = garaje && Black.humo(this, moto), t = performance.now() / 1000;
     if (garaje) { c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.ellipse(x + dx / 2, 0, dx / 2 + .34, .05, 0, 0, 7); c.fill(); }
     if (humo) for (let i = 0; i < 22; i++) { const f = (t * .55 + i / 22) % 1; Lujos.bocanada(this, tr.x - .2 - f * .95, .08 + f * (.3 + .25 * (i * 7 % 5) / 5), .09 + .2 * f, f, humo.colores[Math.floor(i * humo.colores.length / 22)]); }
     if (neon) Lujos.debajo(this, neon, tr, de, () => 0);
@@ -141,7 +141,7 @@ class Dibujo {
 
   /* ---------- Llantas: se dibujan una vez y después solo giran ---------- */
   rueda(tipo, est) {
-    const clave = tipo + est.px;
+    const clave = tipo + est.px + est.aro;
     if (this.ruedas[clave]) return this.ruedas[clave];
     const lado = Math.ceil(.72 * Math.max(this.escala, 60) * this.dpr * 1.5), l = document.createElement("canvas"); l.width = l.height = lado;
     const antes = this.c, c = this.c = l.getContext("2d"); c.translate(lado / 2, lado / 2); c.scale(lado / 440, lado / 440);
@@ -197,15 +197,17 @@ class Dibujo {
   // Pone las llantas y encima el dibujo de cada moto. Las piezas nuevas están en motos.js.
   // original: va con los colores de fábrica (las motos de los parceros).
   moto(ch, tr, de, m, original) {
-    const c = this.c, est = ESTILO_MOTOS[m.nombre], [tx, ty] = this.local(ch, tr, est), [dx, dy] = this.local(ch, de, est);
+    const black = original ? null : Black.moto(m.nombre); // La pintura legendaria (black.js)
+    const c = this.c, est = black ? { ...ESTILO_MOTOS[m.nombre], aro: Black.ARO } : ESTILO_MOTOS[m.nombre], [tx, ty] = this.local(ch, tr, est), [dx, dy] = this.local(ch, de, est);
     // El cuatrimoto deja ver un pedacito de las llantas del otro lado.
     if (est.cuatro) for (const p of [tr, de]) { const s = Math.sin(ch.a), k = Math.cos(ch.a); this.circulo(p.x + .11 * k - .035 * s, p.y + .11 * s + .035 * k, m.radioLlanta * .96, "#0f1113"); }
     this.llanta(tr, m.radioLlanta, "trasera", est); this.llanta(de, m.radioLlanta, "delantera", est);
+    if (black) Black.rines(this, tr, de, m.radioLlanta);
     c.save(); c.translate(ch.x, ch.y); c.rotate(ch.a); c.scale(1 / est.px, -1 / est.px); c.translate(-est.eje[0], -est.eje[1]);
     const propio = DIBUJO_MOTOS[m.nombre];
     this.tinta = original ? null : Pintura.de(m.nombre, c, ch.a);
     if (propio) propio(this, tx, ty, dx, dy); else this.la450(tx, ty, dx, dy);
-    this.tinta = null; if (!original) Placa.enMoto(this, est, m, ch.a);
+    this.tinta = null; if (!original) this.comboBlack = !!black && Black.combo(this, m); if (black) Black.enMoto(this, est, black, this.comboBlack); if (!original) Placa.enMoto(this, est, m, ch.a);
     c.restore();
   }
 

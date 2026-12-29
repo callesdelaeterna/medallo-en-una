@@ -12,7 +12,7 @@ const NUBE = {
 const FIREBASE = "https://www.gstatic.com/firebasejs/12.12.0/firebase-";
 
 /* ---------- Qué se guarda en la cuenta ---------- */
-const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "liberadas", "escapes", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorRueda", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
+const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "liberadas", "escapes", "mejorPolicias", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorRueda", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
 const esDelJugador = k => DEL_JUGADOR.includes(k) || k.startsWith("record-");
 const Progreso = {
   leer() { const p = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (esDelJugador(k)) { const v = leer(k, null); if (v !== null) p[k] = v; } } return p; },
@@ -24,7 +24,7 @@ const Progreso = {
     const listas = (p = {}, q = {}) => Object.fromEntries([...new Set([...Object.keys(p), ...Object.keys(q)])].map(k => [k, [...new Set([...(p[k] || []), ...(q[k] || [])])]]));
     for (const k in r) {
       const x = a[k], y = b[k]; if (x === undefined || y === undefined) continue;
-      if (k.startsWith("record-") || ["monedero", "escapes", "mejorVida", "partidas"].includes(k)) r[k] = Math.max(x, y);
+      if (k.startsWith("record-") || ["monedero", "escapes", "mejorPolicias", "mejorVida", "partidas"].includes(k)) r[k] = Math.max(x, y);
       else if (k === "regalos") r[k] = Math.min(x, y);
       else if (k === "liberada" || k === "regaloCuenta") r[k] = x || y;
       else if (["compradas", "liberadas", "equipo", "hecho", "vistos"].includes(k)) { r[k] = { ...y }; for (const q in x) r[k][q] = x[q] || y[q]; }
