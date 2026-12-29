@@ -138,12 +138,12 @@ const Nube = {
         try { const r = await f.guardar(this.cuenta.id, this.cuenta.rev, Progreso.leer()); if (r.otro) { this.anotar({ ...this.cuenta, sucio: true }); return this.recibir(r.otro); } this.anotar({ ...this.cuenta, rev: r.rev }); }
         catch (e) { this.anotar({ ...this.cuenta, sucio: true }); throw e; }
       }
+      // Si las reglas no dejan subir una fila (puntaje imposible o jugador vetado), lo demás sigue igual.
       const g = leer("mejor", null), apodo = leer("apodo", ""), fila = g?.puntos > 0 && apodo && { apodo, puntos: g.puntos, segundos: g.segundos, piloto: g.piloto, moto: g.moto }, envio = fila ? apodo + "|" + g.puntos : "";
-      if (fila && envio !== this.cuenta.enviado) { await f.ponerTabla(this.cuenta.id, fila); this.anotar({ ...this.cuenta, enviado: envio }); Tabla.vencer("puntos"); }
+      if (fila && envio !== this.cuenta.enviado) await f.ponerTabla(this.cuenta.id, fila).then(() => { this.anotar({ ...this.cuenta, enviado: envio }); Tabla.vencer("puntos"); }, sinPermiso);
       const n = leer("mejorEndo", null), envioEndo = n?.metros > 0 && apodo ? apodo + "|" + n.metros : "";
-      if (envioEndo && envioEndo !== this.cuenta.enviadoEndo) { await f.ponerEndo(this.cuenta.id, { apodo, metros: n.metros, piloto: n.piloto, moto: n.moto }); this.anotar({ ...this.cuenta, enviadoEndo: envioEndo }); Tabla.vencer("endo"); }
+      if (envioEndo && envioEndo !== this.cuenta.enviadoEndo) await f.ponerEndo(this.cuenta.id, { apodo, metros: n.metros, piloto: n.piloto, moto: n.moto }).then(() => { this.anotar({ ...this.cuenta, enviadoEndo: envioEndo }); Tabla.vencer("endo"); }, sinPermiso);
       const w = Puntos.mejorRueda(), envioRueda = w && apodo ? apodo + "|" + w.segundos : "";
-      // Si las reglas de esta lista todavía no están puestas en Firebase, lo demás sigue igual y se intenta la próxima vez.
       if (envioRueda && envioRueda !== this.cuenta.enviadoRueda) await f.ponerRueda(this.cuenta.id, { apodo, segundos: w.segundos, piloto: w.piloto, moto: w.moto }).then(() => { this.anotar({ ...this.cuenta, enviadoRueda: envioRueda }); Tabla.vencer("rueda"); }, sinPermiso);
       const j = leer("mejorSinBajar", null), envioSin = j?.metros > 0 && apodo ? apodo + "|" + j.metros : "";
       if (envioSin && envioSin !== this.cuenta.enviadoSin) await f.ponerSinBajar(this.cuenta.id, { apodo, metros: j.metros, piloto: j.piloto, moto: j.moto }).then(() => { this.anotar({ ...this.cuenta, enviadoSin: envioSin }); Tabla.vencer("sinbajar"); }, sinPermiso);

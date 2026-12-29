@@ -3,6 +3,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function esMio(id) { return request.auth != null && request.auth.uid == id; }
 
+    // Quién puede salir en las listas: entró con Google y no está vetado.
+    // Para vetar a un tramposo: crear un documento en la colección "vetados" con el mismo ID de su fila, y borrar su fila. Solo se puede desde Firebase.
+    function puedeSalir(id) {
+      return esMio(id) && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && !exists(/databases/$(database)/documents/vetados/$(request.auth.uid));
+    }
+
     // Lo de cada jugador: solo lo ve y lo cambia su dueño.
     match /jugadores/{id} {
       allow get, delete: if esMio(id);
@@ -18,18 +25,18 @@ service cloud.firestore {
       return d.keys().hasOnly(['apodo', 'puntos', 'segundos', 'piloto', 'moto', 'cuando'])
         && d.keys().hasAll(['apodo', 'puntos', 'segundos', 'piloto', 'moto', 'cuando'])
         && d.apodo is string && d.apodo.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{3,14}$')
-        && d.puntos is int && d.puntos > 0 && d.puntos <= 200000
-        && d.segundos is number && d.segundos >= 0 && d.segundos <= 3600
-        && d.piloto is string && d.piloto.size() <= 20
-        && d.moto is string && d.moto.size() <= 20
+        && d.puntos is int && d.puntos > 0 && d.puntos <= 100000
+        && d.segundos is number && d.segundos >= 0 && d.segundos <= 1800
+        && d.piloto is string && d.piloto.matches('^[A-Za-z0-9]{1,20}$')
+        && d.moto is string && d.moto.matches('^[A-Za-z0-9]{1,20}$')
         && d.cuando == request.time;
     }
     match /tabla/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 100;
       allow delete: if esMio(id);
-      allow create: if esMio(id) && filaBuena(request.resource.data);
-      allow update: if esMio(id) && filaBuena(request.resource.data)
+      allow create: if puedeSalir(id) && filaBuena(request.resource.data);
+      allow update: if puedeSalir(id) && filaBuena(request.resource.data)
         && request.resource.data.puntos >= resource.data.puntos;
     }
 
@@ -38,17 +45,17 @@ service cloud.firestore {
       return d.keys().hasOnly(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
         && d.keys().hasAll(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
         && d.apodo is string && d.apodo.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{3,14}$')
-        && d.metros is number && d.metros > 0 && d.metros <= 1000
-        && d.piloto is string && d.piloto.size() <= 20
-        && d.moto is string && d.moto.size() <= 20
+        && d.metros is number && d.metros > 0 && d.metros <= 250
+        && d.piloto is string && d.piloto.matches('^[A-Za-z0-9]{1,20}$')
+        && d.moto is string && d.moto.matches('^[A-Za-z0-9]{1,20}$')
         && d.cuando == request.time;
     }
     match /endos/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 100;
       allow delete: if esMio(id);
-      allow create: if esMio(id) && endoBueno(request.resource.data);
-      allow update: if esMio(id) && endoBueno(request.resource.data)
+      allow create: if puedeSalir(id) && endoBueno(request.resource.data);
+      allow update: if puedeSalir(id) && endoBueno(request.resource.data)
         && request.resource.data.metros >= resource.data.metros;
     }
 
@@ -57,17 +64,17 @@ service cloud.firestore {
       return d.keys().hasOnly(['apodo', 'segundos', 'piloto', 'moto', 'cuando'])
         && d.keys().hasAll(['apodo', 'segundos', 'piloto', 'moto', 'cuando'])
         && d.apodo is string && d.apodo.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{3,14}$')
-        && d.segundos is number && d.segundos > 0 && d.segundos <= 3600
-        && d.piloto is string && d.piloto.size() <= 20
-        && d.moto is string && d.moto.size() <= 20
+        && d.segundos is number && d.segundos > 0 && d.segundos <= 1800
+        && d.piloto is string && d.piloto.matches('^[A-Za-z0-9]{1,20}$')
+        && d.moto is string && d.moto.matches('^[A-Za-z0-9]{1,20}$')
         && d.cuando == request.time;
     }
     match /ruedas/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 100;
       allow delete: if esMio(id);
-      allow create: if esMio(id) && ruedaBuena(request.resource.data);
-      allow update: if esMio(id) && ruedaBuena(request.resource.data)
+      allow create: if puedeSalir(id) && ruedaBuena(request.resource.data);
+      allow update: if puedeSalir(id) && ruedaBuena(request.resource.data)
         && request.resource.data.segundos >= resource.data.segundos;
     }
 
@@ -76,17 +83,17 @@ service cloud.firestore {
       return d.keys().hasOnly(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
         && d.keys().hasAll(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
         && d.apodo is string && d.apodo.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{3,14}$')
-        && d.metros is number && d.metros > 0 && d.metros <= 100000
-        && d.piloto is string && d.piloto.size() <= 20
-        && d.moto is string && d.moto.size() <= 20
+        && d.metros is number && d.metros > 0 && d.metros <= 30000
+        && d.piloto is string && d.piloto.matches('^[A-Za-z0-9]{1,20}$')
+        && d.moto is string && d.moto.matches('^[A-Za-z0-9]{1,20}$')
         && d.cuando == request.time;
     }
     match /sinbajar/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 100;
       allow delete: if esMio(id);
-      allow create: if esMio(id) && sinBajarBuena(request.resource.data);
-      allow update: if esMio(id) && sinBajarBuena(request.resource.data)
+      allow create: if puedeSalir(id) && sinBajarBuena(request.resource.data);
+      allow update: if puedeSalir(id) && sinBajarBuena(request.resource.data)
         && request.resource.data.metros >= resource.data.metros;
     }
   }
