@@ -8,7 +8,7 @@ const SinBajar = {
   pista: a => Object.assign(Object.create(a), { lomasDesde: a.sinPlano, lomaAlta: a.sinLoma }),
   get records() { return leer(suya("sinBajarla"), {}); },
   record(id) { return this.records[id]?.m || 0; },
-  nueva() { this.v = { inicio: null, desde: null, previo: 0, t: 0, m: 0, piso: 0, fin: 0, avion: null, proximo: AJUSTES.avionDesde, vez: 0, record: this.record(MOTO), hito: 0, paso: false }; },
+  nueva() { this.v = { inicio: null, desde: null, previo: 0, t: 0, m: 0, fin: 0, avion: null, proximo: AJUSTES.avionDesde, vez: 0, record: this.record(MOTO), hito: 0, paso: false }; },
 
   // Va después de cada paso de la física.
   paso(dt, sim) {
@@ -20,8 +20,8 @@ const SinBajar = {
       v.desde ??= x; v.previo += dt; if (v.previo > .4) { v.inicio = v.desde; v.t = v.previo; v.m = x - v.inicio; }
       return;
     }
-    v.t += dt; v.piso = arriba ? Math.max(0, v.piso - dt / 2) : v.piso + dt;
-    if (v.piso > a.sinPerdon) { v.t = Math.max(0, v.t - v.piso); v.fin = dt; return; }
+    if (sim.delanteraEnPiso) { v.fin = dt; return; } // La llanta de adelante tocó el piso: perdió. Sin perdón.
+    v.t += dt;
     if (arriba) v.m = Math.max(v.m, x - v.inicio);
     this.pasoAvion(dt, sim);
   },

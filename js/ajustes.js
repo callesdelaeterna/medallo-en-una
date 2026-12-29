@@ -84,7 +84,6 @@ const AJUSTES = {
 
   // --- SIN BAJARLA (la pista de Barrio Antioquia) ---
   sinSalida: 60,          // Metros para coger velocidad antes de la raya de salida.
-  sinPerdon: .35,         // Segundos que la rueda puede rozar el piso sin perder. 0 = nada. Más alto = más fácil.
   sinPlano: 500,          // Metros planos antes de las lomas y los policías acostados.
   sinLoma: 1.4,           // Altura de esas lomas, en metros.
   avionDesde: 700,        // Metros en una rueda para que pase el primer avión.
