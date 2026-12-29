@@ -29,6 +29,8 @@ const Puntos = {
     const s = Math.round(segundos * 10) / 10; if (creador || s < 1 || s <= (this.mejorRueda()?.segundos || 0)) return;
     guardar("mejorRueda", { segundos: s, piloto: quien.id, moto: MOTO, fecha: Date.now() });
   },
+  // Lo más lejos en Sin Bajarla, para su lista. Va aparte del récord por moto porque los de antes se hicieron cuando la pista perdonaba un roce.
+  sinBajar(metros) { if (!creador && metros > leer("mejorSinBajar", { metros: 0 }).metros) guardar("mejorSinBajar", { metros, piloto: quien.id, moto: MOTO, fecha: Date.now() }); },
   // Al terminar. Devuelve true si es la mejor partida de la vida. En modo creador no cuenta.
   cerrar(partida) {
     const puntos = Math.round(partida.puntos || 0); if (creador || puntos <= leer("mejor", { puntos: 0 }).puntos) return false;

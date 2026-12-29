@@ -58,7 +58,7 @@ const SinBajar = {
   terminar() {
     const v = this.v, m = Math.floor(v.m), antes = this.record(MOTO), nuevo = m > antes;
     if (nuevo) guardar(suya("sinBajarla"), { ...this.records, [MOTO]: { m, s: Math.round(v.t * 10) / 10 } });
-    contarPartida(); sonido.final(nuevo);
+    Puntos.sinBajar(m); contarPartida(); sonido.final(nuevo);
     $("finTitulo").textContent = nuevo ? "¡Qué chimba! Nuevo récord" : !m ? "Levantala y no la bajés" : m < 100 ? "¡Uy, duró poquito!" : m < 400 ? "Ahí vas cogiendo, parce" : m < 1000 ? "¡Eso, qué nota!" : "¡Puro Bike Life!";
     $("finTitulo").className = nuevo ? "nuevo" : ""; $("finNumero").innerHTML = m + "<small>m</small>";
     $("finTexto").innerHTML = [m && `Duraste ${uno(v.t)} s`, `Récord ${Math.max(m, antes)} m`, !nuevo && m && antes > m && `Te faltaron ${antes - m} m`].filter(Boolean).map(t => `<span>${t}</span>`).join("");
