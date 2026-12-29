@@ -56,7 +56,7 @@ const Trucos = {
 
 // El botón va encima del gas, a la misma altura del turbo. En el PC, flecha abajo o la T.
 function truco() {
-  if (pantalla !== "jugando" || espera > 0) return;
+  if (pantalla !== "jugando" || espera > 0 || mapa === "sinbajar") return; // En Sin Bajarla, solo la rueda.
   if (!Trucos.tocar(sim, enemigos)) return;
   if (sonido.ctx && !sonido.callado) { sonido.soplo(.35, .22, 700, 2400, 1.4); sonido.campanas([659, 988], .07, .12); }
   mensajeUnaVez(Trucos.tipo === "mano" ? "¡Mano al piso! Puntos dobles" : "¡Parado en el sillín! Puntos dobles");

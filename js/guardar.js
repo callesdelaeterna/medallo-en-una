@@ -9,7 +9,7 @@ const guardadas = () => { const g = leer("guardadas", []); return Array.isArray(
 function borrarPartida(id) { if (id) guardar("guardadas", guardadas().filter(p => p.id !== id)); }
 
 function guardarPartida() {
-  guardarRueda(); if (mapa === "chill") return; // Ahí no hay nada que perder.
+  guardarRueda(); if (mapa !== "barrio") return; // Ahí no hay nada que perder.
   const cuerpo = c => { const p = c.getPosition(), v = c.getLinearVelocity(); return [p.x, p.y, c.getAngle(), v.x, v.y, c.getAngularVelocity()]; };
   const { a, ...bandidos } = enemigos;
   const foto = { id: partida.id, fecha: Date.now(), moto: MOTO, piloto: quien.id, partida, enemigos: bandidos,
@@ -53,8 +53,8 @@ function abrirRecords() {
   $("tablaRecords").innerHTML = IDS.map(id => {
     if (cerrada(id) && MOTOS[id].precio) return `<article class="cerrada"><h3>${MOTOS[id].nombre}</h3><b><i class="moneda"></i>${MOTOS[id].precio}</b><small>en el Taller</small></article>`;
     if (cerrada(id)) return `<article class="cerrada"><h3>???</h3><b>${metaDe(id)} s</b><small>pa' ganártela</small></article>`;
-    const s = leer("record-" + id, 0), st = leer("record-stoppie-" + id, 0), r = registro[id], p = r && PERSONAJES.find(p => p.id === r.piloto);
-    return `<article><h3>${MOTOS[id].nombre}</h3><b>${s ? uno(s) + " s" : "–"}</b>${[s && p && `${r.tuneada ? "★ " : ""}${p.nombre}, ${fecha(r.fecha)}`, st && `${r?.stoppieTuneado ? "★ " : ""}Endo ${uno(st)} m`].filter(Boolean).map(t => `<small>${t}</small>`).join("") || "<small>Sin récord</small>"}</article>`;
+    const sin = SinBajar.record(id), s = leer("record-" + id, 0), st = leer("record-stoppie-" + id, 0), r = registro[id], p = r && PERSONAJES.find(p => p.id === r.piloto);
+    return `<article><h3>${MOTOS[id].nombre}</h3><b>${s ? uno(s) + " s" : "–"}</b>${[s && p && `${r.tuneada ? "★ " : ""}${p.nombre}, ${fecha(r.fecha)}`, st && `${r?.stoppieTuneado ? "★ " : ""}Endo ${uno(st)} m`, sin && `Sin bajarla ${sin} m`].filter(Boolean).map(t => `<small>${t}</small>`).join("") || "<small>Sin récord</small>"}</article>`;
   }).join("");
   $("monedero").innerHTML = monedero ? `<i class="moneda"></i>${monedero}` : "";
   $("notaRecords").hidden = !Object.values(registro).some(r => r?.tuneada || r?.stoppieTuneado);

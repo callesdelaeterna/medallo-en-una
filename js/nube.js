@@ -12,7 +12,7 @@ const NUBE = {
 const FIREBASE = "https://www.gstatic.com/firebasejs/12.12.0/firebase-";
 
 /* ---------- Qué se guarda en la cuenta ---------- */
-const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "liberadas", "escapes", "mejorPolicias", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorRueda", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
+const DEL_JUGADOR = ["monedero", "compradas", "compras", "lujos", "lujosPuestos", "puestas", "pintasPuestas", "mejoras", "equipo", "liberada", "liberadas", "escapes", "mejorPolicias", "regalos", "regalo", "misiones", "gafas", "placaTexto", "moto", "personaje", "registro", "mejor", "mejorEndo", "mejorRueda", "sinBajarla", "mejorVida", "hecho", "vistos", "partidas", "apodo", "regaloCuenta"]; // regaloCuenta: ya cobró las monedas de bienvenida.
 const esDelJugador = k => DEL_JUGADOR.includes(k) || k.startsWith("record-");
 const Progreso = {
   leer() { const p = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (esDelJugador(k)) { const v = leer(k, null); if (v !== null) p[k] = v; } } return p; },
@@ -34,6 +34,7 @@ const Progreso = {
       else if (k === "mejor") r[k] = x.puntos >= y.puntos ? x : y;
       else if (k === "mejorEndo") r[k] = x.metros >= y.metros ? x : y;
       else if (k === "mejorRueda") r[k] = x.segundos >= y.segundos ? x : y;
+      else if (k === "sinBajarla") { r[k] = { ...y }; for (const m in x) if (!(y[m]?.m >= x[m].m)) r[k][m] = x[m]; }
       else if (k === "regalo") r[k] = dia(x) >= dia(y) ? x : y;
       else if (k === "misiones") {
         if (dia(x) !== dia(y)) r[k] = dia(x) > dia(y) ? x : y;

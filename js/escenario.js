@@ -74,6 +74,7 @@ class Escenario {
   // altura(x): altura de la calle en metros. camara: altura a la que mira la cámara.
   fondo(c, x, e, piso, tiempo, altura, camara, sim) {
     if (this.mapa === "chill") return Chill.fondo(this, c, x, e, piso, tiempo, altura, camara);
+    if (this.mapa === "sinbajar") return SinBajar.fondo(this, c, x, e, piso, tiempo, altura, camara, sim);
     const { ancho, alto, u } = this, corrido = x * e;
     const cielo = c.createLinearGradient(0, 0, 0, alto * .42);
     cielo.addColorStop(0, "#0093B5"); cielo.addColorStop(1, "#4db5d0");

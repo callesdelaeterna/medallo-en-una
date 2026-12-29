@@ -82,6 +82,15 @@ const AJUSTES = {
   reyBotella: 0.5,        // Santi: cuánto lo mueven los botellazos (0.5 = la mitad).
   perroMonedas: 4,        // Sr. Bosch: monedas de más en cada grupo.
 
+  // --- SIN BAJARLA (la pista de Barrio Antioquia) ---
+  sinSalida: 60,          // Metros para coger velocidad antes de la raya de salida.
+  sinPerdon: .35,         // Segundos que la rueda puede rozar el piso sin perder. 0 = nada. Más alto = más fácil.
+  sinPlano: 500,          // Metros planos antes de las lomas y los policías acostados.
+  sinLoma: 1.4,           // Altura de esas lomas, en metros.
+  avionDesde: 700,        // Metros en una rueda para que pase el primer avión.
+  avionCada: 450,         // Metros entre un avión y otro.
+  avionGolpe: 2.6,        // Cuánto baja la rueda el viento del avión. Más alto = más duro, 0 = no pasan aviones.
+
   // --- TRUCO: pararse en el sillín cuando va en una rueda ---
   trucoPuntos: 2,         // Por cuánto se multiplican los puntos de cada segundo parado. 1 = igual que sentado.
   trucoPulso: 0.8,        // Cuánta ayuda de equilibrio queda estando parado. 1 = la misma, más bajo = más difícil.
