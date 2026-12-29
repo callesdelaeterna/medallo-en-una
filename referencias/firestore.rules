@@ -70,5 +70,24 @@ service cloud.firestore {
       allow update: if esMio(id) && ruedaBuena(request.resource.data)
         && request.resource.data.segundos >= resource.data.segundos;
     }
+
+    // Sin Bajarla: lo más lejos que llegó cada jugador, en metros. Funciona igual que el Top 100.
+    function sinBajarBuena(d) {
+      return d.keys().hasOnly(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
+        && d.keys().hasAll(['apodo', 'metros', 'piloto', 'moto', 'cuando'])
+        && d.apodo is string && d.apodo.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{3,14}$')
+        && d.metros is number && d.metros > 0 && d.metros <= 100000
+        && d.piloto is string && d.piloto.size() <= 20
+        && d.moto is string && d.moto.size() <= 20
+        && d.cuando == request.time;
+    }
+    match /sinbajar/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow delete: if esMio(id);
+      allow create: if esMio(id) && sinBajarBuena(request.resource.data);
+      allow update: if esMio(id) && sinBajarBuena(request.resource.data)
+        && request.resource.data.metros >= resource.data.metros;
+    }
   }
 }
