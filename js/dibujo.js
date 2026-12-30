@@ -19,6 +19,8 @@ class Dibujo {
     this.medir(); addEventListener("resize", () => this.medir());
   }
 
+  // Hay celulares que al abrir o al girar no avisan la medida final, y la escena quedaba estirada. Se revisa en cada cuadro.
+  desmedido() { return this.lienzo.clientWidth !== this.ancho || this.lienzo.clientHeight !== this.alto || Math.min(devicePixelRatio || 1, 2) !== this.dpr; }
   medir() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     this.ancho = this.lienzo.clientWidth; this.alto = this.lienzo.clientHeight;

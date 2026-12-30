@@ -501,6 +501,7 @@ function rayas(id, valor) {
 let antes = performance.now();
 function ciclo(ahora) {
   const dt = Math.min(.1, Math.max(0, (ahora - antes) / 1000)); antes = ahora;
+  if (dibujo.desmedido()) dispatchEvent(new Event("resize")); // Así se acomodan también las otras pantallas.
   const anda = (pantalla === "jugando" || pantalla === "fin") && !vertical.matches && espera <= 0;
   if (espera > 0 && pantalla === "jugando" && !vertical.matches) espera -= dt;
   $("cuenta").textContent = espera > 0 ? Math.ceil(espera) : "";
