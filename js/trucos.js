@@ -1,6 +1,6 @@
 /* TRUCOS: lo que se hace encima de la moto cuando va en una rueda.
    - "sillin": pararse en el sillín, con una pierna al aire. Lo hacen todos.
-   - "mano": mano al piso, colgado atrás de la moto. Es el de Reptil (truco: "mano" en personajes.js). Con la copiloto montada no cabe, y se para.
+   - "mano": mano al piso, colgado atrás de la moto. En pausa: por ahora nadie lo hace, vuelve en la sesión de trucos. Para prenderlo, truco: "mano" en el piloto (personajes.js). Con la copiloto montada no cabe, y se para.
    Un toque para hacerlo y otro para sentarse. Haciéndolo los segundos valen más puntos, pero cuesta más sostenerla. Valores en ajustes.js (TRUCO). */
 
 const Trucos = {

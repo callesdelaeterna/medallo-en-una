@@ -38,7 +38,7 @@ const PERSONAJES = [
     alas: (d, hombro, cadera) => { if (d.cambio > 0) Leyenda.atras(d, hombro, cadera); },
   },
   {
-    id: "reptil", truco: "mano", nombre: "Reptil", rol: "Sangre fría", fondo: "#3b4248", letra: "#fff",
+    id: "reptil", nombre: "Reptil", rol: "Sangre fría", fondo: "#3b4248", letra: "#fff",
     torso: "#5f8a22", brillo: "#79a92b", brazo: "#5f8a22", antebrazo: "#5f8a22", guante: "#1b1e23", puno: "#9CC634", franjas: ["#79a92b"], cinturon: "#1b1e23", hombrera: "#9CC634", rodillera: "#9CC634", rayaRodillera: "#5f8a22", costura: "#5f8a22",
     prenda(d) { // Escamas atrás y la panza clara
       for (let y = 0; y < 7; y++) for (let x = 0; x < 4; x++) { const a = -20 + x * 9 + y % 2 * 4.5, b = -12 + y * 11; d.curva(`M${a} ${b} Q${a} ${b + 9} ${a + 4} ${b + 9} Q${a + 8} ${b + 9} ${a + 8} ${b} Z`, (x + y) % 3 ? "#4a6f19" : "#79a92b"); }
