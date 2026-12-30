@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Chrome del iPhone, con "cover", mete la página debajo de sus barras: salía corrida y cortada. Ahí no se pide. Va antes de todo. -->
+<script>if (/CriOS/.test(navigator.userAgent)) { const v = document.querySelector("meta[name=viewport]"); v.content = v.content.replace(", viewport-fit=cover", ""); }</script>
 <meta name="theme-color" content="#0093B5">
 <script src="js/casa.js"></script>
 <title>Medallo en una rueda</title>
