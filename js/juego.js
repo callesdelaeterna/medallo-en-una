@@ -22,9 +22,9 @@ if (leer("temporada", 0) < TEMPORADA) {
   guardar("temporada", TEMPORADA);
 }
 
-/* ---------- MODO CREADOR: siete toques seguidos en el logo del menú lo prenden y lo apagan ---------- */
+/* ---------- MODO CREADOR: se prende con su código (llave.js) ---------- */
 // Sale "Ajustar física", valen los sliders movidos y todo es gratis: motos, tuning, pintas, placa, mejoras y equipo.
-const creador = leer("creador", false) === true;
+const creador = Llave.vale(leer("creador", ""));
 // Lo que se pone en modo creador se guarda aparte, para que al apagarlo quede todo como estaba.
 const suya = clave => creador ? "creador-" + clave : clave;
 const leerSuya = clave => leer(suya(clave), leer(clave, {}));
@@ -416,12 +416,12 @@ addEventListener("click", e => { if (e.target.closest("button:not(#btnSonido):no
 document.addEventListener("visibilitychange", () => { if (document.hidden) sonido.dormir(); });
 
 /* ---------- BOTONES ---------- */
-// Se entra y se sale del modo creador con siete toques seguidos en el logo del menú.
 let toques = 0, ultimoToque = 0;
-$("logo").onclick = () => {
+$("logo").onclick = async () => {
   const t = performance.now(); toques = t - ultimoToque < 700 ? toques + 1 : 1; ultimoToque = t;
   if (toques !== 7) return;
-  guardar("creador", !creador); $("recordsMenu").textContent = creador ? "Modo creador apagado" : "¡Todo gratis, patrón! 😎";
+  const v = creador ? "" : await Llave.prueba(prompt("Código") || "").catch(() => null); if (v === null) return;
+  guardar("creador", v); $("recordsMenu").textContent = creador ? "Modo creador apagado" : "¡Todo gratis, patrón! 😎";
   setTimeout(() => location.reload(), 1200);
 };
 $("btnJugar").onclick = $("btnCambiar").onclick = elegir;
