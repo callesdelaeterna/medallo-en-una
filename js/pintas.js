@@ -101,7 +101,7 @@ const Pintas = {
   // Devuelve el muñeco ya vestido, o el mismo si va con su ropa.
   vestir(p) {
     const x = this.de(p); if (!x) return p;
-    const q = { ...p, ...x.ropa, encima: x.encima }; if (!p.busto) q.busto = null;
+    const q = { ...p, prenda: null, rodillera: null, costura: null, codera: null, hombrera: null, ruedo: null, hebillas: null, cuello: null, ...x.ropa, encima: x.encima }; if (!p.busto) q.busto = null;
     if (p.ya) q.ya = { ...p.ya, ...x.ropa, busto: q.busto }; // Transformado sigue con la pinta puesta.
     q.cabeza = (d, viento, t) => { p.cabeza.call({ sinGorra: true, perro: p.perro }, d, viento, t); x.gorro(d, viento, t); };
     return q;

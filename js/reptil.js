@@ -16,12 +16,12 @@ const Reptil = {
     caraBase(d, { piel: "#c98d63", sombra: "#a8714a", oreja: "#b87d55", iris: n > 0 ? "#f5c928" : "#2a1712", ceja: pelo, boca: "#8c4a3a" });
     if (n > 0) { // Ya casi: la pupila se le raya y le van saliendo escamas.
       c.save(); c.globalAlpha = n; for (const [x, y] of [[244, 190], [222, 170], [262, 216], [236, 220], [306, 204]]) this.escama(d, x, y, .62, LAGARTO); c.restore();
-      d.circulo(286, 175, 11, "#f5c928"); d.linea([[287, 167], [286, 183]], "#1b1e23", 5);
+      d.circulo(291, 179, 12, "#f5c928"); d.linea([[292, 170], [291, 188]], "#1b1e23", 5);
     }
-    d.curva("M180 222 L206 212 Q214 254 244 258 Q284 250 306 224 Q330 212 352 210 L362 246 Q372 300 344 332 Q318 356 286 350 Q222 340 190 304 Z", pelo); // Barba tupida
-    d.curva("M306 239 Q330 241 348 227 Q344 250 324 252 Q311 250 306 239 Z", "#8c4a3a"); d.trazoLinea("M214 286 Q242 316 286 322 M250 284 Q284 302 322 290", "#3d2a20", 7);
-    d.linea([[238, 162], [266, 143], [302, 149]], pelo, 21); // Cejón
-    d.curva("M190 238 Q158 218 150 172 Q144 80 232 62 Q300 52 314 112 Q316 130 302 142 Q270 120 232 134 Q208 164 208 214 Z", pelo); d.trazoLinea("M176 126 Q198 90 250 82 M196 150 Q214 116 268 106", "#3d2a20", 7);
+    d.curva("M184 218 L208 206 Q214 246 242 250 Q280 246 302 224 Q322 214 342 221 L350 238 Q358 272 346 304 Q328 344 288 346 Q222 338 190 296 Z", pelo); // Barba tupida
+    d.curva("M302 238 Q323 245 346 236 Q342 254 322 255 Q307 251 302 238 Z", "#8c4a3a"); d.trazoLinea("M212 284 Q240 314 284 320 M248 282 Q282 300 322 286", "#3d2a20", 7);
+    d.trazoLinea("M246 152 Q274 130 309 144", pelo, 20); // Cejón
+    d.curva(PELO_CORTO, pelo); d.trazoLinea("M178 134 Q202 92 262 80 M194 154 Q220 112 292 98", "#3d2a20", 7);
   },
   lagarto(d, viento, t, sinCresta) {
     const c = d.c, pum = Math.min(1, d.cambio / .3), z = 1 + .35 * Math.sin(Math.PI * pum); // Al cambiar da un salto.

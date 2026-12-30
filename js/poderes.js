@@ -60,8 +60,8 @@ const Dj = {
   suena(s) { for (const [t, a, b] of [[0, 500, 2600], [.13, 2600, 500], [.26, 500, 3000]]) s.soplo(.5, .12, a, b, 2.5, t); for (let i = 0; i < 4; i++) { s.nota(.5, .14, 120, 45, "sine", .45 + i * .24); s.nota(.12, .1, [440, 523, 659, 880][i], undefined, "square", .57 + i * .24, 2400); } }, // Rayada de disco y beat
   cabeza(d, t, sinGorra) {
     const pulso = .5 + .5 * Math.sin(t * 13), luz = NEON_DJ(Math.floor(t * 3));
-    d.curva("M250 152 L342 146 Q350 176 334 200 Q296 212 262 200 Z", "#14171a"); d.linea([[252, 168], [214, 176]], "#14171a", 11); // Gafas con ecualizador
-    for (let i = 0; i < 5; i++) { const h = 8 + 13 * Math.abs(Math.sin(t * 9 + i * 1.7)); d.linea([[270 + i * 15, 176 - h], [270 + i * 15, 176 + h]], NEON_DJ(i), 8); }
+    d.curva("M250 154 L326 149 Q334 176 320 200 Q290 210 262 200 Z", "#14171a"); d.linea([[252, 168], [214, 176]], "#14171a", 11); // Gafas con ecualizador
+    for (let i = 0; i < 5; i++) { const h = 8 + 13 * Math.abs(Math.sin(t * 9 + i * 1.7)); d.linea([[266 + i * 13, 176 - h], [266 + i * 13, 176 + h]], NEON_DJ(i), 8); }
     if (!sinGorra) { d.trazoLinea("M206 214 Q170 92 244 36", "#1b1e23", 27); d.trazoLinea("M200 196 Q176 100 238 46", luz, 8); }
     d.circulo(212, 232, 45, "#1b1e23"); d.circulo(212, 232, 31 + 4 * pulso, luz); d.circulo(212, 232, 21, "#1b1e23"); d.circulo(212, 232, 8, "#ffffff"); // Audífonos
   },
@@ -84,8 +84,8 @@ const Diva = {
   alta: sim => !sim.caido && sim.tiempoRueda > 0 && sim.inclinacion >= sim.m.equilibrio, // De aquí para arriba cuenta como "rueda alta".
   suena(s) { s.campanas([784, 988, 1175, 1568, 1976], .07); for (let i = 0; i < 4; i++) { s.soplo(.4, .035, 5200, 3800, 1.5, .4 + i * .17); s.nota(.08, .25, 2600, 4200, "sine", .45 + i * .17); } }, // Brillos y fotógrafos
   cabeza(d, t, sinGorra) {
-    d.curva("M246 150 Q296 134 350 142 Q356 194 306 204 Q256 204 246 150 Z", "#3b1230"); d.curva("M246 150 L222 128 Q252 128 276 142 Z", "#3b1230"); d.linea([[248, 164], [204, 170]], "#3b1230", 10); d.linea([[276, 158], [264, 184]], "rgba(255,255,255,.55)", 9); // Gafas de gato
-    d.trazoLinea("M304 252 Q328 268 350 236", "#e0245e", 11);
+    d.curva("M246 150 Q290 136 330 145 Q336 194 298 205 Q254 204 246 150 Z", "#3b1230"); d.curva("M246 150 L222 128 Q252 128 276 142 Z", "#3b1230"); d.linea([[248, 164], [204, 170]], "#3b1230", 10); d.linea([[276, 158], [264, 184]], "rgba(255,255,255,.55)", 9); // Gafas de gato
+    d.trazoLinea("M302 252 Q322 270 344 240", "#e0245e", 11);
     d.figura([[214, 262], [226, 284], [214, 312], [202, 284]], "#dff6ff"); d.figura([[214, 262], [226, 284], [214, 288]], "#9fdcf2"); // Arete
     for (let i = 0; i < 9; i++) d.circulo(188 + i * 20, 340 + 24 * Math.sin(Math.PI * i / 8) + 2 * Math.sin(t * 9 + i), 24, i % 2 ? "#ff7eb6" : "#ff9ccb"); // Boa de plumas
     if (sinGorra) return;
@@ -170,13 +170,12 @@ const Perro = {
   suena(s) { s.soplo(.6, .5, 500, 2600, .8); s.porrazo(.5); },
   persona(d) { // Un poco cachetón, sin barba y de pelo corto.
     const piel = "#d8a47c", pelo = "#2b1a11", n = d.nervio || 0;
-    caraBase(d, { piel, sombra: "#b8815a", oreja: "#c48f68", iris: n > 0 ? "#b5651d" : "#3a2114", ceja: pelo, boca: piel });
-    d.curva("M190 262 Q206 322 288 326 Q364 318 368 252 Q366 226 344 208 L300 214 Q226 220 190 262 Z", piel); d.curva("M196 284 Q222 322 288 326 Q340 320 358 288 Q300 314 196 284 Z", "#cb946b"); // Cachetes y papadita
-    d.curva("M300 246 Q330 254 352 232 Q354 264 328 272 Q304 268 300 246 Z", "#5a2420"); d.curva("M303 247 Q330 254 352 233 L352 243 Q332 260 306 257 Z", "#ffffff"); d.trazoLinea("M288 232 Q282 246 292 260", "#b8815a", 7); // Sonrisa
+    caraBase(d, { piel, sombra: "#b8815a", oreja: "#c48f68", iris: n > 0 ? "#b5651d" : "#3a2114", ceja: pelo, sonrie: true });
+    d.curva("M188 250 Q194 322 270 327 Q338 322 343 274 Q318 290 301 268 Q288 246 294 226 Q240 214 188 250 Z", piel); d.curva("M194 284 Q216 322 270 327 Q330 322 342 284 Q296 312 194 284 Z", "#cb946b"); d.trazoLinea("M293 226 Q287 236 295 248", "#b8815a", 6); // Cachetes y papadita
     d.c.fillStyle = "rgba(225,110,85,.28)"; d.c.beginPath(); d.c.ellipse(270, 236, 21, 15, 0, 0, 7); d.c.fill();
-    d.curva("M204 218 Q168 206 156 164 Q146 72 240 60 Q306 58 312 116 Q312 134 298 138 Q266 122 236 136 Q214 158 212 206 Z", pelo); d.trazoLinea("M176 128 Q196 92 244 82 M192 156 Q206 122 252 108", "#4b3122", 7);
+    d.curva(PELO_CORTO, pelo); d.trazoLinea("M178 134 Q202 92 262 80 M194 154 Q220 112 292 98", "#4b3122", 7);
     d.curva("M190 314 Q262 372 348 312 L356 344 Q312 380 276 400 Q222 380 184 344 Z", "#0093B5"); for (const [x, y] of [[222, 350], [262, 366], [306, 354]]) d.circulo(x, y, 6, "#fff"); // La misma pañoleta
-    if (Pintas.conGafas) { const c = d.c, r = "#e6372e", aro = (x, y, w, h) => { c.beginPath(); c.ellipse(x, y, w, h, .06, 0, 7); c.fillStyle = "#14171a"; c.fill(); c.strokeStyle = r; c.lineWidth = 11; c.stroke(); }; aro(334, 172, 10, 23); d.linea([[242, 176], [206, 184]], r, 11); aro(280, 178, 35, 32); d.trazoLinea("M312 166 Q318 158 326 164", r, 9); d.linea([[262, 178], [276, 160]], "rgba(255,255,255,.55)", 8); }
+    if (Pintas.conGafas) { const c = d.c, r = "#e6372e", aro = (x, y, w, h) => { c.beginPath(); c.ellipse(x, y, w, h, .06, 0, 7); c.fillStyle = "#14171a"; c.fill(); c.strokeStyle = r; c.lineWidth = 11; c.stroke(); }; aro(326, 176, 7, 22); d.linea([[250, 176], [208, 186]], r, 11); aro(282, 179, 32, 31); d.linea([[265, 179], [278, 162]], "rgba(255,255,255,.55)", 8); }
   },
   suelta(d, i) { // Huesos y huellas
     if (i % 2) { const q = "#6f4524"; d.circulo(0, -.03, .055, q); for (const [x, y] of [[-.07, .03], [-.025, .07], [.025, .07], [.07, .03]]) d.circulo(x, y, .024, q); return; }

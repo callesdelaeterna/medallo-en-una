@@ -4,7 +4,7 @@
 
 const COLOR = { azul: "#0093B5", verde: "#9CC634", verdeOscuro: "#789a28", cafe: "#635346", negro: "#1b1e23", brillo: "#3a434b",
   metal: "#d2d9dc", metalSombra: "#a3abaf", gris: "#8f9aa1", motor: "#5c666c", oscuro: "#4a5259", blanco: "#fff", sombraBlanco: "#d8dadb" };
-const CABEZA_PX = 429;                    // Lo mismo, para las cabezas de personajes.js.
+const CABEZA_PX = 462;                    // Pixeles por metro de las cabezas de personajes.js.
 
 class Dibujo {
   constructor(lienzo) {
@@ -306,81 +306,11 @@ class Dibujo {
     c.restore();
   }
 
-  // giroCabeza y giroPie: respecto a donde está parado el cuerpo.
-  // otra: la pierna de atrás, cuando no va pegada a la de adelante (trucos.js).
-  cuerpo(cadera, hombro, pie, mano, giroCabeza, giroPie, otra) {
-    const c = this.c, q = this.personaje, p = this.cambio > 0 && q.ya ? { ...q, ...q.ya } : q;
-    const codo = this.doblez(hombro, mano, .38, .3, -1);
-    const entre = (u, v, f) => [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f];
-    // Una raya que cruza el hueso de u a v, en el punto f.
-    const cruza = (u, v, f, medio, color, grosor) => { const [x, y] = entre(u, v, f), l = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = -(v[1] - u[1]) / l * medio, ny = (v[0] - u[0]) / l * medio; c.lineCap = "butt"; c.strokeStyle = color; c.lineWidth = grosor; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(x + nx, y + ny); c.stroke(); };
-    // Pierna, media o bota, y tenis
-    const pierna = (pie, giroPie) => {
-    const tobillo = [pie[0] - Math.sin(giroPie) * .08, pie[1] + Math.cos(giroPie) * .08], rodilla = this.doblez(cadera, tobillo, .52, .5, 1);
-    if (p.rodilla) { this.linea([entre(cadera, rodilla, .8), rodilla, tobillo], p.rodilla, .14); this.linea([entre(rodilla, tobillo, .38), tobillo], p.pierna, .14); this.linea([cadera, entre(cadera, rodilla, .86)], p.muslo, .22); }
-    else { this.linea([rodilla, tobillo], p.pierna, .19); this.linea([cadera, rodilla, entre(rodilla, tobillo, p.bota ? .04 : .95)], p.muslo, .19); }
-    if (p.bota) this.linea([entre(rodilla, tobillo, .12), tobillo], p.pierna, .18);
-    (p.rayasPierna || []).forEach((color, i) => cruza(rodilla, tobillo, (p.bota ? .3 : .45) + i * (p.bota ? .24 : .13), p.bota ? .09 : .07, color, .035));
-    if (p.bolsillo) { const [x, y] = entre(cadera, rodilla, .62); c.save(); c.translate(x, y); c.rotate(Math.atan2(rodilla[1] - cadera[1], rodilla[0] - cadera[0])); c.fillStyle = p.bolsillo; c.fillRect(-.09, -.075, .19, .13); c.fillStyle = COLOR.negro; c.fillRect(-.075, -.085, .022, .15); c.restore(); }
-    c.save(); c.translate(pie[0], pie[1]); c.rotate(giroPie);
-    this.curva("M-.12 .16 L.09 .17 Q.17 .1 .26 .07 Q.3 .03 .28 -.03 L-.12 -.03 Z", p.tenis); this.curva("M-.12 -.01 L.29 -.01 L.28 -.045 L-.12 -.045 Z", p.suela);
-    if (p.pata) { this.curva("M-.12 .16 L.09 .17 L.12 .14 Q0 .11 -.12 .13 Z", p.brazo); for (const x of [.17, .23]) this.linea([[x, -.02], [x - .01, .035]], p.cordones, .016); } // Los dedos del Sr. Bosch
-    else if (!p.bota) { this.linea([[.05, .1], [.1, .075]], p.cordones, .018); this.linea([[.1, .125], [.15, .095]], p.cordones, .018); }
-    c.restore();
-    };
-    if (otra && !otra.mano) pierna(otra.pie, otra.giro);
-    pierna(pie, giroPie);
-    const foto = p.bolso && this.foto; // Mientras toma la foto, el otro brazo sigue en el manubrio.
-    if (foto) { const q = [hombro[0] + .05, hombro[1] - .03], m = [mano[0] + .02, mano[1]]; this.linea([q, this.doblez(q, m, .38, .3, -1), m], "#0f1114", .13); this.circulo(m[0], m[1], .08, "#b8815a"); }
-    // Ropa de arriba. k: un punto del torso (f: de hombro a cadera; lado: positivo hacia el pecho)
-    const tx = cadera[0] - hombro[0], ty = cadera[1] - hombro[1], l = Math.hypot(tx, ty), k = (f, lado) => [hombro[0] + tx * f - ty / l * lado, hombro[1] + ty * f + tx / l * lado];
-    p.cola?.(this, { k, entre }); // La del Sr. Bosch
-    if (p.suelta) { // El borde de la camiseta o la chaqueta vuela con el viento.
-      const v = this.viento, o = Math.sin(this.tiempo * 17) * .035 * v;
-      this.figura([k(.45, -.15), k(.85, -.2 - .1 * v + o), k(1.12, -.2 - .16 * v - o), k(1.12, .02)], p.suelta);
-    }
-    if (p.busto) { this.linea([cadera, k(.55, 0)], p.torso, .32); this.linea([k(.5, 0), hombro], p.torso, .27); const [x, y] = k(.36, .1); this.circulo(x, y, .115, p.busto); } // Silueta femenina
-    else this.linea([cadera, hombro], p.torso, .33);
-    this.linea([k(.2, -.075), k(.78, -.075)], p.brillo, .045);
-    if (p.pecho) this.linea([k(.02, .1), k(.98, .1)], p.pecho, .11); // Camiseta debajo de la chaqueta abierta.
-    (p.franjas || []).forEach((color, i) => cruza(hombro, cadera, (p.busto ? .58 : .34) + i * .1, p.busto ? .15 : .165, color, i ? .045 : .085));
-    if (p.cinturon) cruza(hombro, cadera, 1.08, .16, p.cinturon, .06);
-    if (p.numero) { const [x, y] = k(.74, -.02); c.save(); c.translate(x, y); c.rotate(Math.atan2(ty, tx) + Math.PI / 2); c.scale(.01, -.01); this.numero(0, 0, 17, p.numero, p.colorNumero); c.restore(); }
-    if (p.broche) this.linea([k(.3, .09), k(.42, .09)], p.broche, .025);
-    if (p.capota) {
-      c.save(); c.translate(hombro[0], hombro[1]); c.rotate(Math.atan2(ty, tx) + Math.PI / 2 - .26);
-      this.curva("M-.13 .15 Q-.24 .06 -.23 -.17 Q-.1 -.13 .09 .02 L-.01 .08 Z", p.capota); c.restore();
-    }
-    const enBolso = k(.9, .06);
-    if (p.bolso) { // El bolsito de la cámara, cruzado.
-      this.linea([k(.0, -.1), k(.45, .02), k(.86, .1)], "#5b3a1f", .035);
-      c.save(); c.translate(...k(.98, .05)); c.rotate(Math.atan2(ty, tx) + Math.PI / 2 - .1); c.scale(.01, -.01);
-      c.fillStyle = p.bolso; c.beginPath(); c.roundRect(-14, -10, 28, 21, 4); c.fill(); c.fillStyle = "#6f4524"; c.beginPath(); c.roundRect(-14, -10, 28, foto > .2 && foto < 2.1 ? 3 : 10, 4); c.fill(); c.fillStyle = "#e8c05a"; c.fillRect(-2.5, -2, 5, 5); c.restore();
-    }
-    // Las medidas de cada cabeza vienen de juego-3-partida.png. El punto (275,378) es la base del cuello.
-    c.save(); c.translate(hombro[0], hombro[1]); c.rotate(giroCabeza); c.scale(1 / CABEZA_PX, -1 / CABEZA_PX); c.translate(-275, -378);
-    p.cabeza(this, this.viento, this.tiempo); if (this.beso) Premios.labios(this, 262, 236, 1.5, -.35); c.restore();
-    // Lo que va encima de la pinta: ruana, bombillitos o cola (pintas.js)
-    const encima = () => p.encima?.(this, { k, entre, hombro, cadera, codo, mano, giro: Math.atan2(ty, tx) + Math.PI / 2 });
-    // Brazo, puño y guante
-    if (foto) { this.tomarFoto(foto, hombro, mano, enBolso, giroCabeza, p); encima(); return; }
-    this.linea([hombro, codo, mano], p.antebrazo, p.antebrazo === p.brazo ? .14 : .11);
-    if (p.antebrazo !== p.brazo) { this.linea([hombro, entre(hombro, codo, .8)], COLOR.sombraBlanco, .2); this.linea([hombro, entre(hombro, codo, .76)], p.brazo, .17); }
-    else if (p.brazo === p.torso) this.linea([entre(hombro, codo, .15), codo], p.brillo, .025); // Para que el brazo no se pierda en el torso.
-    cruza(codo, mano, .72, .075, p.puno, .045);
-    this.circulo(mano[0], mano[1], .085, p.guante);
-    if (otra?.mano) { // El otro brazo, el que va a la calle.
-      const m = otra.mano, codo = this.doblez(hombro, m, .44, .4, 1);
-      if (otra.roza) for (let i = 0; i < 4; i++) { const v = (this.tiempo * 3 + i / 4) % 1; this.circulo(m[0] - v * .1 * i, m[1] + v * .32, .03 + v * .05, `rgba(225,220,210,${.45 * (1 - v)})`); } // Polvito
-      this.linea([hombro, codo, m], p.antebrazo, p.antebrazo === p.brazo ? .14 : .11); this.linea([hombro, entre(hombro, codo, .76)], p.brazo, .17); this.linea([entre(hombro, codo, .15), entre(hombro, codo, .7)], p.brillo, .025);
-      cruza(codo, m, .72, .075, p.puno, .045); this.circulo(m[0], m[1], .08, p.guante);
-    }
-    encima();
-  }
+  cuerpo(...partes) { Cuerpo.dibujar(this, ...partes); } // El muñeco de lado: cuerpo.js
 
   // Suelta una mano, saca la cámara del bolso, dispara y la guarda.
   tomarFoto(t, hombro, manubrio, bolso, giro, p) {
-    const c = this.c, s = Math.sin(giro), k = Math.cos(giro), ojo = [hombro[0] + .27 * k - .43 * s, hombro[1] + .27 * s + .43 * k];
+    const c = this.c, s = Math.sin(giro), k = Math.cos(giro), ojo = [hombro[0] + .24 * k - .42 * s, hombro[1] + .24 * s + .42 * k];
     const ruta = [[0, manubrio], [FOTO.bolso, bolso], [FOTO.ojo, ojo], [FOTO.baja, ojo], [FOTO.guarda, bolso], [FOTO.fin, manubrio]];
     const i = Math.min(ruta.length - 2, Math.max(0, ruta.findIndex(r => r[0] > t) - 1)), [t0, a] = ruta[i], [t1, b] = ruta[i + 1], f = suave((t - t0) / (t1 - t0));
     const m = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], codo = this.doblez(hombro, m, .38, .3, -1);
@@ -395,7 +325,7 @@ class Dibujo {
       }
       c.restore();
     }
-    this.linea([hombro, codo, m], p.brazo, .14); this.linea([hombro, codo], p.brillo, .025); this.circulo(m[0], m[1], .075, p.guante);
+    Cuerpo.brazo(this, p, hombro, codo, m);
   }
 
   // Queda sentado en el piso y sacude la cabeza, sin heridas.

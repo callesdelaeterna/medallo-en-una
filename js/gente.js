@@ -10,11 +10,11 @@ const FAN = {
     const o = Math.sin(t * 10) * (8 + 16 * viento), x = 96 - 90 * viento, y = 420 - 190 * viento;
     d.curva(`M200 62 Q96 66 92 170 Q${70 - 40 * viento} ${270 - 60 * viento + o} ${x - 20} ${y - 40 + o} Q${x - 34} ${y + 10 - o} ${x} ${y + 24 + o} Q${x + 60} ${y + 10} ${x + 84} ${y - 40 + o} Q196 330 206 230 Z`, "#24161c");
     d.trazoLinea(`M128 150 Q${104 - 30 * viento} ${270 - 60 * viento} ${x + 14} ${y - 14 + o} M160 180 Q${146 - 20 * viento} ${290 - 50 * viento} ${x + 52} ${y - 18 + o}`, "#4a2f3b", 9);
-    caraBase(d, { piel: "#e3a982", sombra: "#c4875f", oreja: "#d29670", iris: "#5a3417", ceja: "#24161c", sonrie: true });
+    caraBase(d, { piel: "#e3a982", sombra: "#c4875f", oreja: "#d29670", iris: "#5a3417", ceja: "#24161c", sonrie: true, pestana: true });
     d.curva("M190 262 Q144 250 130 176 Q124 78 218 58 Q296 54 304 122 Q262 118 238 154 Q226 204 208 222 Q206 246 190 262 Z", "#24161c"); d.trazoLinea("M156 140 Q172 96 220 84", "#4a2f3b", 9);
-    d.linea([[262, 166], [250, 158]], "#1b0f0a", 8); d.trazoLinea("M303 232 Q330 237 348 218", "#e0245e", 6); d.trazoLinea("M306 254 Q328 266 350 238", "#e0245e", 7);
+    d.trazoLinea("M301 246 Q306 262 320 264 Q340 260 344 240", "#e0245e", 7);
     d.c.fillStyle = "rgba(240,90,110,.35)"; d.c.beginPath(); d.c.ellipse(286, 218, 17, 11, 0, 0, 7); d.c.fill();
-    d.circulo(214, 272, 13, "#ffe14d"); d.circulo(214, 272, 7, "#e3a982");
+    d.circulo(210, 262, 13, "#ffe14d"); d.circulo(210, 262, 7, "#c4875f");
     d.linea([[146, 116], [226, 66]], "#ff4f93", 18); // Balaca
   }
 };
