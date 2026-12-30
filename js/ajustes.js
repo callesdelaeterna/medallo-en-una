@@ -108,6 +108,14 @@ const AJUSTES = {
   colaVelocidad: 1,       // Por debajo de esta velocidad se considera quieta (1 = 3,6 km/h).
   colaTiempo: 0.3,        // Segundos que se perdonan. Más alto = más chance de salvarla.
 
+  // --- MUERTAZO (la cola toca la calle; la punta de cada moto está en "cola") ---
+  colaRoce: 0.5,          // Agarre de la cola contra la calle (plástico y metal en asfalto: de 0.4 a 0.6). El raspón la empuja hacia adelante.
+  colaCalma: 18,          // Cuánto golpe absorben la cola y el piloto al tocar. Más bajo = rebota y se voltea más fácil.
+  colaVuelve: 120,        // Grados por segundo con los que vuelve sin que el piloto tenga que amortiguar.
+  colaCuerpo: 6,          // Cuánto amortigua el piloto con el cuerpo si vuelve más rápido que eso. 0 = nada.
+  muertazoPuntos: 50,     // Puntos por salvar un muertazo, lo mismo que volarse de un enemigo.
+  muertazoCada: 5,        // Segundos que deben pasar para que otro vuelva a dar puntos.
+
   // --- SUSPENSIÓN ---
   suspensionDureza: 4,    // Más alto = más dura. Más bajo = más blanda y rebotona.
   suspensionFreno: 0.7,   // Qué tanto calma el rebote. 0 = rebota mucho, 1 = casi nada.
@@ -149,6 +157,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 24,  // Metros por segundo (24 = 86 km/h).
+    cola: [-0.41, 0.76],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 20,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -181,6 +190,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 30,  // Metros por segundo (30 = 108 km/h).
+    cola: [-0.45, 0.6],   // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 30,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -213,6 +223,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 18,  // Metros por segundo (18 = 65 km/h).
+    cola: [-0.3, 0.49],   // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -246,6 +257,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 22,  // Metros por segundo (22 = 79 km/h).
+    cola: [-0.41, 0.41],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 37,       // Grados donde actúa la ayuda.
     zonaAyuda: 22,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -279,6 +291,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 20,  // Metros por segundo (20 = 72 km/h).
+    cola: [-0.36, 0.47],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 39,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -312,6 +325,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 26,  // Metros por segundo (26 = 94 km/h).
+    cola: [-0.32, 0.3],   // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -345,6 +359,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 28,  // Metros por segundo (28 = 101 km/h).
+    cola: [-0.35, 0.34],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -377,6 +392,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 21,  // Metros por segundo (21 = 76 km/h).
+    cola: [-0.35, 0.35],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 26,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -409,6 +425,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 24,  // Metros por segundo (24 = 86 km/h).
+    cola: [-0.34, 0.31],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 37,       // Grados donde actúa la ayuda.
     zonaAyuda: 22,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -441,6 +458,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 27,  // Metros por segundo (27 = 97 km/h).
+    cola: [-0.23, 0.42],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -473,6 +491,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 31,  // Metros por segundo (31 = 112 km/h).
+    cola: [-0.29, 0.35],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -505,6 +524,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 29,  // Metros por segundo (29 = 104 km/h).
+    cola: [-0.39, 0.52],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -537,6 +557,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 25,  // Metros por segundo (25 = 90 km/h).
+    cola: [-0.32, 0.4],   // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 37,       // Grados donde actúa la ayuda.
     zonaAyuda: 22,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -569,6 +590,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 26,  // Metros por segundo (26 = 94 km/h).
+    cola: [-0.18, 0.6],   // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 37,       // Grados donde actúa la ayuda.
     zonaAyuda: 22,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -601,6 +623,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 36,  // Metros por segundo (36 = 130 km/h).
+    cola: [-0.32, 0.77],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -633,6 +656,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 31,  // Metros por segundo (31 = 112 km/h).
+    cola: [-0.35, 0.35],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },
@@ -665,6 +689,7 @@ const MOTOS = {
     ayudaStoppie: 14,     // Cuánto calma el giro en el stoppie. 0 = muy difícil.
     pedalStoppie: 0.3,    // Fuerza del freno delantero en ese punto. Más alto = te voltea más fácil.
     velocidadMaxima: 33,  // Metros por segundo (33 = 119 km/h).
+    cola: [-0.21, 0.66],  // La punta de atrás del dibujo, en metros desde el eje trasero. Es la que toca la calle en el muertazo.
     equilibrio: 38,       // Grados donde actúa la ayuda.
     zonaAyuda: 24,        // Grados a cada lado del equilibrio donde hay ayuda.
   },

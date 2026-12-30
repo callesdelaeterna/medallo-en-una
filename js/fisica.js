@@ -52,6 +52,8 @@ class Simulacion {
     const pieza = { density: 0, friction: 0.5, filterGroupIndex: -1 };
     this.chasis.createFixture({ ...pieza, shape: new pl.Polygon([V(0, .55), V(1.05, .55), V(1.05, .8), V(0, .72)]) });
     this.chasis.createFixture({ ...pieza, shape: new pl.Polygon([V(.5, -.08), V(.95, -.08), V(1, .3), V(.5, .3)]) });
+    // La punta de la cola: con ella se apoya la moto en el muertazo.
+    this.cola = this.chasis.createFixture({ ...pieza, friction: this.a.colaRoce ** 2, shape: new pl.Circle(V(m.cola[0] + .04, m.cola[1]), .04) });
     // Piloto: cabeza y espalda. Solo avisan cuando tocan el piso.
     this.zonasPiloto = [[.55, 1.5, .15], [.3, 1.05, .12]].map(([x, y, radio]) =>
       this.chasis.createFixture({ ...pieza, shape: new pl.Circle(V(x, y), radio), isSensor: true }));
@@ -79,6 +81,10 @@ class Simulacion {
     this.caido = false;
     this.garras = false;     // true = no patina (lo pone enemigos.js).
     this.pulso = 1;          // Más de 1 = se equilibra más fácil (lo pone enemigos.js).
+    this.raspa = 0;          // Segundos desde que la cola tocó la calle.
+    this.tocoEn = 0;         // A cuántos grados tocó la cola.
+    this.muertazo = false;   // true desde que la cola toca hasta que la salva (o se cae).
+    this.muertazos = 0;      // Cuántos ha salvado en esta rueda y las anteriores.
     this.colaQuieta = 0;     // Segundos con la cola apoyada en la calle y la moto casi quieta.
     this.tiempoRueda = 0;    // Segundos del wheelie actual.
     this.traseraEnPiso = true; this.delanteraEnPiso = true; this.delanteraAire = 0;
@@ -223,16 +229,25 @@ class Simulacion {
     this.ejeT.setMotorSpeed(neto > 0 ? -1000 : 0);
     this.ejeT.setMaxMotorTorque(Math.abs(neto));
 
+    // Muertazo: nada la sostiene a la fuerza. Mandan el peso, el raspón de la cola (que la empuja hacia adelante mientras lleve velocidad) y el freno.
+    // Aquí solo va lo que absorben el plástico de la cola y el cuerpo del piloto: el golpe al tocar y, frenando, el envión al volver.
+    if (this.muertazo && !this.caido) {
+      const w = this.chasis.getAngularVelocity() * 180 / Math.PI;
+      if (this.colaRaspa && w > 0) this.chasis.setAngularDamping(Math.max(this.chasis.getAngularDamping(), a.colaCalma));
+      if (-w > a.colaVuelve * Math.min(1, Math.max(.35, (this.inclinacion - m.equilibrio) / 40))) this.chasis.setAngularDamping(Math.max(this.chasis.getAngularDamping(), a.colaCuerpo));
+    }
+
     this.mundo.step(PASO, 10, 8);
     this.revisarContactos();
+    this.revisarMuertazo();
     // Pasada de 90 grados la moto se podía quedar parada en la cola, quieta y sumando segundos: eso es caerse.
-    const parada = this.colaEnPiso && this.inclinacion > 90 && Math.abs(this.velocidad) < a.colaVelocidad;
+    const parada = this.colaEnPiso && (this.muertazo || this.inclinacion > 90) && Math.abs(this.velocidad) < a.colaVelocidad;
     this.colaQuieta = parada ? this.colaQuieta + PASO : 0;
     if (this.colaQuieta > a.colaTiempo) this.caido = true;
     this.delanteraAire = this.delanteraEnPiso ? 0 : this.delanteraAire + PASO;
     // Si la llanta apenas flota en una loma, sin levantar la moto de verdad, no cuenta.
     const enUna = this.traseraEnPiso && !this.delanteraEnPiso && (this.levantando || this.inclinacion > 5);
-    if (!this.caido) this.tiempoRueda = enUna ? this.tiempoRueda + PASO
+    if (!this.caido) this.tiempoRueda = enUna && !this.muertazo ? this.tiempoRueda + PASO // Apoyado en la cola el reloj espera: así nadie suma segundos acostado.
       : this.delanteraEnPiso ? 0 : this.tiempoRueda;
     // Stoppie: cola arriba más de 4 grados, para no contar brincos.
     if (!this.caido) this.tiempoStoppie = this.delanteraApoyada && !this.traseraEnPiso && this.inclinacion < -4 ? this.tiempoStoppie + PASO : 0;
@@ -288,8 +303,18 @@ class Simulacion {
     return m.ayudaStoppie * Math.max(0, 1 - Math.abs(cola - m.equilibrioStoppie) / m.equilibrioStoppie);
   }
 
+  // El muertazo empieza cuando la cola toca la calle y se salva cuando la moto vuelve a su punto, sin bajar la rueda.
+  revisarMuertazo() {
+    if (this.caido || this.delanteraEnPiso) { this.muertazo = false; this.raspa = 0; return; }
+    if (this.colaRaspa && !this.muertazo) { this.tocoEn = this.inclinacion; this.muertazo = true; this.raspa = 0; }
+    if (this.muertazo) {
+      if (this.inclinacion > this.tocoEn - 5) this.raspa += PASO; // Cuenta desde que toca, aunque la cola brinque.
+      if (this.inclinacion < this.m.equilibrio + 15) { this.muertazo = false; this.raspa = 0; this.muertazos++; }
+    }
+  }
+
   revisarContactos() {
-    this.traseraEnPiso = this.delanteraEnPiso = this.colaEnPiso = false;
+    this.traseraEnPiso = this.delanteraEnPiso = this.colaEnPiso = this.colaRaspa = false;
     for (let c = this.mundo.getContactList(); c; c = c.getNext()) {
       if (!c.isTouching()) continue;
       const fa = c.getFixtureA(), fb = c.getFixtureB();
@@ -297,8 +322,8 @@ class Simulacion {
       const otra = fa.getBody() === this.piso ? fb : fa;
       if (otra.getBody() === this.trasera) this.traseraEnPiso = true;
       else if (otra.getBody() === this.delantera) this.delanteraEnPiso = true;
-      else if (this.zonasPiloto.includes(otra)) this.caido = true;
-      else this.colaEnPiso = true;
+      else if (this.zonasPiloto.includes(otra)) { if (!this.muertazo || this.inclinacion > this.tocoEn + 25) this.caido = true; } // En el muertazo va recogido, casi rozando la calle.
+      else { this.colaEnPiso = true; if (otra === this.cola) this.colaRaspa = true; }
     }
   }
 }

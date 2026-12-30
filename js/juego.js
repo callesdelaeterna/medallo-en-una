@@ -234,7 +234,7 @@ function reiniciar() {
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante;
   // Lo mejor de esta partida.
   partida = { id: Date.now(), rueda: 0, stoppie: 0, nuevoRueda: false, nuevoStoppie: false, caida: 0, stoppieActual: null };
-  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); Trucos.reiniciar(); SinBajar.nueva(); sonido.nueva(); $("casco").className = "";
+  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); Trucos.reiniciar(); Muertazo.reiniciar(); SinBajar.nueva(); sonido.nueva(); $("casco").className = "";
   mostrar("jugando");
 }
 function pausar() { if (pantalla === "jugando" && !sim.caido) { guardarPartida(); mostrar("pausa"); } }
@@ -316,7 +316,7 @@ function terminar() {
 }
 function alMenu() {
   guardarRueda(); espera = 0;
-  Trucos.reiniciar();
+  Trucos.reiniciar(); Muertazo.reiniciar();
   if (partida) partida.id = 0; // Lo guardado se queda guardado aunque empiece otra.
   if (cerrada(MOTO)) MOTO = motoGuardada();
   usarMapa("barrio"); ponerMoto(); enemigos.reiniciar(); // El menú siempre es en el barrio.
@@ -336,7 +336,7 @@ for (const p of PERSONAJES) {
 }
 // Pone en el juego la moto elegida, con sus récords y sus sliders.
 function ponerMoto() {
-  Trucos.reiniciar();
+  Trucos.reiniciar(); Muertazo.reiniciar();
   m = MOTOS[MOTO]; [sim.m, sim.a] = Mejoras.poner(m, AJUSTES, mejoras[MOTO]);
   if (mapa === "chill") sim.a = Chill.pista(sim.a); else if (mapa === "sinbajar") sim.a = SinBajar.pista(sim.a);
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante; sobrante = 0;
@@ -470,6 +470,7 @@ function textoPista() {
   if (!sim.caido && enemigos.latas > 0 && enemigos.molesta && !vistos[VOLATE]) return VOLATE;
   if (!sim.caido && enemigos.aviso) return enemigos.aviso;
   if (sim.tiempoRueda > 3 && !Trucos.hechos && !vistos[PARATE] && Trucos.puede(sim, enemigos)) return PARATE;
+  if (sim.muertazo && !sim.muertazos) return "¡FRENÁ pa' salvarla!";
   if (!sim.caido && sim.gasCortado) return "Con los dos, manda el FRENO";
   // Aviso del reductor, un segundo y medio antes de llegar.
   const x = sim.chasis.getPosition().x;
@@ -531,7 +532,7 @@ function ciclo(ahora) {
     if (sim.delanteraEnPiso) guardarRueda();
     if (mapa === "chill") { // No hay resultado: se para y sigue. Y el turbo es gratis.
       enemigos.latas = Energia.LATAS;
-      if (sim.caido && (partida.caida += dt) > 1.2) { Chill.levantar(sim); Trucos.reiniciar(); partida.caida = 0; sobrante = 0; }
+      if (sim.caido && (partida.caida += dt) > 1.2) { Chill.levantar(sim); Trucos.reiniciar(); Muertazo.reiniciar(); partida.caida = 0; sobrante = 0; }
     }
     else if (mapa === "sinbajar") { if (pantalla === "jugando" && SinBajar.v.fin > .9) SinBajar.terminar(); }
     // Se deja ver la caída un instante antes del resultado.
@@ -542,13 +543,13 @@ function ciclo(ahora) {
   // Cuando viene la patrulla o el ladrón, la cámara deja ver más atrás.
   if (pantalla === "jugando") dibujo.meta = enemigos.tipo === "patrulla" || enemigos.ladron ? .47 : enemigos.tipo === "parceros" ? .42 : .3;
   // La pantalla tiembla al pisar la aguapanela.
-  const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 || (enemigos.vieja?.golpe > 0 && enemigos.vieja.golpe < .35) ? 5 : enemigos.turbo > 0 ? 1.6 : 0;
+  const tiembla = pantalla !== "jugando" ? 0 : sim.resbalo > 0 ? 7 * sim.resbalo / AJUSTES.resbalonDura : enemigos.trancazo > 0 || (enemigos.vieja?.golpe > 0 && enemigos.vieja.golpe < .35) ? 5 : Muertazo.sacude > 0 ? 18 * Muertazo.sacude : enemigos.turbo > 0 ? 1.6 : 0;
   $("lienzo").style.transform = tiembla ? `translate(${Math.sin(ahora * .071) * tiembla}px, ${Math.sin(ahora * .093) * tiembla}px) scale(1.04)` : "";
   dibujo.truco = suave(Trucos.f); dibujo.cualTruco = Trucos.tipo;
   dibujo.cuadro(sim, sobrante / PASO, dt, pantalla === "menu" ? null : enemigos);
   if (pantalla === "jugando") {
     const stoppie = sim.inclinacion < -4 && !sim.caido;
-    barra(stoppie); if (!sim.caido) animar();
+    Muertazo.mirar(dt, sim, partida, mapa === "barrio"); barra(stoppie); if (!sim.caido) animar();
     $("queHace").textContent = stoppie ? "Endo" : "En una rueda";
     $("segundos").textContent = uno(stoppie ? sim.metrosStoppie : sim.tiempoRueda); $("unidad").textContent = stoppie ? "m" : "s"; // El endo (stoppie) se mide en metros.
     $("detalle").textContent = Math.max(0, Math.round(sim.velocidad * 3.6)) + " km/h";

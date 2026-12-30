@@ -9,7 +9,7 @@ const Trucos = {
   f: 0,            // 0 = sentado, 1 = parado del todo. En la mitad, se está parando.
   hechos: 0,       // Cuántas veces se paró en esta partida.
   reiniciar() { this.parado = false; this.f = 0; this.hechos = 0; },
-  puede(sim, e) { return !sim.caido && !e.detenido && !e.robada && sim.tiempoRueda > .3 && sim.inclinacion > AJUSTES.trucoDesde && sim.inclinacion < 80; },
+  puede(sim, e) { return !sim.caido && !sim.muertazo && !e.detenido && !e.robada && sim.tiempoRueda > .3 && sim.inclinacion > AJUSTES.trucoDesde && sim.inclinacion < 80; },
   cual(e) { return quien.truco === "mano" && !(e.fan?.sube > 0) ? "mano" : "sillin"; },
   // Devuelve true si se alcanzó a parar.
   tocar(sim, e) {
@@ -21,7 +21,7 @@ const Trucos = {
   // Va después de enemigos.paso, que es el que pone "pulso" en cada paso.
   paso(dt, sim, e) {
     // Si la rueda va a caer o lo cogen, se sienta solo: bajar nunca es castigo.
-    if (this.parado && (sim.caido || e.detenido || e.robada || !sim.tiempoRueda || sim.inclinacion < AJUSTES.trucoDesde * .6 || (this.tipo === "mano" && e.fan?.sube > 0))) this.parado = false;
+    if (this.parado && (sim.caido || sim.muertazo || e.detenido || e.robada || !sim.tiempoRueda || sim.inclinacion < AJUSTES.trucoDesde * .6 || (this.tipo === "mano" && e.fan?.sube > 0))) this.parado = false;
     this.f = Math.min(1, Math.max(0, this.f + (this.parado ? dt : -dt) / AJUSTES.trucoTiempo));
     if (this.f) sim.pulso *= 1 - (1 - AJUSTES.trucoPulso) * this.f;
   },

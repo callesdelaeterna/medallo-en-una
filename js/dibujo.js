@@ -80,6 +80,7 @@ class Dibujo {
     this.polvo(sim, tr, dt, enemigos?.turbo > 0);
     this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
     const neon = Lujos.de("neon"); if (neon) Lujos.debajo(this, neon, tr, de, altura, Math.max(0, (tr.y + de.y) / 2 - sim.m.radioLlanta - altura((tr.x + de.x) / 2)));
+    Muertazo.dibujar(this, ch, sim, dt);
     this.moto(ch, tr, de, sim.m);
     if (neon) Lujos.tubo(this, neon, ch, tr, de, sim.m);
     if (noche) Noche.moto(this, sim, noche, ch, tr, de);
@@ -299,6 +300,7 @@ class Dibujo {
     const giro = -ch.a + Math.max(-.5, Math.min(.35, (ch.a - .82) * .4));
     let abajo = pie, giroPie = 0, otra = null;
     if (this.truco > 0) { const como = { cadera, hombro, pie, mano }, est = ESTILO_MOTOS[sim.m.nombre], q = this.cualTruco === "mano" ? Trucos.colgado(this, ch, this.truco, est, como, sim) : Trucos.pose(this, ch.a, this.truco, est, como); for (const [de, a] of [[cadera, q.cadera], [hombro, q.hombro]]) [de[0], de[1]] = a; abajo = q.pie; otra = q.otra; this.cabezaMundo = [ch.x + hombro[0] * cs - hombro[1] * sn + .06, ch.y + hombro[0] * sn + hombro[1] * cs + .24]; } // Los trucos (trucos.js)
+    else if (Muertazo.f > 0 && sim.altura) { const q = Muertazo.pose(this, ch, sim, { cadera, hombro, pie, mano }); for (const [de, a] of [[cadera, q.cadera], [hombro, q.hombro]]) [de[0], de[1]] = a; this.cabezaMundo = [ch.x + hombro[0] * cs - hombro[1] * sn + .06, ch.y + hombro[0] * sn + hombro[1] * cs + .24]; } // muertazo.js
     this.giroMoto = ch.a; this.personaje.alas?.(this, hombro, cadera);
     const montada = this.copiloto && Gente.copiloto(this, this.copiloto, cadera, hombro, pie, giro);
     this.cuerpo(cadera, hombro, abajo, mano, giro, giroPie, otra);
