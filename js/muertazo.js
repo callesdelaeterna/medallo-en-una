@@ -8,7 +8,7 @@ const Muertazo = {
   chispas: [], vistos: 0, estaba: false, ruido: 0, ultimo: -9,
   reiniciar() { this.f = this.sacude = this.vistos = this.ruido = 0; this.chispas = []; this.estaba = false; this.ultimo = -9; },
 
-  // En cada imagen, mientras se juega. cuenta: false donde no hay puntos (Chill y Sin Bajarla).
+  // En cada imagen, mientras se juega. cuenta: false donde no hay puntos ni monedas (Chill y Sin Bajarla).
   mirar(dt, sim, partida, cuenta) {
     const reloj = this.reloj = (this.reloj || 0) + dt, suena = sonido.ctx && !sonido.callado;
     this.sacude = Math.max(0, this.sacude - dt);
@@ -18,7 +18,9 @@ const Muertazo = {
     if (sim.muertazos < this.vistos) this.vistos = sim.muertazos; // Empezó otra vez.
     if (sim.muertazos > this.vistos) {
       this.vistos = sim.muertazos; const puntos = cuenta && reloj - this.ultimo > AJUSTES.muertazoCada; if (puntos) { partida.puntos = (partida.puntos || 0) + AJUSTES.muertazoPuntos; this.ultimo = reloj; }
-      if (suena) sonido.campanas([659, 880, 1175], .07); mensaje(puntos ? `¡Muertazo salvado! +${AJUSTES.muertazoPuntos}` : "¡Muertazo salvado!");
+      if (suena) sonido.campanas([659, 880, 1175], .07); const pagan = cuenta ? AJUSTES.muertazoMonedas : 0;
+      if (pagan) { enemigos.ganadas += pagan; enemigos.monedas.push({ x: sim.chasis.getPosition().x, h: 1, tomada: .001, doble: true }); } // Dos brincan sobre la moto (monedas.js).
+      mensaje(pagan ? `¡Muertazo salvado! +${pagan} monedas` : "¡Muertazo salvado!");
     }
   },
 
