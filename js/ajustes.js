@@ -84,11 +84,11 @@ const AJUSTES = {
 
   // --- SIN BAJARLA (la pista de Barrio Antioquia) ---
   sinSalida: 60,          // Metros para coger velocidad antes de la raya de salida.
-  sinPlano: 500,          // Metros planos antes de las lomas y los policías acostados.
-  sinLoma: 1.4,           // Altura de esas lomas, en metros.
-  avionDesde: 700,        // Metros en una rueda para que pase el primer avión.
-  avionCada: 450,         // Metros entre un avión y otro.
-  avionGolpe: 2.6,        // Cuánto baja la rueda el viento del avión. Más alto = más duro, 0 = no pasan aviones.
+  sinPlano: 250,          // Metros planos antes de las lomas y los policías acostados.
+  sinLoma: 1.8,           // Altura de esas lomas, en metros.
+  avionDesde: 400,        // Metros en una rueda para que pase el primer avión.
+  avionCada: 300,         // Metros entre un avión y otro.
+  avionGolpe: 3,          // Cuánto baja la rueda el viento del avión. Más alto = más duro, 0 = no pasan aviones.
 
   // --- TRUCO: pararse en el sillín cuando va en una rueda ---
   trucoPuntos: 2,         // Por cuánto se multiplican los puntos de cada segundo parado. 1 = igual que sentado.
@@ -113,7 +113,7 @@ const AJUSTES = {
   colaCalma: 18,          // Cuánto golpe absorben la cola y el piloto al tocar. Más bajo = rebota y se voltea más fácil.
   colaVuelve: 120,        // Grados por segundo con los que vuelve sin que el piloto tenga que amortiguar.
   colaCuerpo: 6,          // Cuánto amortigua el piloto con el cuerpo si vuelve más rápido que eso. 0 = nada.
-  muertazoFirme: 2,       // Segundos que hay que sostener la rueda después de tocar con la cola para que valga como salvado. Hasta ahí nada suma.
+  muertazoFirme: 1,       // Segundos que hay que sostener la rueda después de tocar con la cola para que valga como salvado. Hasta ahí nada suma.
   muertazoMonedas: 5,     // Monedas cada vez que se salva un muertazo.
   muertazoPuntos: 50,     // Puntos por salvar un muertazo, lo mismo que volarse de un enemigo.
   muertazoCada: 5,        // Segundos que deben pasar para que otro vuelva a dar puntos.
