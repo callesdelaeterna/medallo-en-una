@@ -21,8 +21,10 @@ const Muertazo = {
     if (sim.colaRaspa && !sim.caido && suena && reloj > this.ruido) { this.ruido = reloj + .07; sonido.soplo(.22, .12, 2600 + Math.random() * 1800, 1800, 2.2); }
     if (sim.muertazos < this.vistos) this.vistos = sim.muertazos; // Empezó otra vez.
     if (sim.muertazos > this.vistos) {
-      this.vistos = sim.muertazos; const puntos = cuenta && reloj - this.ultimo > AJUSTES.muertazoCada; if (puntos) { partida.puntos = (partida.puntos || 0) + AJUSTES.muertazoPuntos; this.ultimo = reloj; }
-      if (suena) sonido.campanas([659, 880, 1175], .07); const pagan = cuenta ? AJUSTES.muertazoMonedas : 0;
+      this.vistos = sim.muertazos; const paga = cuenta && reloj - this.ultimo >= AJUSTES.muertazoCada; if (paga) { // Puntos y monedas, con el mismo descanso: así no sirve repetirlo a ciegas.
+        partida.puntos = (partida.puntos || 0) + AJUSTES.muertazoPuntos; this.ultimo = reloj;
+      }
+      if (suena) sonido.campanas([659, 880, 1175], .07); const pagan = paga ? AJUSTES.muertazoMonedas : 0;
       if (pagan) { enemigos.ganadas += pagan; enemigos.monedas.push({ x: sim.chasis.getPosition().x, h: 1, tomada: .001, doble: true }); } // Dos brincan sobre la moto (monedas.js).
       mensaje(pagan ? `¡Muertazo salvado! +${pagan} monedas` : "¡Muertazo salvado!");
     }

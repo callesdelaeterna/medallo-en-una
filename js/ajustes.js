@@ -123,7 +123,7 @@ const AJUSTES = {
   muertazoFirme: 1,       // Segundos que hay que sostener la rueda después de tocar con la cola para que valga como salvado. Hasta ahí nada suma.
   muertazoMonedas: 5,     // Monedas cada vez que se salva un muertazo.
   muertazoPuntos: 50,     // Puntos por salvar un muertazo, lo mismo que volarse de un enemigo.
-  muertazoCada: 5,        // Segundos que deben pasar para que otro vuelva a dar puntos.
+  muertazoCada: 5,        // Segundos que deben pasar para que otro vuelva a dar puntos y monedas.
 
   // --- SUSPENSIÓN ---
   suspensionDureza: 4,    // Más alto = más dura. Más bajo = más blanda y rebotona.
