@@ -84,6 +84,8 @@ class Simulacion {
     this.raspa = 0;          // Segundos desde que la cola tocó la calle.
     this.tocoEn = 0;         // A cuántos grados tocó la cola.
     this.muertazo = false;   // true desde que la cola toca hasta que la salva (o se cae).
+    this.porSalvar = false;  // true desde que la cola toca hasta que la rueda vuelve a ir firme: mientras tanto nada suma.
+    this.firme = 0;          // Segundos sosteniendo la rueda después de tocar.
     this.muertazos = 0;      // Cuántos ha salvado en esta rueda y las anteriores.
     this.colaQuieta = 0;     // Segundos con la cola apoyada en la calle y la moto casi quieta.
     this.tiempoRueda = 0;    // Segundos del wheelie actual.
@@ -247,7 +249,7 @@ class Simulacion {
     this.delanteraAire = this.delanteraEnPiso ? 0 : this.delanteraAire + PASO;
     // Si la llanta apenas flota en una loma, sin levantar la moto de verdad, no cuenta.
     const enUna = this.traseraEnPiso && !this.delanteraEnPiso && (this.levantando || this.inclinacion > 5);
-    if (!this.caido) this.tiempoRueda = enUna && !this.muertazo ? this.tiempoRueda + PASO // Apoyado en la cola el reloj espera: así nadie suma segundos acostado.
+    if (!this.caido) this.tiempoRueda = enUna && !this.porSalvar ? this.tiempoRueda + PASO // Desde que toca con la cola el reloj espera: así nadie suma segundos acostado.
       : this.delanteraEnPiso ? 0 : this.tiempoRueda;
     // Stoppie: cola arriba más de 4 grados, para no contar brincos.
     if (!this.caido) this.tiempoStoppie = this.delanteraApoyada && !this.traseraEnPiso && this.inclinacion < -4 ? this.tiempoStoppie + PASO : 0;
@@ -303,14 +305,18 @@ class Simulacion {
     return m.ayudaStoppie * Math.max(0, 1 - Math.abs(cola - m.equilibrioStoppie) / m.equilibrioStoppie);
   }
 
-  // El muertazo empieza cuando la cola toca la calle y se salva cuando la moto vuelve a su punto, sin bajar la rueda.
+  // Va en una rueda de verdad, sin la cola en la calle. Es lo que miran los premios, los metros y las monedas dobles.
+  get enRueda() { return this.tiempoRueda > 0 && !this.porSalvar; }
+
+  // El muertazo empieza cuando la cola toca la calle y termina cuando la moto vuelve a su punto.
+  // Solo vale como salvado si después sigue la rueda "muertazoFirme" segundos, sin tocar con la cola ni bajar la llanta.
   revisarMuertazo() {
-    if (this.caido || this.delanteraEnPiso) { this.muertazo = false; this.raspa = 0; return; }
-    if (this.colaRaspa && !this.muertazo) { this.tocoEn = this.inclinacion; this.muertazo = true; this.raspa = 0; }
+    if (this.caido || this.delanteraEnPiso) { this.muertazo = this.porSalvar = false; this.raspa = this.firme = 0; return; }
+    if (this.colaRaspa && !this.muertazo) { this.tocoEn = this.inclinacion; this.muertazo = this.porSalvar = true; this.raspa = this.firme = 0; }
     if (this.muertazo) {
       if (this.inclinacion > this.tocoEn - 5) this.raspa += PASO; // Cuenta desde que toca, aunque la cola brinque.
-      if (this.inclinacion < this.m.equilibrio + 15) { this.muertazo = false; this.raspa = 0; this.muertazos++; }
-    }
+      if (this.inclinacion < this.m.equilibrio + 15) { this.muertazo = false; this.raspa = 0; }
+    } else if (this.porSalvar && (this.firme += PASO) >= this.a.muertazoFirme) { this.porSalvar = false; this.firme = 0; this.muertazos++; }
   }
 
   revisarContactos() {

@@ -291,7 +291,7 @@ function animar() {
   const callado = ["patrulla", "ladron", "beso", "botellas", "parceros"].includes(enemigos.tipo) || enemigos.libera > 0 || enemigos.domi || enemigos.vieja || (enemigos.fan && enemigos.fan.sube < 2.8); // Ahí los que gritan son ellos.
   for (const [cuando, frase] of GRITOS) if (s >= cuando && ultimoGrito < cuando) { ultimoGrito = cuando; if (!callado) mensaje(frase); }
   // Pasó un policía acostado sin bajar la rueda.
-  const paso = s > 1 && x > antesX && sim.reductores(antesX - 3, x - 3).length > 0; if (mapa !== "chill") Retos.policias(s, paso); // retos.js
+  const paso = s > 1 && sim.enRueda && x > antesX && sim.reductores(antesX - 3, x - 3).length > 0; if (mapa !== "chill") Retos.policias(s, paso); // retos.js
   if (paso) { Misiones.sumar("policias", 1); if (!callado) mensajeUnaVez("¡Pasaste el policía en una!"); }
   antesX = x;
 }
@@ -445,7 +445,7 @@ vertical.addEventListener("change", () => { if (vertical.matches) pausar(); });
 
 /* ---------- PISTAS Y MENSAJES ---------- */
 // Cada aviso sale una sola vez en la vida y no vuelve: tanta letra distraía. Los ya vistos quedan en la clave "vistos".
-const APRENDER = ["Mantené GAS pa' coger velocidad", "Soltá y pisá GAS rapidito"];
+const APRENDER = [...Muertazo.AVISOS, "Mantené GAS pa' coger velocidad", "Soltá y pisá GAS rapidito"];
 const vistos = leer("vistos", {});
 function yaVisto(texto) { if (!vistos[texto]) { vistos[texto] = 1; guardar("vistos", vistos); } }
 let avisoActual = "", avisoDesde = 0;
@@ -467,10 +467,10 @@ function textoPista() {
   if (sim.tiempoRueda > 1) aprendio("wheelie");
   if (sim.tiempoStoppie > .4) aprendio("stoppie");
   if (enemigos.detenido) return "";
+  const cola = Muertazo.aviso(sim); if (cola) return cola;
   if (!sim.caido && enemigos.latas > 0 && enemigos.molesta && !vistos[VOLATE]) return VOLATE;
   if (!sim.caido && enemigos.aviso) return enemigos.aviso;
   if (sim.tiempoRueda > 3 && !Trucos.hechos && !vistos[PARATE] && Trucos.puede(sim, enemigos)) return PARATE;
-  if (sim.muertazo && !sim.muertazos) return "¡FRENÁ pa' salvarla!";
   if (!sim.caido && sim.gasCortado) return "Con los dos, manda el FRENO";
   // Aviso del reductor, un segundo y medio antes de llegar.
   const x = sim.chasis.getPosition().x;

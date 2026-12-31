@@ -113,6 +113,7 @@ const AJUSTES = {
   colaCalma: 18,          // Cuánto golpe absorben la cola y el piloto al tocar. Más bajo = rebota y se voltea más fácil.
   colaVuelve: 120,        // Grados por segundo con los que vuelve sin que el piloto tenga que amortiguar.
   colaCuerpo: 6,          // Cuánto amortigua el piloto con el cuerpo si vuelve más rápido que eso. 0 = nada.
+  muertazoFirme: 2,       // Segundos que hay que sostener la rueda después de tocar con la cola para que valga como salvado. Hasta ahí nada suma.
   muertazoMonedas: 5,     // Monedas cada vez que se salva un muertazo.
   muertazoPuntos: 50,     // Puntos por salvar un muertazo, lo mismo que volarse de un enemigo.
   muertazoCada: 5,        // Segundos que deben pasar para que otro vuelva a dar puntos.

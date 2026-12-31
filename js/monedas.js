@@ -13,7 +13,7 @@ const Monedas = {
       if ((this.iman || (e.cambio > 0 && e.poder?.iman)) && q.x - moto.x < 4.5) q.h += (.8 - q.h) * Math.min(1, dt * 9); // El imán (o el Sr. Bosch de perro) las va jalando hacia la moto.
       const y = sim.altura(q.x) + q.h; // La toca la llanta de adelante, la moto o el piloto.
       if (Math.hypot(q.x - llanta.x, y - llanta.y) > .55 && q.x > moto.x + .35) continue;
-      q.doble = sim.tiempoRueda > 0; q.tomada = .001; e.ganadas += q.doble ? 2 : 1;
+      q.doble = sim.enRueda; q.tomada = .001; e.ganadas += q.doble ? 2 : 1;
       dice = "En una rueda valen doble";
     }
     if (e.monedas.length) {

@@ -8,6 +8,10 @@ const Muertazo = {
   chispas: [], vistos: 0, estaba: false, ruido: 0, ultimo: -9,
   reiniciar() { this.f = this.sacude = this.vistos = this.ruido = 0; this.chispas = []; this.estaba = false; this.ultimo = -9; },
 
+  // Lo que se le dice al jugador: nada suma hasta que la rueda vuelva a ir firme.
+  AVISOS: ["¡FRENÁ pa' salvarla!", "Acostado no suma. ¡FRENÁ!", "¡Sostenela!"],
+  aviso(sim) { return sim.caido || !sim.porSalvar ? "" : this.AVISOS[!sim.muertazo ? 2 : sim.raspa > 1 ? 1 : 0]; },
+
   // En cada imagen, mientras se juega. cuenta: false donde no hay puntos ni monedas (Chill y Sin Bajarla).
   mirar(dt, sim, partida, cuenta) {
     const reloj = this.reloj = (this.reloj || 0) + dt, suena = sonido.ctx && !sonido.callado;

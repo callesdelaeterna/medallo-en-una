@@ -72,7 +72,7 @@ class Enemigos {
     if (sim.caido || !this.fotografo) { this.foto = 0; return; }
     if (this.foto) {
       const antes = this.foto; this.foto += dt;
-      if (antes < FOTO.clic && this.foto >= FOTO.clic) { const paga = sim.tiempoRueda > 0 ? this.ventaja("fotoMonedas", 0) : 0; this.fotoPaga = paga > 0; this.ganadas += paga; } // Calles de director
+      if (antes < FOTO.clic && this.foto >= FOTO.clic) { const paga = sim.enRueda ? this.ventaja("fotoMonedas", 0) : 0; this.fotoPaga = paga > 0; this.ganadas += paga; } // Calles de director
       if (this.foto > FOTO.fin) { this.foto = 0; this.faltaFoto = this.proximaFoto(); } return; }
     if (sim.velocidad > 5 && (this.faltaFoto -= dt) <= 0) this.foto = .001;
   }
@@ -224,6 +224,8 @@ class Enemigos {
   pasoPatrulla(dt, sim) {
     if (this.seVa) { this.seVa += dt; this.distancia += dt * 7 * this.seVa; if (this.seVa > 1.8) this.irse(); return; }
     if (this.t < 2.4) { this.distancia = 12 - (12 - LEJOS) * Math.max(0, (this.t - .8) / 1.6); return; }
+    // Con la cola en la calle nadie gana: ni se acercan ni se te acaba la persecución.
+    if (sim.porSalvar && !sim.caido && !(this.turbo > 0)) { this.t -= dt; return; }
     // Al ladrón no lo engañas con un stoppie: solo sirve en una rueda.
     const L = this.ladron, enUna = sim.tiempoRueda > 0 || this.turbo > 0 || (!L && sim.tiempoStoppie > 0); // Con turbo tampoco te alcanzan.
     this.distancia = enUna ? Math.min(LEJOS, this.distancia + dt * (L ? .6 : .9)) : this.distancia - dt * (LEJOS - ATRAPA) / this.ventaja("duraChance", 1) / (L ? this.a.ladronPaciencia : this.a.patrullaPaciencia);

@@ -12,7 +12,7 @@ const SinBajar = {
 
   // Va después de cada paso de la física.
   paso(dt, sim) {
-    const v = this.v, a = AJUSTES, x = sim.chasis.getPosition().x, arriba = sim.tiempoRueda > 0 && !sim.caido;
+    const v = this.v, a = AJUSTES, x = sim.chasis.getPosition().x, arriba = sim.enRueda && !sim.caido, avanza = x - (v.x ?? x); v.x = x;
     if (v.fin) { v.fin += dt; if (v.avion) v.avion.t += dt; return; }
     if (sim.caido) { v.fin = dt; return; }
     if (v.inicio === null) { // Todavía no cuenta: tiene que ir en una rueda, pasada la salida. Un brinquito no vale como arranque.
@@ -21,6 +21,7 @@ const SinBajar = {
       return;
     }
     if (sim.delanteraEnPiso) { v.fin = dt; return; } // La llanta de adelante tocó el piso: perdió. Sin perdón.
+    if (sim.porSalvar) { v.inicio += avanza; if (v.avion) this.pasoAvion(dt, sim); return; } // Con la cola en la calle no suman ni los metros ni los segundos.
     v.t += dt;
     if (arriba) v.m = Math.max(v.m, x - v.inicio);
     this.pasoAvion(dt, sim);
@@ -39,6 +40,7 @@ const SinBajar = {
   /* ---------- Lo que se ve en la partida ---------- */
   aviso(sim) {
     const v = this.v; if (v.fin) return sim.caido ? "" : "¡La bajaste!";
+    const cola = Muertazo.aviso(sim); if (cola) return cola;
     if (v.avion && v.avion.t < this.SOPLA + this.DURA) return "¡Viene un avión! Sostenela con GAS";
     const x = sim.chasis.getPosition().x + sim.m.entreEjes; if (x < AJUSTES.sinPlano + 30 && sim.reductores(x, x + 4 + Math.max(0, sim.velocidad) * 1.5).length) return "¡Ojo, policía acostado!"; // Solo el primero: los demás tienen su señal.
     if (v.inicio !== null) return "";
