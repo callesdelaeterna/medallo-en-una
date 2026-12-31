@@ -8,13 +8,22 @@ const SinBajar = {
   pista: a => Object.assign(Object.create(a), { lomasDesde: a.sinPlano, pista: x => SinBajar.altura(x, a) }),
   // La calle: en cada tramo de 180 metros, una loma empinada y después un hueco. Los policías acostados (a los 15, 88 y 163 metros) quedan en lo plano.
   // Cada tramo es un poquito más alto y más empinado que el anterior, hasta el más bravo (sinCrece).
-  nivel(n, a) { const k = Math.min(1, n / Math.max(1, a.sinCrece - 1)); return [a.sinLoma, a.sinRampa].map(([de, hasta]) => de + (hasta - de) * k); },
+  nivel(n, a) { const k = Math.min(1, n / Math.max(1, a.sinCrece - 1)); return [a.sinLoma, a.sinRampa, a.sinBravaGrados].map(([de, hasta]) => de + (hasta - de) * k); },
+  // Las especiales son más altas (sinBravaLoma), caen en seco y no traen hueco después: La Brava (cada sinBrava lomas) y La Imposible (una sola, la primera pasados sinImposible metros).
+  CIMA: 51, // Metros desde que empieza el tramo hasta la mitad de la cima.
+  especial(n, a) {
+    const imposible = Math.ceil((a.sinImposible + a.sinSalida - a.sinPlano - this.CIMA) / 180);
+    return n < 0 ? "" : a.sinImposible && n === imposible ? "imposible" : a.sinBrava && (n + 1) % a.sinBrava === 0 ? "brava" : "";
+  },
   altura(x, a) {
     const p = x - a.sinPlano; if (p <= 0) return 0;
-    const n = Math.floor(p / 180), q = p - n * 180, [alto, r] = this.nivel(n, a);
-    const bulto = (centro, cima) => { const d = Math.abs(q - centro) - cima / 2; return d <= 0 ? 1 : d >= r ? 0 : (1 + Math.cos(Math.PI * d / r)) / 2; };
-    return alto * (bulto(51, 6) - .8 * bulto(126, 6));
+    const n = Math.floor(p / 180), q = p - n * 180, cual = this.especial(n, a), nivel = this.nivel(n, a), [alto, r] = cual ? a.sinBravaLoma : nivel;
+    const cae = cual ? Math.PI / 2 * alto / Math.tan((cual === "brava" ? nivel[2] : a.sinImposibleGrados) * Math.PI / 180) : r;
+    const bulto = (centro, baja) => { const d = Math.abs(q - centro) - 3, l = q < centro ? r : baja; return d <= 0 ? 1 : d >= l ? 0 : (1 + Math.cos(Math.PI * d / l)) / 2; };
+    return alto * (bulto(this.CIMA, cae) - (cual ? 0 : .8 * bulto(126, r)));
   },
+  // La especial que viene cerca de la rueda de adelante, para avisarla.
+  viene(x, a) { const p = x - a.sinPlano, n = Math.floor(p / 180); return p - n * 180 < this.CIMA + 3 ? this.especial(n, a) : ""; },
   get records() { return leer(suya("sinBajarla"), {}); },
   record(id) { return this.records[id]?.m || 0; },
   nueva() { this.v = { inicio: null, desde: null, previo: 0, t: 0, m: 0, fin: 0, avion: null, proximo: AJUSTES.avionDesde, vez: 0, record: this.record(MOTO), hito: 0, paso: false }; },
@@ -51,7 +60,8 @@ const SinBajar = {
     const v = this.v; if (v.fin) return sim.caido ? "" : "¡La bajaste!";
     const cola = Muertazo.aviso(sim); if (cola) return cola;
     if (v.avion && v.avion.t < this.SOPLA + this.DURA) return "¡Viene un avión! Sostenela con GAS";
-    const x = sim.chasis.getPosition().x + sim.m.entreEjes; if (x < AJUSTES.sinPlano + 30 && sim.reductores(x, x + 4 + Math.max(0, sim.velocidad) * 1.5).length) return "¡Ojo, policía acostado!"; // Solo el primero: los demás tienen su señal.
+    const x = sim.chasis.getPosition().x + sim.m.entreEjes, cual = this.viene(x, AJUSTES); if (cual) return cual === "brava" ? "¡Viene La Brava! Bajada seca" : "¡LA IMPOSIBLE! Agarrate, parce";
+    if (x < AJUSTES.sinPlano + 30 && sim.reductores(x, x + 4 + Math.max(0, sim.velocidad) * 1.5).length) return "¡Ojo, policía acostado!"; // Solo el primero: los demás tienen su señal.
     if (v.inicio !== null) return "";
     if (sim.velocidad < 6) return "Mantené GAS pa' coger velocidad";
     return sim.tiempoRueda > 0 ? "" : "Soltá y pisá GAS rapidito";
@@ -166,6 +176,7 @@ const SinBajar = {
     const poste = (m, t, k, letra, w = 150) => { const p = donde(m), y = base + 18 * u + baja(p); c.save(); c.translate(p, y); c.scale(u, u); B.caja(c, -4, -176, 8, 176, "#6b757b"); B.caja(c, -w / 2, -226, w, 58, "#fff", 9); B.caja(c, -w / 2 + 4, -222, w - 8, 50, k, 6); B.texto(c, t, 0, -196, 30, letra, w - 18); c.restore(); };
     const s = v.inicio ?? AJUSTES.sinSalida; if (ver(AJUSTES.sinSalida)) { raya(AJUSTES.sinSalida, ["#fff", "#1b1e23"]); poste(AJUSTES.sinSalida, "SALIDA", "#1b1e23", "#fff", 170); }
     if (v.inicio !== null) for (let n = Math.max(1, Math.ceil((x - 3 - s) / 100)); s + n * 100 < x + ancho / e + 3; n++) if (!v.record || Math.abs(n * 100 - v.record) > 4) poste(s + n * 100, n * 100 + " m", "#17603c", "#fff");
+    for (let n = Math.max(0, Math.floor((x - AJUSTES.sinPlano) / 180) - 1), q; (q = AJUSTES.sinPlano + n * 180 + 6) < x + ancho / e + 3; n++) { const cual = this.especial(n, AJUSTES); if (cual && ver(q)) poste(q, cual === "brava" ? "LA BRAVA" : "LA IMPOSIBLE", cual === "brava" ? "#d8322b" : "#1b1e23", cual === "brava" ? "#fff" : "#ffe14d", cual === "brava" ? 200 : 260); }
     if (v.record && ver(s + v.record)) { raya(s + v.record, ["#9CC634", "#d7f08a"], .22); poste(s + v.record, "TU RÉCORD", "#9CC634", "#1b1e23", 200); }
     if (v.avion?.t > 0) this.pasaAvion(E, c, v.avion.t, piso, baja, tiempo);
   },

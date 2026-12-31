@@ -85,9 +85,14 @@ const AJUSTES = {
   // --- SIN BAJARLA (la pista de Barrio Antioquia) ---
   sinSalida: 60,          // Metros para coger velocidad antes de la raya de salida.
   sinPlano: 250,          // Metros planos antes de las lomas y los policías acostados.
-  sinLoma: [1.4, 3.3],    // Altura de las lomas, en metros: la primera y las más bravas.
-  sinRampa: [26, 21],     // Metros que dura cada subida o bajada: la primera y las más bravas. Más corto = más empinada (de 14 a 26).
-  sinCrece: 10,           // En cuántas lomas llega de la primera a la más brava. Hay una cada 180 metros. Más alto = sube más despacio.
+  sinLoma: [1.4, 3.6],    // Altura de las lomas, en metros: la primera y las más bravas.
+  sinRampa: [26, 20],     // Metros que dura cada subida o bajada: la primera y las más bravas. Más corto = más empinada (así va de 5 a 16 grados).
+  sinCrece: 12,           // En cuántas lomas llega de la primera a la más brava. Hay una cada 180 metros. Más alto = sube más despacio.
+  sinBrava: 4,            // Cada cuántas lomas sale La Brava, la de la bajada seca. 0 = no sale.
+  sinBravaLoma: [5, 32],  // Altura de La Brava y de La Imposible, y metros que dura la subida. Más alta = la bajada quiebra menos de golpe.
+  sinBravaGrados: [15, 20], // Qué tan empinada es la bajada de La Brava, en grados: al comienzo y desde la loma sinCrece.
+  sinImposible: 2500,     // Desde cuántos metros sale La Imposible, una sola vez. 0 = no sale.
+  sinImposibleGrados: 26, // Qué tan empinada es la bajada de La Imposible, en grados.
   avionDesde: 400,        // Metros en una rueda para que pase el primer avión.
   avionCada: 300,         // Metros entre un avión y otro.
   avionGolpe: 3,          // Cuánto baja la rueda el viento del avión. Más alto = más duro, 0 = no pasan aviones.
