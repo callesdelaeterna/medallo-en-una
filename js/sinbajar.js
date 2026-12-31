@@ -5,12 +5,13 @@
 
 const SinBajar = {
   v: null,
-  pista: a => Object.assign(Object.create(a), { lomasDesde: a.sinPlano, lomaAlta: a.sinLoma, pista: x => SinBajar.altura(x, a) }),
+  pista: a => Object.assign(Object.create(a), { lomasDesde: a.sinPlano, pista: x => SinBajar.altura(x, a) }),
   // La calle: en cada tramo de 180 metros, una loma empinada y después un hueco. Los policías acostados (a los 15, 88 y 163 metros) quedan en lo plano.
-  // Crecen: en el primer tramo van al 70% y desde el tercero, completas.
+  // Cada tramo es un poquito más alto y más empinado que el anterior, hasta el más bravo (sinCrece).
+  nivel(n, a) { const k = Math.min(1, n / Math.max(1, a.sinCrece - 1)); return [a.sinLoma, a.sinRampa].map(([de, hasta]) => de + (hasta - de) * k); },
   altura(x, a) {
     const p = x - a.sinPlano; if (p <= 0) return 0;
-    const n = Math.floor(p / 180), q = p - n * 180, alto = a.sinLoma * Math.min(1, .7 + n * .15), r = a.sinRampa;
+    const n = Math.floor(p / 180), q = p - n * 180, [alto, r] = this.nivel(n, a);
     const bulto = (centro, cima) => { const d = Math.abs(q - centro) - cima / 2; return d <= 0 ? 1 : d >= r ? 0 : (1 + Math.cos(Math.PI * d / r)) / 2; };
     return alto * (bulto(51, 6) - .8 * bulto(126, 6));
   },

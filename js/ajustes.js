@@ -85,8 +85,9 @@ const AJUSTES = {
   // --- SIN BAJARLA (la pista de Barrio Antioquia) ---
   sinSalida: 60,          // Metros para coger velocidad antes de la raya de salida.
   sinPlano: 250,          // Metros planos antes de las lomas y los policías acostados.
-  sinLoma: 2.5,           // Altura de esas lomas, en metros.
-  sinRampa: 22,           // Metros que dura cada subida o bajada. Más corto = más empinada y más brusca (de 14 a 26).
+  sinLoma: [1.4, 3.3],    // Altura de las lomas, en metros: la primera y las más bravas.
+  sinRampa: [26, 21],     // Metros que dura cada subida o bajada: la primera y las más bravas. Más corto = más empinada (de 14 a 26).
+  sinCrece: 10,           // En cuántas lomas llega de la primera a la más brava. Hay una cada 180 metros. Más alto = sube más despacio.
   avionDesde: 400,        // Metros en una rueda para que pase el primer avión.
   avionCada: 300,         // Metros entre un avión y otro.
   avionGolpe: 3,          // Cuánto baja la rueda el viento del avión. Más alto = más duro, 0 = no pasan aviones.
