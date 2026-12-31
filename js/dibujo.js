@@ -77,6 +77,7 @@ class Dibujo {
     c.fillStyle = "rgba(20,23,26,.5)"; c.beginPath(); c.ellipse((desde + hasta) / 2, altura((desde + hasta) / 2) - .03, (hasta - desde) / 2 + .32, .075, Math.atan2(altura(hasta + .1) - altura(desde), hasta + .1 - desde), 0, 7); c.fill();
     if (noche) Noche.debajo(this, sim, noche, tr, de);
     enemigos?.dibujarAtras(this, sim, enX);
+    if (this.escenario.mapa === "sinbajar") Sombra.dibujar(this, t, sim, izquierda); // sombra.js
     this.polvo(sim, tr, dt, enemigos?.turbo > 0);
     this.viento = Math.min(1, Math.max(0, sim.velocidad / 20));
     const neon = Lujos.de("neon"); if (neon) Lujos.debajo(this, neon, tr, de, altura, Math.max(0, (tr.y + de.y) / 2 - sim.m.radioLlanta - altura((tr.x + de.x) / 2)));

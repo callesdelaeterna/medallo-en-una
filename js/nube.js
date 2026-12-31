@@ -18,7 +18,7 @@ const esDelJugador = k => DEL_JUGADOR.includes(k) || k.startsWith("record-");
 const Progreso = {
   leer() { const p = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (esDelJugador(k)) { const v = leer(k, null); if (v !== null) p[k] = v; } } return p; },
   poner(p) { for (const k in p) if (esDelJugador(k)) localStorage.setItem(k, JSON.stringify(p[k])); },
-  borrar() { for (const k of Object.keys(localStorage)) if (esDelJugador(k) || k === "guardadas") localStorage.removeItem(k); },
+  borrar() { for (const k of Object.keys(localStorage)) if (esDelJugador(k) || k === "guardadas" || k.startsWith("sombra-")) localStorage.removeItem(k); },
   // Junta dos progresos sin perder nada: lo comprado se suma y de los números queda el mayor. En los gustos (moto, pinta...) manda "a".
   juntar(a, b) {
     const r = { ...b, ...a }, dia = q => { const [y, m, d] = String(q?.dia || "0-0-0").split("-").map(Number); return y * 400 + m * 32 + d; };

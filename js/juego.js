@@ -234,7 +234,7 @@ function reiniciar() {
   sim.reiniciar(); delete sim.sentadoX; delete sim.haciaAdelante;
   // Lo mejor de esta partida.
   partida = { id: Date.now(), rueda: 0, stoppie: 0, nuevoRueda: false, nuevoStoppie: false, caida: 0, stoppieActual: null };
-  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); Trucos.reiniciar(); Muertazo.reiniciar(); SinBajar.nueva(); sonido.nueva(); $("casco").className = "";
+  sobrante = 0; mensajeHasta = 0; ultimoGrito = 0; enemigos.reiniciar(); Trucos.reiniciar(); Muertazo.reiniciar(); SinBajar.nueva(); if (mapa === "sinbajar") Sombra.nueva(sim); sonido.nueva(); $("casco").className = "";
   mostrar("jugando");
 }
 function pausar() { if (pantalla === "jugando" && !sim.caido) { guardarPartida(); mostrar("pausa"); } }
@@ -516,7 +516,7 @@ function ciclo(ahora) {
       enemigos.fotografo = !!dibujo.personaje.bolso;
       const frase = enemigos.paso(PASO, sim); if (frase && pantalla === "jugando") mensajeUnaVez(frase);
       Trucos.paso(PASO, sim, enemigos);
-      if (mapa === "sinbajar") { if (pantalla === "jugando") SinBajar.paso(PASO, sim); continue; }
+      if (mapa === "sinbajar") { if (pantalla === "jugando") { Sombra.paso(sim); SinBajar.paso(PASO, sim); } continue; }
       if (preso) { // Los tombos le van parando la moto.
         for (const c of [sim.chasis, sim.trasera, sim.delantera]) { const v = c.getLinearVelocity(); c.setLinearVelocity(new planck.Vec2(v.x * .975, v.y)); }
         if (!sim.caido) continue;
@@ -534,7 +534,7 @@ function ciclo(ahora) {
       enemigos.latas = Energia.LATAS;
       if (sim.caido && (partida.caida += dt) > 1.2) { Chill.levantar(sim); Trucos.reiniciar(); Muertazo.reiniciar(); partida.caida = 0; sobrante = 0; }
     }
-    else if (mapa === "sinbajar") { if (pantalla === "jugando" && SinBajar.v.fin > .9) SinBajar.terminar(); }
+    else if (mapa === "sinbajar") { if (pantalla === "jugando" && SinBajar.v.fin > .9) { Sombra.guardar(SinBajar.v.m); SinBajar.terminar(); } }
     // Se deja ver la caída un instante antes del resultado.
     else if (sim.caido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.atropello ? 2.4 : enemigos.ladron && enemigos.detenido ? 2.6 : enemigos.detenido ? 1.7 : .45)) terminar();
     else if (enemigos.detenido && pantalla === "jugando" && (partida.caida += dt) > (enemigos.ladron ? 2.6 : 1.9)) terminar();
