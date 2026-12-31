@@ -5,7 +5,15 @@
 
 const SinBajar = {
   v: null,
-  pista: a => Object.assign(Object.create(a), { lomasDesde: a.sinPlano, lomaAlta: a.sinLoma }),
+  pista: a => Object.assign(Object.create(a), { lomasDesde: a.sinPlano, lomaAlta: a.sinLoma, pista: x => SinBajar.altura(x, a) }),
+  // La calle: en cada tramo de 180 metros, una loma empinada y después un hueco. Los policías acostados (a los 15, 88 y 163 metros) quedan en lo plano.
+  // Crecen: en el primer tramo van al 70% y desde el tercero, completas.
+  altura(x, a) {
+    const p = x - a.sinPlano; if (p <= 0) return 0;
+    const n = Math.floor(p / 180), q = p - n * 180, alto = a.sinLoma * Math.min(1, .7 + n * .15), r = a.sinRampa;
+    const bulto = (centro, cima) => { const d = Math.abs(q - centro) - cima / 2; return d <= 0 ? 1 : d >= r ? 0 : (1 + Math.cos(Math.PI * d / r)) / 2; };
+    return alto * (bulto(51, 6) - .8 * bulto(126, 6));
+  },
   get records() { return leer(suya("sinBajarla"), {}); },
   record(id) { return this.records[id]?.m || 0; },
   nueva() { this.v = { inicio: null, desde: null, previo: 0, t: 0, m: 0, fin: 0, avion: null, proximo: AJUSTES.avionDesde, vez: 0, record: this.record(MOTO), hito: 0, paso: false }; },
